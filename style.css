@@ -286,3 +286,6 @@ img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:
 /* eBay partner disclosure, kept in view beside the listing links */
 .epn{display:block;margin:4px 0 0;font-size:12px;line-height:1.35;color:var(--soft)}
 .epbar{position:sticky;top:0;z-index:5;margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--deep)}
+/* a ball in the top corner on each sticker */
+:root[data-theme=sticker] :is(#grid,#sgrid) .slab::before{content:"";position:absolute;z-index:1;left:-4px;top:-6px;width:32px;height:26px;background:url(topbins.svg) center/contain no-repeat;pointer-events:none}
+:root[data-theme=sticker] #grid.cols4 .slab::before{width:24px;height:19px}
