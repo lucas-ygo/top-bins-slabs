@@ -117,3 +117,9 @@ dialog{width:100vw;height:100dvh;border-radius:0;margin:0}.lb{grid-template-colu
 #zoom{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:#000;overflow:hidden}
 #zoom img{display:block;width:100%;height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .zclose{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+#picks .mkimg{border-color:var(--card);color:var(--card)}
+#share{width:min(460px,100vw);max-height:100dvh;background:var(--grass)}
+.shwrap{display:flex;flex-direction:column;gap:12px;padding:16px;align-items:center}
+.shwrap img{max-width:100%;max-height:calc(100dvh - 210px);min-height:200px;border-radius:8px}
+.shwrap .note{margin:0}.shwrap .note:empty{display:none}
+.shfmt{display:flex;gap:8px}.shfmt:empty{display:none}.shfmt button{height:40px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:600}.shfmt button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card)}

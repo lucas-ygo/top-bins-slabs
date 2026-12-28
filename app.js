@@ -56,7 +56,10 @@ const PICKS=[["Perfect 10s",()=>F.sg.add("all10"),()=>F.sg.has("all10")],["Gem M
   ["Relics",()=>F.r.add("relic"),()=>F.r.has("relic")],["World Cup",()=>F.k.add("World Cup"),()=>F.k.has("World Cup")]];
 const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+!!F.q.trim();
 const pickOn=i=>nFilters()===1&&PICKS[i][2]();
-function paintPicks(){$("#picks").innerHTML=PICKS.map((k,i)=>`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
+function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+PICKS.map((k,i)=>`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
+/* up to nine of what is on screen, named after the filters in use */
+function gridImage(){const items=view.filter(i=>i.ph).slice(0,9),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
+  if(items.length)shareImage.grid(items,view.length,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:$("#sort").value==="new"?"Latest slabs":"Football slabs"))}
 const yr=it=>parseInt(it.set[1])||0;
 const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
   yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c,
@@ -118,7 +121,7 @@ function detail(i){
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2>${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>None yet</dd></dl>
-  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share</button></div>
+  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
   const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button>');ph.onclick=()=>openZoom(it)}
   watchBg(d);d.querySelectorAll("[data-bg]").forEach(x=>x.style.backgroundImage=`url(${x.dataset.bg})`);
@@ -200,6 +203,8 @@ document.addEventListener("click",e=>{
   else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
   else if(d.go)detail(cur+ +d.go);
   else if(d.share)share(+d.share,t);
+  else if("grid" in d)gridImage();
+  else if("img" in d){const it=view[cur];if(it)shareImage.slab(it)}
   else if(d.pick){const on=pickOn(+d.pick);reset();if(!on)PICKS[+d.pick][1]();apply()}
   else if("shareclub" in d)shareClub(t);
   else if(t.id==="rand"){if(view.length)detail(Math.floor(Math.random()*view.length))}
