@@ -11,7 +11,7 @@ const ACE="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/col
 const SHEETS=document.documentElement.dataset.photos==="sheets";
 const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
 let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),cols=3;
-try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));cols=+localStorage.getItem("topBinsCols")||3}catch(e){}
+try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));cols=Math.min(4,Math.max(1,+localStorage.getItem("topBinsCols")||3))}catch(e){}
 const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,q:"",sg:new Set(),r:new Set()};
 /* rare-card filters, read from the version text on ACE's cert page, e.g. "Gold /50 · Pristine Autograph" */
 const RARE=[["auto","Autograph",t=>/\bauto|signature/i.test(t)],["relic","Relic or patch",t=>/relic|memorabilia|patch|jersey|swatch/i.test(t)],
@@ -133,7 +133,7 @@ addEventListener("popstate",()=>{if($("#zoom").open&&!(history.state&&history.st
 /* full-screen photo: pinch or double-tap to zoom, drag to move */
 function openZoom(it){
   const z=$("#zoom");if(z.open)return;
-  z.innerHTML=`<img src="${ACE}${it.c}/${it.c}_front.webp" alt="${esc(it.n)} slab, zoomed" draggable="false"><button type="button" class="zclose">Close</button>`;
+  z.innerHTML=`<img src="${ACE}${it.c}/${it.c}_front.webp" alt="${esc(it.n)} slab, zoomed" draggable="false"><button type="button" class="zclose">Close</button><div class="zpm"><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>`;
   const img=z.firstChild;img.onerror=()=>{img.onerror=null;img.src=`thumbs/${it.c}.webp`};
   let s=1,x=0,y=0,moved=false,last=0;const pts=new Map;
   const paint=()=>{const mx=(s-1)*img.clientWidth/2,my=(s-1)*img.clientHeight/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));img.style.transform=`translate(${x}px,${y}px) scale(${s})`};
@@ -148,6 +148,7 @@ function openZoom(it){
   img.onpointercancel=e=>pts.delete(e.pointerId);
   z.onwheel=e=>{e.preventDefault();to(s*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)};
   z.querySelector(".zclose").onclick=()=>z.close();
+  z.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>to(b.dataset.z>0?s*1.5:s/1.5,z.clientWidth/2,z.clientHeight/2));
   z.showModal();history.pushState({lb:1,z:1},"")}
 $("#zoom").addEventListener("close",()=>{if(history.state&&history.state.z)history.back()});
 /* swipe the photo left or right to move between slabs */
@@ -191,10 +192,17 @@ const VIEWS=["gallery","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
-function setCols(){document.querySelectorAll("#grid img").forEach(x=>x.sizes=`(max-width:860px) ${Math.floor(94/cols)}vw, 230px`);document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$("#size").textContent=cols===3?"Bigger":"Smaller"}
+function setCols(){document.querySelectorAll("#grid img").forEach(x=>x.sizes=`(max-width:860px) ${Math.floor(94/cols)}vw, 230px`);document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
 
+const BARS={programme:"#b3202e",floodlights:"#090b10",clean:"#ffffff"};
+const openLooks=on=>{$("#looks").hidden=!on;$("#lookbtn").setAttribute("aria-expanded",on)};
+function setLook(k){document.documentElement.dataset.theme=k;const src=k==="programme"?"icon.svg":`icon-${k}.svg`;
+  $(".brand img").src=src;$('link[rel="icon"]').href=src;$('meta[name="theme-color"]').content=BARS[k];
+  document.querySelectorAll("[data-look]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.look===k))}
+setLook(document.documentElement.dataset.theme);
 document.addEventListener("click",e=>{
+  if(!e.target.closest(".look"))openLooks(false);
   const t=e.target.closest("button");if(!t){if(e.target.id==="lb")$("#lb").close();return}const d=t.dataset;
   if(d.v)go(d.v,1);
   else if(d.fav){const c=+d.fav;favs.has(c)?favs.delete(c):favs.add(c);const on=favs.has(c);try{localStorage.setItem("topBinsSaved",JSON.stringify([...favs]))}catch(x){}
@@ -220,7 +228,9 @@ document.addEventListener("click",e=>{
   else if(t.id==="fbtn"){$("#filters").classList.add("on");history.pushState({f:1},"")}
   else if(t.classList.contains("fdone")){$("#filters").classList.remove("on");if(history.state&&history.state.f)history.back();$(".bar").scrollIntoView()}
   else if(t.id==="fav"){F.fav=!F.fav;apply()}
-  else if(t.id==="size"){cols=cols===3?2:3;try{localStorage.setItem("topBinsCols",cols)}catch(x){}setCols()}});
+  else if(d.size){cols=Math.min(4,Math.max(1,cols-d.size));try{localStorage.setItem("topBinsCols",cols)}catch(x){}setCols()}
+  else if(t.id==="lookbtn")openLooks($("#looks").hidden);
+  else if(d.look){setLook(d.look);openLooks(false);try{localStorage.setItem("topBinsTheme",d.look)}catch(x){}}});
 document.addEventListener("change",e=>{if(e.target.id==="fy"){F.y=e.target.value;apply()}if(e.target.id==="ft"){F.t=e.target.value;apply()}if(e.target.id==="sort")apply()});
 let tm;$("#q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=e.target.value;apply()},160)});
 document.addEventListener("keydown",e=>{if($("#lb").open&&!$("#zoom").open&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const b=$(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`);if(b&&!b.disabled)b.click()}});

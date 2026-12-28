@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-theme="programme">
 <head>
 <meta charset="utf-8">
 <title>Top Bins Slabs: ACE-graded football cards (unofficial)</title>
-<meta name="claude:search" content="Top Bins Slabs, a photo gallery of football cards graded by ACE Grading. Search by player, set or cert number, filter by grade, season, competition and club, and browse players, sets and stats. Dark green pitch look with yellow accents. Unofficial fan archive.">
+<meta name="claude:search" content="Top Bins Slabs, a photo gallery of football cards graded by ACE Grading. Search by player, set or cert number, filter by grade, season, competition and club, and browse players, sets and stats. Retro matchday programme look, with two other themes. Unofficial fan archive.">
 <meta name="description" content="Browse football cards graded by ACE: search by player, set or cert, and filter by grade, season and competition. Unofficial fan archive.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c3322">
+<meta name="theme-color" content="#b3202e">
+<script>try{const k=localStorage.getItem("topBinsTheme");if(k==="floodlights"||k==="clean")document.documentElement.dataset.theme=k}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <meta property="og:type" content="website"><meta property="og:title" content="Top Bins Slabs"><meta property="og:description" content="11,258 football cards graded by ACE, with photos. Unofficial fan archive.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <svg class="pitch" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.5"><path d="M600-20V220M1202 -90H1010V290H1202M1202 20H1120V180H1202M-2-90H190V290H-2M-2 20H80V180H-2"/><circle cx="600" cy="100" r="78"/><path d="M1010 52a62 62 0 0 0 0 96M190 52a62 62 0 0 1 0 96"/></g><circle cx="600" cy="100" r="5" fill="#fff"/></svg>
   <div class="wrap">
     <div class="brand"><img src="icon.svg" alt="" width="64" height="64"><div><p>Unofficial fan archive</p><h1>Top Bins Slabs</h1><small>Football cards graded by ACE</small></div></div>
     <nav id="nav" aria-label="Main">
@@ -27,6 +27,8 @@
       <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
       <button data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
     </nav>
+    <div class="look"><button type="button" id="lookbtn" aria-label="Change the look" title="Change the look" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2s-1-1.500-1-2.500 1-1.500 2-1.500h2a4 4 0 0 0 4-4c0-4.400-4-8-9-8z"/><path d="M7.500 11h.01M10 7.500h.01M14.500 7.500h.01"/></svg></button>
+      <div id="looks" role="group" aria-label="Look" hidden><button type="button" data-look="programme">Matchday programme</button><button type="button" data-look="floodlights">Floodlights</button><button type="button" data-look="clean">Clean white</button></div></div>
   </div>
 </header>
 
@@ -35,13 +37,13 @@
   <div class="bar"><div class="wrap">
     <input id="q" type="search" placeholder="Player, club, set or cert" enterkeyhint="search" aria-label="Search" autocomplete="off">
     <select id="sort" aria-label="Sort by">
-      <option value="new">Newest cert first</option><option value="old">Oldest cert first</option>
+      <option value="new">Newest first</option><option value="old">Oldest first</option>
       <option value="gh">Grade, high to low</option><option value="gl">Grade, low to high</option>
       <option value="yn">Season, newest</option><option value="yo">Season, oldest</option>
       <option value="sub">Subgrades, best first</option><option value="name">Name A to Z</option>
     </select>
     <button id="fbtn" type="button" aria-expanded="false">Filters</button>
-    <button id="size" type="button">Bigger</button>
+    <div id="size" role="group" aria-label="Slab size"><button type="button" data-size="-1" aria-label="Smaller slabs">−</button><button type="button" data-size="1" aria-label="Bigger slabs">+</button></div>
     <button id="fav" type="button" aria-pressed="false" aria-label="Show only saved slabs" title="Saved slabs">♡</button>
     <span id="count" aria-live="polite"></span>
   </div></div>

@@ -6,10 +6,11 @@ const SITE="lucas-ygo.github.io/top-bins-slabs";
 const load=src=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let T,x,W,H,blob=null,name="";
-const font=(px,w,fam)=>`${w} ${px}px ${fam}`;
+/* headline text uses the theme's own weight */
+const font=(px,w,fam)=>`${w===800&&fam===T.cond?T.cw:w} ${px}px ${fam}`;
 function text(s,cx,y,px,{w=800,fam=T.cond,fill=T.chalk,max=W-100,align="center"}={}){
-  x.textAlign=align;x.fillStyle=fill;x.font=font(px,w,fam);
-  while(px>18&&x.measureText(s).width>max)x.font=font(--px,w,fam);
+  x.textAlign=align;x.fillStyle=fill;const narrow=()=>x.fontStretch=w===800&&fam===T.cond&&T.cw==="900"?"condensed":"normal";x.font=font(px,w,fam);narrow();
+  while(px>18&&x.measureText(s).width>max){x.font=font(--px,w,fam);narrow()}
   let t=s;while(t.length>4&&x.measureText(t).width>max)t=t.slice(0,-2).trimEnd()+"…";
   x.fillText(t,cx,y)}
 function box(bx,by,bw,bh,r,fill){x.beginPath();x.roundRect(bx,by,bw,bh,r);x.fillStyle=fill;x.fill()}
@@ -18,11 +19,11 @@ function photo(img,bx,by,bw,bh){
   const k=Math.min(bw/img.width,bh/img.height),w=img.width*k,h=img.height*k;
   x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=36;x.shadowOffsetY=14;x.drawImage(img,bx+(bw-w)/2,by+(bh-h)/2,w,h);x.restore()}
 async function start(w,h,top){
-  T={bg:css("--grass"),panel:css("--panel"),chalk:css("--chalk"),soft:css("--soft"),card:css("--card"),ink:css("--ink"),cond:css("--cond"),body:css("--body")};
+  T={bg:css("--grass"),panel:css("--panel"),chalk:css("--chalk"),soft:css("--soft"),card:css("--card"),ink:css("--ink"),cond:css("--cond"),body:css("--body"),cw:css("--cw")};
   await Promise.all([document.fonts.load(font(60,800,T.cond)),document.fonts.load(font(30,600,T.body))]).catch(()=>{});
   const c=document.createElement("canvas");c.width=W=w;c.height=H=h;x=c.getContext("2d");
   x.fillStyle=T.bg;x.fillRect(0,0,w,h);x.fillStyle=T.card;x.fillRect(0,0,w,12);
-  const logo=await load("icon.svg");if(logo)x.drawImage(logo,48,top,84,84);
+  const logo=await load(document.querySelector(".brand img").src);if(logo)x.drawImage(logo,48,top,84,84);
   text("Top Bins Slabs",152,top+47,52,{align:"left",max:W-200});text("Unofficial fan archive",152,top+80,26,{align:"left",w:600,fam:T.body,fill:T.soft});
   return c}
 const foot=y=>{text(SITE,W/2,y,30,{w:600,fam:T.body,fill:T.chalk});text("Not run or endorsed by ACE Grading",W/2,y+36,22,{w:500,fam:T.body,fill:T.soft})};
@@ -32,7 +33,7 @@ async function one(it,story){
   const img=it.ph?await load(`thumbs/${it.c}.webp`):null;
   const py=story?290:164,ph=story?1070:830;photo(img,90,py,w-180,ph);
   let y=py+ph+(story?70:52);
-  const g=it.g==="A"?"ACE Authentic":"ACE "+it.g;x.font=font(46,800,T.cond);const gw=x.measureText(g).width+56;
+  const g=it.g==="A"?"ACE Authentic":"ACE "+it.g;x.fontStretch="normal";x.font=font(46,800,T.cond);const gw=x.measureText(g).width+56;
   box((w-gw)/2,y-44,gw,66,33,T.card);text(g,w/2,y+5,46,{fill:T.ink});
   y+=88;text(it.n,w/2,y,70);
   y+=46;text(it.set[0]+(it.no?" · "+it.no:""),w/2,y,30,{w:500,fam:T.body,fill:T.soft});

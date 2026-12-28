@@ -1,7 +1,7 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#0c3322'/><rect x='116' y='62' width='280' height='388' rx='34' fill='#0f3b28' stroke='#f4f8f2' stroke-width='14'/>
-<rect x='140' y='86' width='232' height='74' rx='14' fill='#ffd52e'/>
-<g fill='#17210f'><rect x='160' y='106' width='124' height='13' rx='6'/><rect x='160' y='130' width='84' height='10' rx='5'/><rect x='308' y='104' width='44' height='38' rx='7'/></g>
-<g stroke='#4f8a6c' stroke-width='4' fill='none'><path d='M182 196V400'/><path d='M216 196V400'/><path d='M250 196V400'/><path d='M284 196V400'/><path d='M318 196V400'/><path d='M352 196V400'/><path d='M148 230H364'/><path d='M148 264H364'/><path d='M148 298H364'/><path d='M148 332H364'/><path d='M148 366H364'/></g>
-<path d='M148 420V196H364V420' fill='none' stroke='#f4f8f2' stroke-width='18' stroke-linejoin='round'/><g transform='translate(312 244)'><circle r='46' fill='#fff' stroke='#082418' stroke-width='7'/>
-<path fill='#082418' d='M0-17 16.2-5.3 10 13.8H-10L-16.2-5.3Z'/>
-<path stroke='#082418' stroke-width='6' d='M0-17V-43M16.2-5.3 41-13M10 13.8 25 35M-10 13.8-25 35M-16.2-5.3-41-13'/></g></svg>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#1d2340'/><rect x='116' y='62' width='280' height='388' rx='34' fill='#1d2340' stroke='#f4f8f2' stroke-width='14'/>
+<rect x='140' y='86' width='232' height='74' rx='14' fill='#e8dcc0'/>
+<g fill='#1d2340'><rect x='160' y='106' width='124' height='13' rx='6'/><rect x='160' y='130' width='84' height='10' rx='5'/><rect x='308' y='104' width='44' height='38' rx='7'/></g>
+<g stroke='#6b7197' stroke-width='4' fill='none'><path d='M182 196V400'/><path d='M216 196V400'/><path d='M250 196V400'/><path d='M284 196V400'/><path d='M318 196V400'/><path d='M352 196V400'/><path d='M148 230H364'/><path d='M148 264H364'/><path d='M148 298H364'/><path d='M148 332H364'/><path d='M148 366H364'/></g>
+<path d='M148 420V196H364V420' fill='none' stroke='#f4f8f2' stroke-width='18' stroke-linejoin='round'/><g transform='translate(312 244)'><circle r='46' fill='#fff' stroke='#1d2340' stroke-width='7'/>
+<path fill='#1d2340' d='M0-17 16.2-5.3 10 13.8H-10L-16.2-5.3Z'/>
+<path stroke='#1d2340' stroke-width='6' d='M0-17V-43M16.2-5.3 41-13M10 13.8 25 35M-10 13.8-25 35M-16.2-5.3-41-13'/></g></svg>
