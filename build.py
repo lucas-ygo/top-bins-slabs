@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Turn the scanner's football export (CSV) into data.json for the gallery.
+
+Usage: python3 build.py ace_football_certs.csv [thumbs_folder]
+Columns read: cert, card_name, set, year, card_number, language, grade, sport_guess
+"""
+import collections, csv, json, os, re, sys
+
+from clubs import words
+
+SRC = sys.argv[1]
+THUMBS = sys.argv[2] if len(sys.argv) > 2 else "thumbs"
+
+# Rows the scanner's keyword guess put in the wrong list (checked by hand).
+FORCE_IN = {"1510719", "1436846"}
+# People in Futera multi-sport sets who are not footballers.
+NOT_FOOTBALL = {"TYSON FURY", "KHABIB NURMAGOMEDOV", "BEAU GREAVES", "LUKE HUMPHRIES", "RAYMOND VAN BARNEVELD",
+                "EDDIE HALL", "EDDIE THE EAGLE", "TADAHIRO NOMURA", "ANNA MUZYCHUK"}
+# Grade read as "Instagram" by the scanner; ACE's own cert pages say "Authenticated" (checked 28 Dec 2026).
+GRADE_FIX = {"1489602": "A", "1505218": "A", "1505221": "A", "1505222": "A"}
+# Same player, different spelling on the label. Only clear-cut cases.
+ALIAS = {"LIONEL ANDRES MESSI": "LIONEL MESSI", "MESSI": "LIONEL MESSI", "VINI JR": "VINI JR.", "VINICIUS JR": "VINI JR.",
+         "VINICIUS JR.": "VINI JR.", "VINICIUS JUNIOR": "VINI JR.", "ESTEVAO": "ESTEVAO WILLIAN", "NEYMAR JR": "NEYMAR JR.",
+         "NEYMAR": "NEYMAR JR.", "SON HEUNG-MIN": "HEUNG-MIN SON", "HEUNGMIN SON": "HEUNG-MIN SON", "MBAPPE": "KYLIAN MBAPPE",
+         "SAKA": "BUKAYO SAKA", "RONALDO NAZARIO": "RONALDO"}
+UP = {"UEFA", "FIFA", "EFL", "MLS", "FC", "XL", "FX", "UCC", "SPFL", "UK", "USA", "AFC", "SP", "SL", "BP", "NSS", "A&BC", "EA", "II", "III",
+      "JJ", "CJ", "TJ", "AJ", "DJ", "PSG", "U21", "INTL"}
+LOW = {"de", "van", "der", "den", "da", "di", "dos", "ter", "la", "el", "of", "the", "to", "by", "and"}
+
+
+def word(w):
+    if w in UP or re.fullmatch(r"(F\.C\.|F\.A\.)", w):
+        return w
+    parts = re.split(r"(-)", w)
+    out = []
+    for p in parts:
+        q = p[:1] + p[1:].lower()
+        m = re.match(r"^(O'|D'|N')(.+)", p)
+        if m:
+            q = m[1] + m[2][:1] + m[2][1:].lower()
+        elif re.match(r"^MC[A-Z]{3}", p):
+            q = "Mc" + p[2] + p[3:].lower()
+        out.append(q)
+    return "".join(out)
+
+
+def title(s, name=False):
+    ws = s.split()
+    out = []
+    for i, w in enumerate(ws):
+        t = word(w)
+        if i and t.lower() in LOW and (name or t.lower() in {"of", "the", "to", "by", "and", "de"}) and ws[i - 1] not in "/&":
+            t = t.lower()
+        if t == "Intl":
+            t = "Int'l"
+        out.append(t)
+    r = " ".join(out)
+    return r.replace("Mcdonald", "McDonald") if not name else r
+
+
+def season(y):
+    m = re.fullmatch(r"(\d{4})-(\d{4})", y)
+    return f"{m[1]}-{m[2][2:]}" if m else y
+
+
+COMP = [("World Cup", r"WORLD CUP"), ("Women's football", r"WOMEN|LIONESSES"), ("Euros", r"\bEUROS?\b"),
+        ("UEFA club football", r"UEFA|UCC|CHAMPIONS LEAGUE|EUROPA"), ("Premier League", r"PREMIER LEAGUE"), ("EFL", r"\bEFL\b"),
+        ("La Liga", r"LA ?LIGA|MEGACRACKS"), ("Serie A", r"SERIE A"), ("Bundesliga", r"BUNDESLIGA"), ("Ligue 1", r"LIGUE 1"),
+        ("MLS", r"\bMLS\b"), ("Scottish football", r"SPFL")]
+CLUB = [("Arsenal", "ARSENAL"), ("Liverpool", "LIVERPOOL"), ("Barcelona", "BARCELONA|BARCA"), ("Real Madrid", "REAL MADRID"),
+        ("Manchester United", "MANCHESTER UNITED"), ("Manchester City", "MANCHESTER CITY"), ("Chelsea", "CHELSEA"),
+        ("Tottenham Hotspur", "TOTTENHAM"), ("West Ham United", "WEST HAM"), ("Newcastle United", "NEWCASTLE"),
+        ("Paris Saint-Germain", "SAINT-GERMAIN"), ("Bayern Munich", "BAYERN"), ("Juventus", "JUVENTUS"), ("Benfica", "BENFICA"),
+        ("Ajax", "AJAX"), ("Atletico Madrid", "ATLETICO"), ("Argentina", "ARGENTINA"), ("England", "ENGLAND"), ("Brazil", "BRAZIL(?! SOCCER)"),
+        ("Japan", "JAPAN(?! EDITION)"), ("France", "FRANCE")]
+
+
+def tag(table, s):
+    return next((n for n, p in table if re.search(p, s)), "")
+
+
+# Players the season data cannot place, where the card can only be one club. (club, competitions, first season)
+PL, EU = {"Premier League"}, {"UEFA club football", "La Liga", "Bundesliga", "Ligue 1"}
+HAND = {}
+for club, comps, first, names in [
+    ("Manchester United", PL, 0, "JJ GABRIEL|DAVID BECKHAM|CRISTIANO RONALDO|ZLATAN IBRAHIMOVIC|NEMANJA VIDIC"),
+    ("Manchester United", PL | EU, 0, "RYAN GIGGS|PAUL SCHOLES|GARY NEVILLE"),
+    ("Manchester United", PL | EU, 0, "RIO FERDINAND|ERIC CANTONA"), ("Liverpool", PL, 0, "ROBBIE FOWLER"),
+    ("Liverpool", PL | EU, 0, "STEVEN GERRARD|JAMIE CARRAGHER"), ("Arsenal", PL, 0, "THIERRY HENRY|DENNIS BERGKAMP|ROBERT PIRES"),
+    ("Tottenham Hotspur", PL, 0, "HARRY KANE|GARETH BALE"), ("Chelsea", PL, 0, "DIDIER DROGBA|JOHN TERRY|EDEN HAZARD|GIANFRANCO ZOLA"),
+    ("Chelsea", PL | EU, 2025, "ESTEVAO WILLIAN"), ("Manchester City", PL, 0, "SERGIO AGUERO|YAYA TOURE|DAVID SILVA"),
+    ("Leeds United", PL, 0, "HARRY GRAY|TONY YEBOAH|LUCAS RADEBE"),
+    ("Barcelona", EU, 0, "LAMINE YAMAL|PEDRI|PAU CUBARSI|GAVI|FERMIN LOPEZ"), ("Barcelona", EU, 2022, "ROBERT LEWANDOWSKI|RAPHINHA"),
+    ("Real Madrid", EU, 0, "VINI JR.|FEDERICO VALVERDE"), ("Real Madrid", EU, 2023, "JUDE BELLINGHAM|ARDA GULER"),
+    ("Real Madrid", EU, 2024, "KYLIAN MBAPPE"), ("Real Madrid", EU, 2025, "DEAN HUIJSEN|FRANCO MASTANTUONO"),
+    ("Bayern Munich", EU, 0, "LENNART KARL|JAMAL MUSIALA"), ("Bayern Munich", EU, 2023, "HARRY KANE"), ("Bayern Munich", EU, 2024, "MICHAEL OLISE"),
+    ("Paris Saint-Germain", EU, 2024, "DESIRE DOUE|JOAO NEVES|BRADLEY BARCOLA|OUSMANE DEMBELE|VITINHA|SENNY MAYULU")]:
+    for n in names.split("|"):
+        HAND.setdefault(n, []).append((club, comps, first))
+SEASONS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clubs.json"))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clubs.json")) else {}
+CLUBS = sorted({x[2] for v in SEASONS.values() for x in v})
+SKIP = {"RONALDO", "RAUL"}  # the Brazilian and the Real Madrid striker, not Cristiano or Raul Jimenez
+# Checked by eye on the slab photo.
+CERT_CLUB = {"1610518": "Leeds United", "1702365": "Leeds United", "1723102": "Leeds United", "1549156": "Leeds United",
+             "1498236": "Barcelona", "1613606": "Liverpool", "1438669": "Liverpool", "1577936": "Liverpool", "1487770": "Liverpool"}
+
+
+def club_of(name, st):
+    """Likely club on the card: the player's club in the set's season. National-team sets are never matched."""
+    comp, y = st[3], st[1]
+    base = re.sub(r" (FC|F\.C\.|AFC)$", "", name).lower()
+    for c in CLUBS:
+        if base == c.lower():
+            return c
+    if comp in ("World Cup", "Euros", "EFL", "Women's football", "MLS", "Scottish football") or not y or name in SKIP or "LOST ROOKIES" in st[0].upper():
+        return ""
+    ss = [y] if "-" in y else [f"{int(y)-1}-{y[2:]}", f"{y}-{(int(y)+1) % 100:02d}"]
+    w = set(words(name))
+    for s in ss:
+        rows = SEASONS.get(s, [])
+        hit = [x for x in rows if len(w) > 1 and w <= set(x[0]) | set(x[1])] or [x for x in rows if w == set(x[1])]
+        if len({x[2] for x in hit}) > 1:
+            hit = [x for x in hit if w == set(x[1])]
+        if len({x[2] for x in hit}) == 1:
+            return hit[0][2]
+    for club, comps, first in HAND.get(name, []):
+        if comp in comps and int(ss[0][:4]) >= first:
+            return club
+    return ""
+
+
+def maker(s):
+    if "PANINI" in s: return "Panini"
+    if "TOPPS" in s or "MERLIN" in s or "BOWMAN" in s: return "Topps"
+    if "FUTERA" in s: return "Futera"
+    if "LEAF" in s: return "Leaf"
+    if "UPPER DECK" in s: return "Upper Deck"
+    return "Other"
+
+
+# Subgrades, version and population, read from ACE cert pages by get_details.py (optional)
+DET = {}
+DP = sys.argv[3] if len(sys.argv) > 3 else "details.jsonl"
+if os.path.exists(DP):
+    for line in open(DP, encoding="utf-8"):
+        r = json.loads(line)
+        if "err" not in r:
+            DET[str(r["c"])] = r
+have = {f[:-5] for f in os.listdir(THUMBS)} if os.path.isdir(THUMBS) else set()
+sets, players, items, left = {}, {}, [], collections.Counter()
+for r in csv.DictReader(open(SRC, encoding="utf-8")):
+    c, raw = r["cert"], " ".join(r["card_name"].replace("’", "'").split())
+    if r["sport_guess"] != "soccer" and c not in FORCE_IN:
+        left[r["sport_guess"]] += 1
+        continue
+    if raw in NOT_FOOTBALL:
+        left["not_football"] += 1
+        continue
+    s = " ".join(r["set"].replace("  ", " ").split())
+    if s not in sets:
+        # The scanner's file has no competition or club column: both are read from the words in the set name.
+        sets[s] = [title(s), season(r["year"].strip()), maker(s), tag(COMP, s), "" if re.search(r"WORLD CUP|EURO 20", s) else tag(CLUB, s)]
+    ks = []
+    for p in re.split(r"\s*[/&]\s*", raw):
+        p = ALIAS.get(p, p)
+        if p and p not in ks:
+            ks.append(p)
+    ids = [players.setdefault(k, len(players)) for k in ks]
+    st = sets[s]
+    # club: 1 = named in the set, 2 = worked out from player and season
+    cl = [st[4]] if st[4] else sorted({x for x in (club_of(k, st) for k in ks) if x})
+    if c in CERT_CLUB:
+        cl = [CERT_CLUB[c]]
+    src = 0 if not cl else 1 if st[4] else 2
+    items.append([int(c), title(raw, True), s, r["card_number"].strip(), r["language"].strip().title(),
+                  GRADE_FIX.get(c, r["grade"].strip()), ids, 1 if c in have else 0, cl, src])
+    if c in DET:
+        r = DET[c]
+        items[-1].append([r.get("sg", []), " · ".join(x for x in (r.get("v"), r.get("x")) if x), r.get("pop"), r.get("hi")])
+items.sort(key=lambda x: -x[0])
+order = {s: i for i, s in enumerate(sets)}
+for i in items:
+    i[2] = order[i[2]]
+out = {"built": "28 Dec 2026", "sets": list(sets.values()), "players": [title(p, True) for p in players], "items": items}
+j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+with open("data.json", "w", encoding="utf-8") as f:
+    f.write('{"built":%s,\n"sets":[\n%s\n],\n"players":%s,\n"items":[\n%s\n]}\n' % (
+        j(out["built"]), ",\n".join(map(j, out["sets"])), j(out["players"]), ",\n".join(map(j, items))))
+print(len(items), "slabs,", len(sets), "sets,", len(players), "names,", sum(i[7] for i in items), "with photo,", sum(len(i) > 10 for i in items), "with cert details. Left out:", dict(left))

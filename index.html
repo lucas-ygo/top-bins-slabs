@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Top Bins Slabs: ACE-graded football cards (unofficial)</title>
+<meta name="claude:search" content="Top Bins Slabs, a photo gallery of football cards graded by ACE Grading. Search by player, set or cert number, filter by grade, season, competition and club, and browse players, sets and stats. Dark green pitch look with yellow accents. Unofficial fan archive.">
+<meta name="description" content="Browse football cards graded by ACE: search by player, set or cert, and filter by grade, season and competition. Unofficial fan archive.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c3322">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c3322'/%3E%3Crect x='9' y='5' width='14' height='22' rx='2' fill='%23ffd52e'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:title" content="Top Bins Slabs"><meta property="og:description" content="11,258 football cards graded by ACE, with photos. Unofficial fan archive.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <svg class="pitch" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.5"><path d="M600-20V220M1202 -90H1010V290H1202M1202 20H1120V180H1202M-2-90H190V290H-2M-2 20H80V180H-2"/><circle cx="600" cy="100" r="78"/><path d="M1010 52a62 62 0 0 0 0 96M190 52a62 62 0 0 1 0 96"/></g><circle cx="600" cy="100" r="5" fill="#fff"/></svg>
+  <div class="wrap">
+    <div class="brand"><p>Unofficial fan archive</p><h1>Top Bins Slabs</h1><small>Football cards graded by ACE</small></div>
+    <nav id="nav" aria-label="Main">
+      <button data-v="gallery"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M8 12h8v5H8z"/></svg>Gallery</button>
+      <button data-v="players"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>Players</button>
+      <button data-v="sets"><svg viewBox="0 0 24 24"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Sets</button>
+      <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
+      <button data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+    </nav>
+  </div>
+</header>
+
+<section id="v-gallery" class="view">
+  <div class="wrap"><p id="tot" class="tot">Loading slabs…</p></div>
+  <div class="bar"><div class="wrap">
+    <input id="q" type="search" placeholder="Player, club, set or cert" aria-label="Search" autocomplete="off">
+    <select id="sort" aria-label="Sort by">
+      <option value="new">Newest cert first</option><option value="old">Oldest cert first</option>
+      <option value="gh">Grade, high to low</option><option value="gl">Grade, low to high</option>
+      <option value="yn">Season, newest</option><option value="yo">Season, oldest</option>
+      <option value="name">Name A to Z</option>
+    </select>
+    <button id="fbtn" type="button" aria-expanded="false">Filters</button>
+    <button id="size" type="button">Bigger</button>
+    <button id="fav" type="button" aria-pressed="false" aria-label="Show only saved slabs" title="Saved slabs">♡</button>
+    <span id="count" aria-live="polite"></span>
+  </div></div>
+  <div class="wrap layout">
+    <aside id="filters" aria-label="Filters"></aside>
+    <main><div id="act"></div><div id="grid"></div>
+      <div id="empty" hidden><b>No slabs match.</b><p>Try fewer filters or a shorter search.</p><button type="button" data-clear>Clear all filters</button></div>
+      <div id="end"></div></main>
+  </div>
+</section>
+<section id="v-players" class="view" hidden><div class="wrap page"><h2>Players</h2><p class="sub">Counted from the slabs in this gallery. Cards with two or more players count for each one.</p><input id="pq" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"><div id="plist" class="list"></div></div></section>
+<section id="v-sets" class="view" hidden><div class="wrap page"><h2>Sets</h2><p class="sub">Tap a set to see its slabs.</p><input id="sq" type="search" placeholder="Find a set" aria-label="Find a set" autocomplete="off"><div id="slist" class="list"></div></div></section>
+<section id="v-stats" class="view" hidden><div class="wrap page"><h2>Stats</h2><p class="sub">These count the slabs our scan found. They are not ACE’s population figures.</p><div id="stats"></div></div></section>
+<section id="v-about" class="view" hidden><div class="wrap page prose"><h2>About Top Bins Slabs</h2>
+  <p>This is an unofficial fan archive. It is not run or endorsed by ACE Grading, or by any club, league, player or card maker. Slab photos and labels belong to ACE Grading, and card designs belong to their makers. Every slab links to its public ACE cert page.</p>
+  <h3>What is in it</h3><p id="scope"></p>
+  <h3>What is missing</h3>
+  <ul><li><b>Prices.</b> None yet. Each slab has a link to sold listings on eBay UK so you can check for yourself.</li>
+  <li><b>Subgrades and versions.</b> These are added a few at a time from ACE’s cert pages. If a slab has none yet, its cert page does.</li>
+  <li><b>Clubs and competitions.</b> ACE’s data does not give a club. Where a set is not for one club, we work out the likely club from the player and the season, so some will be wrong, mainly after January transfers. <span id="nclub"></span> slabs have a club so far. Most EFL cards and many older players do not.</li>
+  <li><b>Older certs.</b> Certs below about 1,411,800 have not been scanned.</li></ul>
+  <p>Saved slabs stay in your own browser. This site has no sign-in and no tracking.</p></div></section>
+
+<footer><div class="wrap"><p>Top Bins Slabs is an unofficial fan archive. Not run or endorsed by ACE Grading.</p><p id="stamp"></p></div></footer>
+<dialog id="lb" aria-label="Slab details"></dialog>
+<script src="app.js"></script>
+</body>
+</html>

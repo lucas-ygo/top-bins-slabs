@@ -1,0 +1,149 @@
+"use strict";
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("en-GB");
+const GN={10:"Gem Mint",9:"Mint",8:"NM-MT",7:"Near Mint",6:"EX-MT",5:"EX",4:"VG",3:"Good",2:"Fair",1:"Poor",A:"Authentic, no number grade"};
+const gname=g=>GN[g.split(" ")[0]]+(g.includes("OC")?", off centre":"");
+const gnum=g=>g==="A"?0:parseFloat(g)-(g.includes(" ")?.5:0);
+const ACE="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/collectible/";
+/* Photo sources. "files": thumbs/<cert>.webp. "sheets": 5x5 contact sheets, s/<n>.webp (set with <html data-photos="sheets">). */
+const SHEETS=document.documentElement.dataset.photos==="sheets";
+const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
+let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),cols=3;
+try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));cols=+localStorage.getItem("topBinsCols")||3}catch(e){}
+const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,q:""};
+const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’.]/g,"");
+
+function pic(it){
+  if(!it.ph)return `<span class="none">${SHIRT}No photo yet</span>`;
+  if(SHEETS){const n=it.si%25;return `<span class="sh" role="img" aria-label="${esc(it.n)} slab" data-bg="s/${Math.floor(it.si/25)}.webp" style="background-size:500% 500%;background-position:${n%5*25}% ${Math.floor(n/5)*25}%"></span>`}
+  return `<img src="thumbs/${it.c}.webp" srcset="thumbs/${it.c}.webp 400w, ${ACE}${it.c}/${it.c}_front.webp 682w" sizes="(max-width:860px) ${Math.floor(94/cols)}vw, 230px" alt="${esc(it.n)} slab" loading="lazy" decoding="async" width="400" height="670" onerror="this.onerror=null;this.removeAttribute('srcset')">`}
+/* sheets load only when a slab is near the screen */
+const bgIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.style.backgroundImage=`url(${e.target.dataset.bg})`;bgIO.unobserve(e.target)}},{rootMargin:"500px"});
+const watchBg=r=>r.querySelectorAll("[data-bg]").forEach(x=>bgIO.observe(x));
+
+const tile=it=>`<div class="slab"><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span><span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
+
+function pass(it,skip){
+  return (skip==="g"||!F.g.size||F.g.has(it.g))&&(skip==="y"||!F.y||it.set[1]===F.y||(F.y==="none"&&!it.set[1]))&&(skip==="m"||!F.m.size||F.m.has(it.set[2]))
+    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&F.w.every(w=>it.h.includes(w))}
+const yr=it=>parseInt(it.set[1])||0;
+const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
+  yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c};
+function apply(){
+  F.w=fold(F.q).split(/\s+/).filter(Boolean);
+  view=D.filter(it=>pass(it)).sort(SORT[$("#sort").value]);shown=0;$("#grid").innerHTML="";more();
+  $("#count").textContent=view.length===D.length?fmt(D.length)+" slabs":fmt(view.length)+" of "+fmt(D.length)+" slabs";
+  $("#empty").hidden=view.length>0;
+  const a=[];
+  if(F.p>=0)a.push(["p",P[F.p]]);if(F.s>=0)a.push(["s",SETS[F.s][0]]);
+  F.g.forEach(g=>a.push(["g:"+g,"ACE "+g]));F.k.forEach(k=>a.push(["k:"+k,k||"Other"]));F.m.forEach(k=>a.push(["m:"+k,k]));
+  if(F.t)a.push(["t",F.t]);if(F.y)a.push(["y",F.y==="none"?"No season":F.y]);
+  $("#act").innerHTML=a.map(([k,l])=>`<button type="button" data-off="${esc(k)}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-clear>Clear all</button>':"");
+  $("#fbtn").textContent="Filters"+(a.length?" ("+a.length+")":"");
+  $("#fav").setAttribute("aria-pressed",F.fav);$("#fav").textContent=favs.size?"♥ "+favs.size:"♡";
+  filters()}
+function more(){
+  if(shown>=view.length)return;
+  const t=document.createElement("template");t.innerHTML=view.slice(shown,shown+48).map(tile).join("");shown+=48;watchBg(t.content);$("#grid").append(t.content)}
+const cnt=(skip,f)=>{const m=new Map;for(const it of D)if(pass(it,skip))for(const k of[f(it)].flat())m.set(k,(m.get(k)||0)+1);return m};
+function filters(){
+  const chips=(key,f,keys,lab)=>{const m=cnt(key,f);return `<div class="chips">${keys.filter(k=>m.get(k)||F[key].has(k)).map(k=>`<button type="button" class="chip" data-t="${key}" data-k="${esc(k)}" aria-pressed="${F[key].has(k)}">${esc(lab(k))}<i>${fmt(m.get(k)||0)}</i></button>`).join("")}</div>`};
+  const uniq=f=>[...new Set(D.map(f))];
+  const drop=(id,key,f,lab,sort)=>{const m=cnt(key,f);const ks=[...m.keys()].filter(Boolean).sort(sort||((a,b)=>m.get(b)-m.get(a)));return `<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${ks.map(k=>`<option value="${esc(k)}"${F[key]===k?" selected":""}>${esc(k)} (${fmt(m.get(k))})</option>`).join("")}${key==="y"&&m.get("")?`<option value="none"${F.y==="none"?" selected":""}>No season given (${m.get("")})</option>`:""}</select>`};
+  const top=$("#filters").scrollTop;
+  $("#filters").innerHTML=`<section><h3>Grade</h3>${chips("g",i=>i.g,uniq(i=>i.g).sort((a,b)=>gnum(b)-gnum(a)),k=>k==="A"?"Authentic":"ACE "+k)}</section>
+  <section><h3>Competition</h3>${chips("k",i=>i.set[3],[...cnt("",i=>i.set[3])].sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(x=>x[0]),k=>k||"Other")}</section>
+  <section><h3>Card maker</h3>${chips("m",i=>i.set[2],["Topps","Panini","Futera","Leaf","Upper Deck","Other"],k=>k)}</section>
+  <section><h3>Season</h3>${drop("fy","y",i=>i.set[1],"Any season",(a,b)=>b.localeCompare(a))}</section>
+  <section><h3>Club or country</h3>${drop("ft","t",i=>i.cl,"Any club",(a,b)=>a.localeCompare(b))}</section>
+  <button type="button" class="fdone">Show ${fmt(view.length)} slabs</button>`;$("#filters").scrollTop=top}
+function reset(){F.g.clear();F.m.clear();F.k.clear();F.y=F.t="";F.s=F.p=-1;F.fav=false;F.q=$("#q").value=""}
+
+const PARTS=["Surface","Centering","Edges","Corners"];
+const subs=it=>it.x&&it.x[0].length?`<div class="subs">${it.x[0].map((v,k)=>`<div${v==="10"?' class="ten"':""}><b>${esc(v)}</b>${PARTS[k]}</div>`).join("")}</div>`
+  :`<p class="note nosub">${it.x?"ACE’s cert page shows no subgrades for this slab.":`Subgrades: not added here yet. They are on the <a href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a>.`}</p>`;
+function detail(i){
+  const it=typeof i==="number"&&i>=0?view[i]:null;if(!it)return;cur=i;
+  const S=it.set,same=D.filter(x=>x.s===it.s&&it.no&&x.no===it.no&&x.p.join()===it.p.join());
+  const by={};same.forEach(x=>by[x.g]=(by[x.g]||0)+1);
+  const q=encodeURIComponent([it.n.replace(/[\/&]/g," "),S[0],it.no,"ACE",it.g==="A"?"":it.g].filter(Boolean).join(" ").replace(/\s+/g," "));
+  const d=$("#lb");
+  d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i<view.length-1?"":" disabled"}>›</button><button data-x>Close</button></div>
+  <div class="lb"><div class="pic">${it.ph?`<img class="full" src="${ACE}${it.c}/${it.c}_front.webp" alt="">`:""}${pic(it)}</div><div>
+  <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2>${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
+  ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (28 Dec 2026)</dd>`:""}
+  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>None yet</dd></dl>
+  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button></div>
+  ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
+  watchBg(d);d.querySelectorAll("[data-bg]").forEach(x=>x.style.backgroundImage=`url(${x.dataset.bg})`);
+  const f=d.querySelector(".full");if(f){f.onload=()=>f.classList.add("in");f.onerror=()=>f.remove()}
+  if(!d.open)d.showModal();d.scrollTop=0}
+
+function lists(){
+  const pc=new Map,sc=new Map;
+  for(const it of D){for(const p of it.p){const x=pc.get(p)||[0,0];x[0]++;if(it.g==="10")x[1]++;pc.set(p,x)}const y=sc.get(it.s)||[0,0];y[0]++;if(it.g==="10")y[1]++;sc.set(it.s,y)}
+  const mk=(box,inp,map,name,attr)=>{const all=[...map].map(([k,v])=>[k,v,name(k),fold(name(k))]).sort((a,b)=>b[1][0]-a[1][0]||a[2].localeCompare(b[2]));let lim=60;
+    const draw=()=>{const w=fold(inp.value).split(/\s+/).filter(Boolean),r=all.filter(x=>w.every(t=>x[3].includes(t)));
+      box.innerHTML=r.slice(0,lim).map(([k,v,n])=>`<button type="button" data-${attr}="${k}"><b>${esc(n)}</b><small>${v[1]?fmt(v[1])+" at ACE 10":"None at ACE 10"}</small><i>${fmt(v[0])}</i></button>`).join("")+(r.length>lim?`<button type="button" class="more">Show more (${fmt(r.length-lim)} left)</button>`:"")||"<p>No match.</p>"};
+    inp.oninput=()=>{lim=60;draw()};box.addEventListener("click",e=>{if(e.target.closest(".more")){lim+=120;draw()}});draw();return all};
+  const ap=mk($("#plist"),$("#pq"),pc,k=>P[k],"p");mk($("#slist"),$("#sq"),sc,k=>SETS[k][0],"set");
+  const tally=f=>{const m=new Map;for(const it of D){const k=f(it);m.set(k,(m.get(k)||0)+1)}return[...m]};
+  const tally2=()=>[...cnt("",i=>i.cl)].sort((a,b)=>b[1]-a[1]);
+  const bars=(h,rows,attr)=>{const mx=Math.max(...rows.map(r=>r[2]));return `<div><h3>${h}</h3>${rows.map(([k,l,n])=>`<button type="button" class="row" ${attr(k)}><span>${esc(l)}</span><span><span style="width:${n/mx*100}%"></span></span><em>${fmt(n)}</em></button>`).join("")}</div>`};
+  const jump=t=>k=>`data-j="${t}" data-k="${esc(k)}"`;
+  $("#stats").innerHTML=bars("Grades",tally(i=>i.g).sort((a,b)=>gnum(b[0])-gnum(a[0])).map(([k,n])=>[k,k==="A"?"Authentic":"ACE "+k,n]),jump("g"))
+   +bars("Most graded players",ap.slice(0,12).map(x=>[x[0],x[2],x[1][0]]),k=>`data-p="${k}"`)
+   +bars("Competitions",tally(i=>i.set[3]).sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(([k,n])=>[k,k||"Other",n]),jump("k"))
+   +bars("Clubs",tally2().slice(0,12).map(([k,n])=>[k,k,n]),k=>`data-club="${esc(k)}"`)
+   +bars("Busiest seasons",tally(i=>i.set[1]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>[k,k,n]),jump("y"));
+  const tens=D.filter(i=>i.g==="10").length;
+  $("#tot").innerHTML=`<b>${fmt(D.length)}</b> slabs, <b>${fmt(tens)}</b> at ACE 10, <b>${fmt(SETS.length)}</b> sets`;
+  const nc=D.filter(i=>i.cl.length).length;$("#nclub").textContent=fmt(nc);
+  const ph=D.filter(i=>i.ph).length;
+  $("#scope").textContent=`${fmt(D.length)} football slabs found by a scan of ACE certs ${fmt(D[D.length-1].c)} to ${fmt(D[0].c)}. ${fmt(ph)} have a front photo. American football and Sidemen cards are left out.`}
+
+function go(v,push){
+  document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
+const VIEWS=["gallery","players","sets","stats","about"];
+function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
+  if(m){go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else go(VIEWS.includes(h)?h:"gallery")}
+function setCols(){document.querySelectorAll("#grid img").forEach(x=>x.sizes=`(max-width:860px) ${Math.floor(94/cols)}vw, 230px`);document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$("#size").textContent=cols===3?"Bigger":"Smaller"}
+const pick=fn=>{reset();fn();$("#lb").close();go("gallery",1);apply()};
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t){if(e.target.id==="lb")$("#lb").close();return}const d=t.dataset;
+  if(d.v)go(d.v,1);
+  else if(d.fav){const c=+d.fav;favs.has(c)?favs.delete(c):favs.add(c);const on=favs.has(c);try{localStorage.setItem("topBinsSaved",JSON.stringify([...favs]))}catch(x){}
+    document.querySelectorAll(`[data-fav="${c}"]`).forEach(b=>{if(b.classList.contains("hb")){b.classList.toggle("on",on);b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",on)}else b.textContent=on?"♥ Saved":"♡ Save"});
+    $("#fav").textContent=favs.size?"♥ "+favs.size:"♡"}
+  else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
+  else if(d.go)detail(cur+ +d.go);
+  else if("x" in d)$("#lb").close();
+  else if(d.set)pick(()=>F.s=+d.set);
+  else if(d.club)pick(()=>F.t=d.club);
+  else if(d.p)pick(()=>F.p=+d.p);
+  else if(d.j)pick(()=>d.j==="y"?F.y=d.k:F[d.j].add(d.k));
+  else if(d.t){F[d.t].has(d.k)?F[d.t].delete(d.k):F[d.t].add(d.k);apply()}
+  else if(d.off){const[k,...r]=d.off.split(":"),v=r.join(":");if(k==="p"||k==="s")F[k]=-1;else if(k==="t"||k==="y")F[k]="";else F[k].delete(v);apply()}
+  else if("clear" in d){reset();apply()}
+  else if(t.id==="fbtn"){$("#filters").classList.add("on")}
+  else if(t.classList.contains("fdone")){$("#filters").classList.remove("on");$(".bar").scrollIntoView()}
+  else if(t.id==="fav"){F.fav=!F.fav;apply()}
+  else if(t.id==="size"){cols=cols===3?2:3;try{localStorage.setItem("topBinsCols",cols)}catch(x){}setCols()}});
+document.addEventListener("change",e=>{if(e.target.id==="fy"){F.y=e.target.value;apply()}if(e.target.id==="ft"){F.t=e.target.value;apply()}if(e.target.id==="sort")apply()});
+let tm;$("#q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=e.target.value;apply()},160)});
+document.addEventListener("keydown",e=>{if($("#lb").open&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const b=$(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`);if(b&&!b.disabled)b.click()}});
+addEventListener("hashchange",()=>D.length&&route());
+
+fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+  SETS=j.sets;P=j.players;let n=0;
+  D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
+  $("#stamp").textContent="Data from the scan of "+j.built+".";
+  setCols();lists();apply();route();
+  new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
+}).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
+}
