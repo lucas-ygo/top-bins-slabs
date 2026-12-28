@@ -1,10 +1,14 @@
 "use strict";
 /* Instagram-style images drawn in the browser. Colours and fonts come from the site's CSS, so they follow the theme.
-   Photos come from the copies in thumbs/ (older slabs only; newer ones just link to ACE): ACE's image host does not let a page read its pixels back. */
+   Photos come from the copies in thumbs/ (older slabs), else through an image relay, because ACE's image host does not let a page read its pixels back. */
 window.shareImage=(()=>{
-const NOCOPY="Image export doesn’t work for this newer card yet: ACE’s photo can’t be copied into an image.";
+const NOCOPY="Couldn’t fetch this card’s photo for the image. Please try again later.";
 const SITE="lucas-ygo.github.io/top-bins-slabs";
-const load=src=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const load=(src,cors)=>new Promise(r=>{const i=new Image;if(cors)i.crossOrigin="anonymous";i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+/* a slab's photo for drawing: our own copy, or, for newer slabs, ACE's photo through the free wsrv.nl image
+   relay, which adds the header that lets a page copy the picture (Lucas's choice, 28 Dec 2026) */
+const RELAY="https://wsrv.nl/?url=collectible-images.ams3.cdn.digitaloceanspaces.com/public/collectible/";
+const slabImg=async c=>await load(`thumbs/${c}.webp`)||await load(`${RELAY}${c}/${c}_front.webp`,true);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let T,x,W,H,blob=null,name="";
 /* headline text uses the theme's own weight */
@@ -42,7 +46,7 @@ function details(it,cx,y,max,lines){
   for(const s of lines){y+=42;text(s,cx,y,28,{w:600,fam:T.body,max})}}
 async function one(it,[,w,h]){
   const story=h>1600,wide=w>h,c=await start(w,h,story?150:h<1200?32:48,wide);
-  const img=it.ph?await load(`thumbs/${it.c}.webp`):null;
+  const img=it.ph?await slabImg(it.c):null;
   if(it.ph&&!img)throw new Error(NOCOPY);
   if(wide){photo(img,48,142,250,400);details(it,690,230,700,extras(it));foot(h-62,690);return c}
   const py=(story?150:h<1200?32:48)+116,end=h-(story?190:58);
@@ -51,9 +55,9 @@ async function one(it,[,w,h]){
   foot(end);return c}
 async function grid(items,title,[,w,h]){
   const story=h>1600,wide=w>h,top=story?150:h<1200?28:40,c=await start(w,h,top,wide);
-  /* only slabs we hold a copy of can be drawn: take the first that load */
+  /* take the first slabs whose photos load */
   const cols=wide?5:3,want=wide?5:9,list=[],imgs=[];
-  for(let i=0;i<items.length&&list.length<want;i+=9){const some=items.slice(i,i+9),got=await Promise.all(some.map(it=>load(`thumbs/${it.c}.webp`)));
+  for(let i=0;i<items.length&&list.length<want;i+=9){const some=items.slice(i,i+9),got=await Promise.all(some.map(it=>slabImg(it.c)));
     some.forEach((it,k)=>{if(got[k]&&list.length<want){list.push(it);imgs.push(got[k])}})}
   if(!list.length)throw new Error(NOCOPY);
   const rows=Math.ceil(list.length/cols),end=h-(story?190:58);
