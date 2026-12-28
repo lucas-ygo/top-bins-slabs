@@ -34,6 +34,7 @@ const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)|
 function apply(){
   F.w=fold(F.q).split(/\s+/).filter(Boolean);
   view=D.filter(it=>pass(it)).sort(SORT[$("#sort").value]);shown=0;$("#grid").innerHTML="";more();
+  $("#count").classList.toggle("all",view.length===D.length);
   $("#count").textContent=view.length===D.length?fmt(D.length)+" slabs":fmt(view.length)+" of "+fmt(D.length)+" slabs";
   $("#empty").hidden=view.length>0;
   const a=[];
@@ -53,7 +54,7 @@ function filters(){
   const uniq=f=>[...new Set(D.map(f))];
   const drop=(id,key,f,lab,sort)=>{const m=cnt(key,f);const ks=[...m.keys()].filter(Boolean).sort(sort||((a,b)=>m.get(b)-m.get(a)));return `<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${ks.map(k=>`<option value="${esc(k)}"${F[key]===k?" selected":""}>${esc(k)} (${fmt(m.get(k))})</option>`).join("")}${key==="y"&&m.get("")?`<option value="none"${F.y==="none"?" selected":""}>No season given (${m.get("")})</option>`:""}</select>`};
   const top=$("#filters").scrollTop;
-  $("#filters").innerHTML=`<section><h3>Grade</h3>${chips("g",i=>i.g,uniq(i=>i.g).sort((a,b)=>gnum(b)-gnum(a)),k=>k==="A"?"Authentic":"ACE "+k)}</section>
+  $("#filters").innerHTML=`${$("#act").innerHTML?'<button type="button" class="fclear" data-clear>Clear all filters</button>':""}<section><h3>Grade</h3>${chips("g",i=>i.g,uniq(i=>i.g).sort((a,b)=>gnum(b)-gnum(a)),k=>k==="A"?"Authentic":"ACE "+k)}</section>
   <section><h3>Competition</h3>${chips("k",i=>i.set[3],[...cnt("",i=>i.set[3])].sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(x=>x[0]),k=>k||"Other")}</section>
   <section><h3>Card maker</h3>${chips("m",i=>i.set[2],["Topps","Panini","Futera","Leaf","Upper Deck","Other"],k=>k)}</section>
   <section><h3>Season</h3>${drop("fy","y",i=>i.set[1],"Any season",(a,b)=>b.localeCompare(a))}</section>
@@ -64,22 +65,40 @@ function reset(){F.g.clear();F.m.clear();F.k.clear();F.y=F.t="";F.s=F.p=-1;F.fav
 const PARTS=["Surface","Centering","Edges","Corners"];
 const subs=it=>it.x&&it.x[0].length?`<div class="subs">${it.x[0].map((v,k)=>`<div${v==="10"?' class="ten"':""}><b>${esc(v)}</b>${PARTS[k]}</div>`).join("")}</div>`
   :`<p class="note nosub">${it.x?"ACE’s cert page shows no subgrades for this slab.":`Subgrades: not added here yet. They are on the <a href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a>.`}</p>`;
+history.scrollRestoration="manual";
+/* phones: keep only search, Filters and saved in the sticky bar; sort and size sit above it */
+const phone=matchMedia("(max-width:860px)");
+function place(){const t=$("#tools"),bar=$(".bar .wrap");
+  if(phone.matches)t.prepend($("#sort"),$("#size"));else{bar.insertBefore($("#sort"),$("#fbtn"));bar.insertBefore($("#size"),$("#fav"))}}
+phone.addEventListener("change",place);place();
 function detail(i){
   const it=typeof i==="number"&&i>=0?view[i]:null;if(!it)return;cur=i;
   const S=it.set,same=D.filter(x=>x.s===it.s&&it.no&&x.no===it.no&&x.p.join()===it.p.join());
   const by={};same.forEach(x=>by[x.g]=(by[x.g]||0)+1);
   const q=encodeURIComponent([it.n.replace(/[\/&]/g," "),S[0],it.no,"ACE",it.g==="A"?"":it.g].filter(Boolean).join(" ").replace(/\s+/g," "));
   const d=$("#lb");
-  d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i<view.length-1?"":" disabled"}>›</button><button data-x>Close</button></div>
+  d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i<view.length-1?"":" disabled"}>›</button><span>${fmt(i+1)} of ${fmt(view.length)}</span><button data-x>Close</button></div>
   <div class="lb"><div class="pic">${it.ph?`<img class="full" src="${ACE}${it.c}/${it.c}_front.webp" alt="">`:""}${pic(it)}</div><div>
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2>${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (28 Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>None yet</dd></dl>
-  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button></div>
+  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share</button></div>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
   watchBg(d);d.querySelectorAll("[data-bg]").forEach(x=>x.style.backgroundImage=`url(${x.dataset.bg})`);
   const f=d.querySelector(".full");if(f){f.onload=()=>f.classList.add("in");f.onerror=()=>f.remove()}
-  if(!d.open)d.showModal();d.scrollTop=0}
+  if(!d.open){d.showModal();history.pushState({lb:1},"")}d.scrollTop=0}
+/* the phone's Back button closes the slab or the filters instead of leaving the site */
+$("#lb").addEventListener("close",()=>{if(history.state&&history.state.lb)history.back()});
+addEventListener("popstate",()=>{if($("#lb").open&&!(history.state&&history.state.lb))$("#lb").close();if(!(history.state&&history.state.f))$("#filters").classList.remove("on")});
+/* swipe the photo left or right to move between slabs */
+{let x=null,y=0;const d=$("#lb");
+d.addEventListener("touchstart",e=>{x=e.touches.length===1&&e.target.closest(".pic")&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null;if(x!==null)y=e.touches[0].clientY},{passive:true});
+d.addEventListener("touchmove",e=>{if(e.touches.length>1)x=null},{passive:true});
+d.addEventListener("touchend",e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){const b=d.querySelector(`[data-go="${dx<0?1:-1}"]`);if(b&&!b.disabled)b.click()}},{passive:true})}
+async function share(c,btn){const it=D.find(x=>x.c===c),url=location.origin+location.pathname+"#cert-"+c,title=`${it.n}, ACE ${it.g}`;
+  try{if(navigator.share)await navigator.share({title,url});else{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}}
+  catch(e){if(e.name!=="AbortError")prompt("Copy this link",url)}}
 
 function lists(){
   const pc=new Map,sc=new Map;
@@ -110,9 +129,9 @@ function go(v,push){
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
 const VIEWS=["gallery","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
-  if(m){go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else go(VIEWS.includes(h)?h:"gallery")}
+  if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else go(VIEWS.includes(h)?h:"gallery")}
 function setCols(){document.querySelectorAll("#grid img").forEach(x=>x.sizes=`(max-width:860px) ${Math.floor(94/cols)}vw, 230px`);document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$("#size").textContent=cols===3?"Bigger":"Smaller"}
-const pick=fn=>{reset();fn();$("#lb").close();go("gallery",1);apply()};
+const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t){if(e.target.id==="lb")$("#lb").close();return}const d=t.dataset;
@@ -122,6 +141,9 @@ document.addEventListener("click",e=>{
     $("#fav").textContent=favs.size?"♥ "+favs.size:"♡"}
   else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
   else if(d.go)detail(cur+ +d.go);
+  else if(d.share)share(+d.share,t);
+  else if(t.id==="rand"){if(view.length)detail(Math.floor(Math.random()*view.length))}
+  else if(t.id==="top")scrollTo({top:0,behavior:"smooth"});
   else if("x" in d)$("#lb").close();
   else if(d.set)pick(()=>F.s=+d.set);
   else if(d.club)pick(()=>F.t=d.club);
@@ -130,14 +152,16 @@ document.addEventListener("click",e=>{
   else if(d.t){F[d.t].has(d.k)?F[d.t].delete(d.k):F[d.t].add(d.k);apply()}
   else if(d.off){const[k,...r]=d.off.split(":"),v=r.join(":");if(k==="p"||k==="s")F[k]=-1;else if(k==="t"||k==="y")F[k]="";else F[k].delete(v);apply()}
   else if("clear" in d){reset();apply()}
-  else if(t.id==="fbtn"){$("#filters").classList.add("on")}
-  else if(t.classList.contains("fdone")){$("#filters").classList.remove("on");$(".bar").scrollIntoView()}
+  else if(t.id==="fbtn"){$("#filters").classList.add("on");history.pushState({f:1},"")}
+  else if(t.classList.contains("fdone")){$("#filters").classList.remove("on");if(history.state&&history.state.f)history.back();$(".bar").scrollIntoView()}
   else if(t.id==="fav"){F.fav=!F.fav;apply()}
   else if(t.id==="size"){cols=cols===3?2:3;try{localStorage.setItem("topBinsCols",cols)}catch(x){}setCols()}});
 document.addEventListener("change",e=>{if(e.target.id==="fy"){F.y=e.target.value;apply()}if(e.target.id==="ft"){F.t=e.target.value;apply()}if(e.target.id==="sort")apply()});
 let tm;$("#q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=e.target.value;apply()},160)});
 document.addEventListener("keydown",e=>{if($("#lb").open&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const b=$(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`);if(b&&!b.disabled)b.click()}});
 addEventListener("hashchange",()=>D.length&&route());
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
+addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hidden,{passive:true});
 
 fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   SETS=j.sets;P=j.players;let n=0;
