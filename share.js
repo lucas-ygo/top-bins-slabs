@@ -31,7 +31,7 @@ async function start(w,h,top,wide){
   const logo=await load(document.querySelector(".brand img").src);if(logo)x.drawImage(logo,48,top,84,84);
   text("Top Bins Slabs",152,top+47,52,{align:"left",max:W-200});text("Unofficial fan archive",152,top+80,26,{align:"left",max:380,w:600,fam:T.body,fill:T.soft});
   return c}
-const foot=(y,cx=W/2)=>{text(SITE,cx,y,30,{w:600,fam:T.body,fill:T.chalk});text("Not run or endorsed by ACE Grading",cx,y+36,22,{w:500,fam:T.body,fill:T.soft})};
+const foot=(y,cx=W/2)=>{text(SITE,cx,y,30,{w:600,fam:T.body,fill:T.chalk});text("Affiliate code LUCAS5: 5% off ACE grading · Not run or endorsed by ACE",cx,y+36,22,{w:500,fam:T.body,fill:T.soft,max:cx===W/2?W-60:720})};
 
 /* the Instagram sizes offered, as [name, width, height] */
 const FORMATS=[["Portrait post",1080,1350],["Square post",1080,1080],["Story or Reel",1080,1920],["Landscape post",1080,566]];

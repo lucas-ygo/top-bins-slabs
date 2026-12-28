@@ -24,7 +24,7 @@ for name, items in clubs.items():
     tens = sum(i[5] == "10" for i in items)
     best = max((i for i in items if i[7]), key=lambda i: (grade(i[5]), i[0]), default=None)
     title = html.escape(f"{name} graded cards · Top Bins Slabs")
-    desc = html.escape(f"{n:,} {name} slabs graded by ACE, {tens:,} at ACE 10. Unofficial fan archive.")
+    desc = html.escape(f"{n:,} {name} slabs graded by ACE, {tens:,} at ACE 10. Unofficial fan archive. ACE affiliate code LUCAS5: 5% off grading.")
     img = f'<meta property="og:image" content="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/collectible/{best[0]}/{best[0]}_front.webp">' if best else ""
     os.makedirs(f"club/{s}")
     open(f"club/{s}/index.html", "w", encoding="utf-8").write(f"""<!DOCTYPE html>

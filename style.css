@@ -203,3 +203,19 @@ h2.who{display:flex;align-items:center;gap:10px}
 .price{display:block;margin:10px 0 4px;font:var(--cw,700) 24px/1.1 var(--cond)}.price small{display:block;font:500 12px/1.3 var(--body);color:var(--soft)}
 .buy{display:flex;align-items:center;justify-content:center;min-height:40px;margin:0 6px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
 @media(max-width:860px){#sgrid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:8px}#sgrid.cols4 .st{display:none}nav button{font-size:12px}.srow{flex-wrap:wrap}.srow input{flex-basis:100%;width:100%}.srow select{width:100%}}
+
+/* ACE affiliate code */
+.afbar{background:var(--deep);border-bottom:1px solid var(--line);padding:6px 0;font-size:14px;line-height:1.3}
+.afbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}.afbar small{color:var(--soft);font-size:12px}
+.afcode{padding:3px 9px;border:0;border-radius:6px;background:var(--card);color:var(--ink);font-weight:700;letter-spacing:.08em;cursor:pointer;text-align:center}
+/* For sale filters */
+#v-sale .srow{display:flex;gap:6px;margin:0 0 10px}#v-sale .srow input{flex:1;width:100%;min-width:0;max-width:440px}
+#srefbtn,#sref select,#sref input,#ssort{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);padding:0 12px}
+#srefbtn{font-weight:600}#ssort{flex:1;min-width:0;max-width:260px}
+#spicks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+#spicks button{flex:none;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--chalk);font-weight:600;white-space:nowrap}
+#spicks button[aria-pressed=true]{background:var(--card);border-color:var(--card);color:var(--ink)}
+#sref{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}#sref[hidden]{display:none}
+#sref select,#sref input{width:100%;min-width:0}#sref label{font-size:13px;color:var(--soft)}
+#sact{display:flex;flex-wrap:wrap;gap:6px}#sact:not(:empty){margin-bottom:10px}#sact button{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);font-size:14px}
+#scount{margin:0 0 10px}
