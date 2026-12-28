@@ -251,12 +251,11 @@ h2.who{display:flex;align-items:center;gap:10px}
 :root[data-theme=sticker] .top :focus-visible{outline-color:#fff}
 :root[data-theme=sticker] .brand h1{font-style:italic;color:#ffcc1a;text-shadow:3px 3px 0 #d8232a;font-size:min(34px,9.4vw)}
 :root[data-theme=sticker] .afbar{margin-top:4px}
-:root[data-theme=sticker] :is(#grid,#sgrid){counter-reset:st;gap:12px 8px;padding-top:4px}
-/* each slab is a sticker pressed a bit crookedly into a numbered album space */
-:root[data-theme=sticker] :is(#grid,#sgrid) .slab{counter-increment:st;background:#fff;border:0;border-radius:3px;padding:5px 5px 0;box-shadow:0 1px 2px rgba(23,36,74,.25),0 5px 10px rgba(23,36,74,.14);transform:rotate(-.9deg);content-visibility:visible}
+:root[data-theme=sticker] :is(#grid,#sgrid){gap:12px 8px;padding-top:4px}
+/* each slab is a sticker pressed a bit crookedly into a album space */
+:root[data-theme=sticker] :is(#grid,#sgrid) .slab{background:#fff;border:0;border-radius:3px;padding:5px 5px 0;box-shadow:0 1px 2px rgba(23,36,74,.25),0 5px 10px rgba(23,36,74,.14);transform:rotate(-.9deg);content-visibility:visible}
 :root[data-theme=sticker] :is(#grid,#sgrid) .slab:nth-child(3n+2){transform:rotate(.8deg)}
 :root[data-theme=sticker] :is(#grid,#sgrid) .slab:nth-child(3n){transform:rotate(-.3deg)}
-:root[data-theme=sticker] :is(#grid,#sgrid) .slab::before{content:counter(st);position:absolute;z-index:1;left:-3px;top:-5px;min-width:24px;padding:2px 4px;background:#ffcc1a;color:#17244a;border:2px solid #fff;border-radius:999px;font:900 12px/1.3 var(--cond);text-align:center}
 :root[data-theme=sticker] .pic,:root[data-theme=sticker] .open:hover .pic{background:linear-gradient(160deg,#bfe0ff,#eef7ff 55%,#ffe9a8);border-radius:2px;padding:5px}
 :root[data-theme=sticker] :is(#grid,#sgrid) .open{padding:0 0 8px;border-radius:2px}
 :root[data-theme=sticker] :is(#grid,#sgrid) .nm{align-self:stretch;margin:0 -5px;padding:4px 3px;background:#1746a2;color:#fff;font:900 15px/1.15 var(--cond);font-stretch:75%;text-transform:uppercase}
