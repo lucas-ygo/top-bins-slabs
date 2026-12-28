@@ -36,11 +36,17 @@ const bgIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){
 const watchBg=r=>r.querySelectorAll("[data-bg]").forEach(x=>bgIO.observe(x));
 
 /* label on gallery slabs with a live listing: the lowest asking price, or the current bid if only auctions */
-const saleTag=it=>{const all=SALE.get(it.c);if(!all)return "";const now=all.filter(l=>!l.a||l.b),ask=l=>l.a?l.b:l.p;
+/* a bundle's price is for more than one card, so it is never shown as one slab's price. Spotted from the title:
+   bundle wording, or "&" plus the name of a player who is not on this slab. */
+const BUNDLE=/bundle|\bjob ?lot\b|\blot of\b|\bx ?[2-9]\b|\b[2-9] ?x ?(cards?|slabs?)\b|\b(two|three|[2-9]) (cards|slabs)\b|graded set|\bslabs\b|\bpair of\b/i;
+function isBundle(it,title){if(BUNDLE.test(title))return true;
+  if(!/&| and /i.test(title)||it.n.includes("&"))return false;const t=fold(title),me=fold(it.n);
+  return P.some(n=>{const f=fold(n);return f.includes(" ")&&!me.includes(f)&&!f.includes(me)&&t.includes(f)})}
+const saleTag=it=>{const all=(SALE.get(it.c)||[]).filter(l=>!l.n);if(!all.length)return "";const now=all.filter(l=>!l.a||l.b),ask=l=>l.a?l.b:l.p;
   return now.length?`<span class="fs">Buy now ${gbp(Math.min(...now.map(ask)))}</span>`:`<span class="fs bid">Auction ${gbp(Math.min(...all.map(l=>l.p)))}</span>`};
 const when=t=>new Date(t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 /* "b" is the Buy It Now price on an auction that has one, "e" the auction's end time */
-const saleText=l=>l.a?`${gbp(l.p)} current bid${l.b?`, or ${gbp(l.b)} Buy It Now`:""}${l.e?`, ends ${when(l.e)}`:""}`:`${gbp(l.p)} Buy It Now`;
+const saleText=l=>(l.n?"Bundle of cards: ":"")+(l.a?`${gbp(l.p)} current bid${l.b?`, or ${gbp(l.b)} Buy It Now`:""}${l.e?`, ends ${when(l.e)}`:""}`:`${gbp(l.p)} Buy It Now`);
 const tile=it=>`<div class="slab"><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}${saleTag(it)}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span><span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
 
 function pass(it,skip){
@@ -206,7 +212,7 @@ const SDROP=[["p","Any player",it=>it.p.map(i=>P[i])],["t","Any club",it=>it.cl]
 const gl=g=>g==="A"?"Authentic":"ACE "+g;
 const sword=()=>fold($("#saleq").value).split(/\s+/).filter(Boolean);
 function spass([it,l],w,skip){
-  return (skip==="price"||((!S.max||l.p<=S.max)&&l.p>=S.min))&&(skip==="type"||!S.type||(S.type==="auction"?!!l.a:!l.a||!!l.b))
+  return (skip==="price"||(!S.max&&!S.min)||(!l.n&&(!S.max||l.p<=S.max)&&l.p>=S.min))&&(skip==="type"||!S.type||(S.type==="auction"?!!l.a:!l.a||!!l.b))
     &&SDROP.every(([k,,f])=>skip===k||!S[k]||[f(it)].flat().includes(S[k]))&&[...S.r].every(k=>it.rf.has(k))&&w.every(t=>it.h.includes(t))}
 function saleTab(){
   const sort=$("#ssort").value,w=sword(),all=[];
@@ -235,7 +241,7 @@ function saleTab(){
   $("#sact").innerHTML=a.map(([k,l])=>`<button type="button" data-soff="${k}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-sclear>Clear all</button>':"");
   $("#srefbtn").textContent="Refine"+(a.length?" ("+a.length+")":"");
   $("#scount").textContent=all.length?(rows.length===all.length?fmt(all.length)+" listings":fmt(rows.length)+" of "+fmt(all.length)+" listings"):"";
-  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}</span><span class="price">${gbp(l.p)}${l.a?"<small>current bid</small>":""}${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}</span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
+  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}${l.n?" · Bundle":""}</span><span class="price">${gbp(l.p)}${l.a?"<small>current bid</small>":""}${l.n?"<small>for the whole bundle</small>":""}${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}</span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
   $("#sgrid").className="cols"+cols;watchBg($("#sgrid"));
   $("#swhen").textContent=SALEAT?`Checked ${new Date(SALEAT*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}.`:""}
 const sreset=()=>{S.min=S.max=0;S.type=S.g=S.t=S.p=S.y=S.k=S.m="";S.r.clear()};
@@ -314,6 +320,7 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s])=>{FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
+  for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
   setCols();lists();saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
