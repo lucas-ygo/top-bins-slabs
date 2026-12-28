@@ -250,4 +250,9 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   setCols();lists();apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
+/* an installed app or an old tab can stay open for days: reload when the site has moved on.
+   Bump the ?v= numbers in index.html whenever app.js, share.js or style.css change. */
+const VER=document.querySelector('script[src^="app.js"]').getAttribute("src");
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;
+  fetch("index.html",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{if(h.includes('src="app.js')&&!h.includes(`src="${VER}"`))location.reload()}).catch(()=>{})});
 }
