@@ -38,6 +38,18 @@ const SGF=[["all10","All four 10s",s=>s.every(v=>+v===10)],["all9","All 9 or hig
   ...["Surface","Centering","Edges","Corners"].map((n,k)=>["p"+k,n+" 10",s=>+s[k]===10])];
 const sgFlags=x=>new Set(x&&x[0].length===4?SGF.filter(f=>f[2](x[0])).map(f=>f[0]):[]);
 const sgSum=it=>it.x&&it.x[0].length===4?it.x[0].reduce((a,v)=>a+ +v,0):0;
+/* shareable club pages: #club-<slug>, with club/<slug>/ (written by clubpages.py) for link previews */
+const slug=s=>fold(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+let onClub="";
+function clubHead(){const h=$("#clubhead"),all=F.t?D.filter(i=>i.cl.includes(F.t)):[];
+  /* once the person moves off the club a link opened, drop it from the address */
+  if(onClub&&onClub!==slug(F.t)){onClub="";if(location.hash.startsWith("#club-"))history.replaceState(history.state,"",location.pathname)}
+  h.hidden=!all.length;if(!all.length)return;
+  h.innerHTML=`<div><h2>${esc(F.t)}</h2><p>${fmt(all.length)} slabs, ${fmt(all.filter(i=>i.g==="10").length)} at ACE 10</p></div><button type="button" data-shareclub>Share page</button>`}
+async function shareClub(btn){const n=F.t,s=slug(n),base=location.origin+location.pathname.replace(/index\.html$/,""),
+  url=D.filter(i=>i.cl.includes(n)).length>=10?base+"club/"+s+"/":base+"#club-"+s;
+  try{if(navigator.share)await navigator.share({title:n+" slabs, Top Bins Slabs",url});else{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}}
+  catch(e){if(e.name!=="AbortError")prompt("Copy this link",url)}}
 const yr=it=>parseInt(it.set[1])||0;
 const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
   yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c,
@@ -57,7 +69,7 @@ function apply(){
   $("#act").innerHTML=a.map(([k,l])=>`<button type="button" data-off="${esc(k)}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-clear>Clear all</button>':"");
   $("#fbtn").textContent="Filters"+(a.length?" ("+a.length+")":"");
   $("#fav").setAttribute("aria-pressed",F.fav);$("#fav").textContent=favs.size?"♥ "+favs.size:"♡";
-  filters()}
+  clubHead();filters()}
 function more(){
   if(shown>=view.length)return;
   const t=document.createElement("template");t.innerHTML=view.slice(shown,shown+48).map(tile).join("");shown+=48;watchBg(t.content);$("#grid").append(t.content)}
@@ -146,7 +158,8 @@ function go(v,push){
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
 const VIEWS=["gallery","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
-  if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else go(VIEWS.includes(h)?h:"gallery")}
+  if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
+  else go(VIEWS.includes(h)?h:"gallery")}
 function setCols(){document.querySelectorAll("#grid img").forEach(x=>x.sizes=`(max-width:860px) ${Math.floor(94/cols)}vw, 230px`);document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$("#size").textContent=cols===3?"Bigger":"Smaller"}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
 
@@ -159,6 +172,7 @@ document.addEventListener("click",e=>{
   else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
   else if(d.go)detail(cur+ +d.go);
   else if(d.share)share(+d.share,t);
+  else if("shareclub" in d)shareClub(t);
   else if(t.id==="rand"){if(view.length)detail(Math.floor(Math.random()*view.length))}
   else if(t.id==="top")scrollTo({top:0,behavior:"smooth"});
   else if("x" in d)$("#lb").close();

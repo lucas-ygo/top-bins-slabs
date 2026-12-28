@@ -104,3 +104,8 @@ dialog{width:100vw;height:100dvh;border-radius:0;margin:0}.lb{grid-template-colu
 .brand{display:flex;align-items:center;gap:12px}
 .brand img{flex:none;width:64px;height:64px}
 @media(max-width:400px){.brand img{width:56px;height:56px}}
+#clubhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:12px 14px;border-radius:12px;background:var(--panel);border-left:6px solid var(--card)}
+#clubhead[hidden]{display:none}
+#clubhead h2{margin:0;font:800 30px/1.05 var(--cond)}
+#clubhead p{margin:2px 0 0;color:var(--soft)}
+#clubhead button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:700 16px var(--body,inherit);cursor:pointer}

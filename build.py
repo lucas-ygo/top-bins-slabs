@@ -187,3 +187,4 @@ with open("data.json", "w", encoding="utf-8") as f:
     f.write('{"built":%s,\n"sets":[\n%s\n],\n"players":%s,\n"items":[\n%s\n]}\n' % (
         j(out["built"]), ",\n".join(map(j, out["sets"])), j(out["players"]), ",\n".join(map(j, items))))
 print(len(items), "slabs,", len(sets), "sets,", len(players), "names,", sum(i[7] for i in items), "with photo,", sum(len(i) > 10 for i in items), "with cert details. Left out:", dict(left))
+exec(open("clubpages.py", encoding="utf-8").read())  # refresh the shareable club pages
