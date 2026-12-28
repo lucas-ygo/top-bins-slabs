@@ -125,7 +125,7 @@ function detail(i){
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>None yet</dd></dl>
-  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
+  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
   const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button>');ph.onclick=()=>openZoom(it)}
   watchBg(d);d.querySelectorAll("[data-bg]").forEach(x=>x.style.backgroundImage=`url(${x.dataset.bg})`);
@@ -250,6 +250,20 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   setCols();lists();apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
+/* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it
+   and the daily update adds it if it turns out to be football. */
+const LEADS="ygo-slab-leads-de80f655be";
+const sendLead=(c,h=["https://ntfy.envs.net","https://ntfy.mzte.de"])=>h.length?fetch(h[0]+"/"+LEADS,{method:"POST",body:c}).then(r=>{if(!r.ok)throw 0}).catch(()=>sendLead(c,h.slice(1))):Promise.reject();
+{const d=$("#submit"),inp=$("#certin"),msg=$("#certmsg"),btn=$("#certform .main");
+document.addEventListener("click",e=>{if(e.target.closest("[data-submit]")){msg.textContent="";inp.value="";d.showModal();history.pushState({...history.state,sc:1},"")}else if(e.target===d||e.target.closest("[data-unsubmit]"))d.close()});
+d.addEventListener("close",()=>{if(history.state&&history.state.sc)history.back()});
+addEventListener("popstate",()=>{if(d.open&&!(history.state&&history.state.sc))d.close()});
+$("#certform").addEventListener("submit",e=>{e.preventDefault();const v=inp.value.replace(/\D/g,"");
+  if(!/^\d{7}$/.test(v)){msg.textContent="That should be a 7-digit cert number.";return}
+  if(D.some(x=>x.c===+v)){msg.textContent="We already have that one. Search its number to see it.";return}
+  btn.disabled=true;msg.textContent="Sending…";
+  sendLead(v).then(()=>{inp.value="";msg.textContent=`Thanks! ${v} is queued. If it’s a football card it should appear within a day or two.`},
+    ()=>msg.textContent="Couldn’t send. Please try again later.").finally(()=>btn.disabled=false)})}
 /* an installed app or an old tab can stay open for days: reload when the site has moved on.
    Bump the ?v= numbers in index.html whenever app.js, share.js or style.css change. */
 const VER=document.querySelector('script[src^="app.js"]').getAttribute("src");
