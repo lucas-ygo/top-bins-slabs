@@ -50,6 +50,13 @@ async function shareClub(btn){const n=F.t,s=slug(n),base=location.origin+locatio
   url=D.filter(i=>i.cl.includes(n)).length>=10?base+"club/"+s+"/":base+"#club-"+s;
   try{if(navigator.share)await navigator.share({title:n+" slabs, Top Bins Slabs",url});else{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}}
   catch(e){if(e.name!=="AbortError")prompt("Copy this link",url)}}
+/* one-tap picks: each replaces the current filters with one set; tap again to clear */
+const PICKS=[["Perfect 10s",()=>F.sg.add("all10"),()=>F.sg.has("all10")],["Gem Mint 10s",()=>F.g.add("10"),()=>F.g.has("10")],
+  ["Autographs",()=>F.r.add("auto"),()=>F.r.has("auto")],["1 of 1s",()=>F.r.add("one"),()=>F.r.has("one")],["/25 or rarer",()=>F.r.add("low"),()=>F.r.has("low")],
+  ["Relics",()=>F.r.add("relic"),()=>F.r.has("relic")],["World Cup",()=>F.k.add("World Cup"),()=>F.k.has("World Cup")]];
+const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+!!F.q.trim();
+const pickOn=i=>nFilters()===1&&PICKS[i][2]();
+function paintPicks(){$("#picks").innerHTML=PICKS.map((k,i)=>`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
 const yr=it=>parseInt(it.set[1])||0;
 const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
   yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c,
@@ -69,7 +76,7 @@ function apply(){
   $("#act").innerHTML=a.map(([k,l])=>`<button type="button" data-off="${esc(k)}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-clear>Clear all</button>':"");
   $("#fbtn").textContent="Filters"+(a.length?" ("+a.length+")":"");
   $("#fav").setAttribute("aria-pressed",F.fav);$("#fav").textContent=favs.size?"♥ "+favs.size:"♡";
-  clubHead();filters()}
+  clubHead();paintPicks();filters()}
 function more(){
   if(shown>=view.length)return;
   const t=document.createElement("template");t.innerHTML=view.slice(shown,shown+48).map(tile).join("");shown+=48;watchBg(t.content);$("#grid").append(t.content)}
@@ -113,12 +120,33 @@ function detail(i){
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>None yet</dd></dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share</button></div>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
+  const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button>');ph.onclick=()=>openZoom(it)}
   watchBg(d);d.querySelectorAll("[data-bg]").forEach(x=>x.style.backgroundImage=`url(${x.dataset.bg})`);
   const f=d.querySelector(".full");if(f){f.onload=()=>f.classList.add("in");f.onerror=()=>f.remove()}
   if(!d.open){d.showModal();history.pushState({lb:1},"")}d.scrollTop=0}
 /* the phone's Back button closes the slab or the filters instead of leaving the site */
 $("#lb").addEventListener("close",()=>{if(history.state&&history.state.lb)history.back()});
-addEventListener("popstate",()=>{if($("#lb").open&&!(history.state&&history.state.lb))$("#lb").close();if(!(history.state&&history.state.f))$("#filters").classList.remove("on")});
+addEventListener("popstate",()=>{if($("#zoom").open&&!(history.state&&history.state.z))$("#zoom").close();if($("#lb").open&&!(history.state&&history.state.lb))$("#lb").close();if(!(history.state&&history.state.f))$("#filters").classList.remove("on")});
+/* full-screen photo: pinch or double-tap to zoom, drag to move */
+function openZoom(it){
+  const z=$("#zoom");if(z.open)return;
+  z.innerHTML=`<img src="${ACE}${it.c}/${it.c}_front.webp" alt="${esc(it.n)} slab, zoomed" draggable="false"><button type="button" class="zclose">Close</button>`;
+  const img=z.firstChild;img.onerror=()=>{img.onerror=null;img.src=`thumbs/${it.c}.webp`};
+  let s=1,x=0,y=0,moved=false,last=0;const pts=new Map;
+  const paint=()=>{const mx=(s-1)*img.clientWidth/2,my=(s-1)*img.clientHeight/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));img.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+  /* zoom to k keeping the screen point px,py still */
+  const to=(k,px,py)=>{k=Math.max(1,Math.min(5,k));const cx=px-z.clientWidth/2,cy=py-z.clientHeight/2;x=cx-(cx-x)*k/s;y=cy-(cy-y)*k/s;s=k;paint()};
+  const mid=()=>{const[a,b]=[...pts.values()];return[(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(a.x-b.x,a.y-b.y)]};
+  img.onpointerdown=e=>{img.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)moved=false};
+  img.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const before=pts.size===2?mid():null,dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+    if(before){const n=mid();to(s*n[2]/before[2],n[0],n[1]);x+=n[0]-before[0];y+=n[1]-before[1];paint();moved=true}else if(s>1){x+=dx;y+=dy;paint()}};
+  img.onpointerup=e=>{pts.delete(e.pointerId);if(moved||pts.size)return;const t=Date.now();if(t-last<320){to(s>1?1:2.8,e.clientX,e.clientY);last=0}else last=t};
+  img.onpointercancel=e=>pts.delete(e.pointerId);
+  z.onwheel=e=>{e.preventDefault();to(s*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)};
+  z.querySelector(".zclose").onclick=()=>z.close();
+  z.showModal();history.pushState({lb:1,z:1},"")}
+$("#zoom").addEventListener("close",()=>{if(history.state&&history.state.z)history.back()});
 /* swipe the photo left or right to move between slabs */
 {let x=null,y=0;const d=$("#lb");
 d.addEventListener("touchstart",e=>{x=e.touches.length===1&&e.target.closest(".pic")&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null;if(x!==null)y=e.touches[0].clientY},{passive:true});
@@ -172,6 +200,7 @@ document.addEventListener("click",e=>{
   else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
   else if(d.go)detail(cur+ +d.go);
   else if(d.share)share(+d.share,t);
+  else if(d.pick){const on=pickOn(+d.pick);reset();if(!on)PICKS[+d.pick][1]();apply()}
   else if("shareclub" in d)shareClub(t);
   else if(t.id==="rand"){if(view.length)detail(Math.floor(Math.random()*view.length))}
   else if(t.id==="top")scrollTo({top:0,behavior:"smooth"});
@@ -189,7 +218,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="size"){cols=cols===3?2:3;try{localStorage.setItem("topBinsCols",cols)}catch(x){}setCols()}});
 document.addEventListener("change",e=>{if(e.target.id==="fy"){F.y=e.target.value;apply()}if(e.target.id==="ft"){F.t=e.target.value;apply()}if(e.target.id==="sort")apply()});
 let tm;$("#q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=e.target.value;apply()},160)});
-document.addEventListener("keydown",e=>{if($("#lb").open&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const b=$(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`);if(b&&!b.disabled)b.click()}});
+document.addEventListener("keydown",e=>{if($("#lb").open&&!$("#zoom").open&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const b=$(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`);if(b&&!b.disabled)b.click()}});
 addEventListener("hashchange",()=>D.length&&route());
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hidden,{passive:true});
