@@ -10,10 +10,11 @@ const ACE="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/col
 /* Photo sources. "files": thumbs/<cert>.webp. "sheets": 5x5 contact sheets, s/<n>.webp (set with <html data-photos="sheets">). */
 const SHEETS=document.documentElement.dataset.photos==="sheets";
 const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
-let BADGES={},FACES={},SALE=new Map,SALEAT=0;
+let HEADS={},BADGES={},FACES={},SALE=new Map,SALEAT=0;
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 /* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
-const face=name=>FACES[name]?`<img class="face" src="faces/${FACES[name]}.webp" alt="" loading="lazy" width="48" height="48">`
+const face=name=>HEADS[name]?`<img class="face" src="heads/${HEADS[name][0]}.webp" alt="" loading="lazy" width="48" height="48">`
+  :FACES[name]?`<img class="face" src="faces/${FACES[name]}.webp" alt="" loading="lazy" width="48" height="48">`
   :`<span class="face" aria-hidden="true">${esc(name.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>!i||i===a.length-1).join(""))}</span>`;
 let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),cols=3;
 try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));cols=Math.min(4,Math.max(1,+localStorage.getItem("topBinsCols")||3))}catch(e){}
@@ -51,7 +52,12 @@ const EPN="mkcid=1&mkrid=710-53481-19255-0&siteid=3&campid=5339294813&toolid=800
 const ebayURL=l=>`https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}?${EPN}`;
 const EPNOTE="As an eBay Partner, I may be compensated if you make a purchase.";
 const saleText=l=>(l.n?"Bundle of cards: ":"")+(l.a?`${gbp(l.p)} current bid${l.b?`, or ${gbp(l.b)} Buy It Now`:""}${l.e?`, ends ${when(l.e)}`:""}`:`${gbp(l.p)} Buy It Now`);
-const tile=it=>`<div class="slab"><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}${saleTag(it)}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span><span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
+/* Sticker album's ball: a spot along the top half of the card's edge, random-looking but the same every visit.
+   It hangs at most 3px over the sides, so balls on neighbouring cards never touch, and stays clear of the label. */
+const ball=c=>{const h=Math.imul(c,2654435761)>>>0,z=h>>>30,t=(h>>>8&1023)/1023;
+  const[x,y]=z<2?[`calc(${t.toFixed(3)} * (100% - 12px) - 3px)`,"-10px"]:[z===2?"-3px":"calc(100% - 15px)",`${(4+t*36).toFixed(1)}%`];
+  return ` style="--bx:${x};--by:${y}"`};
+const tile=it=>`<div class="slab"${ball(it.c)}><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}${saleTag(it)}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span><span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
 
 function pass(it,skip){
   return (skip==="g"||!F.g.size||F.g.has(it.g))&&(skip==="y"||!F.y||it.set[1]===F.y||(F.y==="none"&&!it.set[1]))&&(skip==="m"||!F.m.size||F.m.has(it.set[2]))
@@ -247,7 +253,7 @@ function saleTab(){
   $("#sact").innerHTML=a.map(([k,l])=>`<button type="button" data-soff="${k}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-sclear>Clear all</button>':"");
   $("#srefbtn").textContent="Refine"+(a.length?" ("+a.length+")":"");
   $("#scount").textContent=all.length?(rows.length===all.length?fmt(all.length)+" listings":fmt(rows.length)+" of "+fmt(all.length)+" listings"):"";
-  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}${l.n?" · Bundle":""}</span><span class="price">${gbp(l.p)}${l.a?"<small>current bid</small>":""}${l.n?"<small>for the whole bundle</small>":""}${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}</span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
+  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"${ball(it.c)}><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}${l.n?" · Bundle":""}</span><span class="price">${gbp(l.p)}${l.a?"<small>current bid</small>":""}${l.n?"<small>for the whole bundle</small>":""}${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}</span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
   $("#sgrid").className="cols"+cols;watchBg($("#sgrid"));
   $("#swhen").textContent=SALEAT?`Checked ${new Date(SALEAT*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}.`:""}
 const sreset=()=>{S.min=S.max=0;S.type=S.g=S.t=S.p=S.y=S.k=S.m="";S.r.clear()};
@@ -324,7 +330,8 @@ addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hid
 Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
-  fetch("badges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b])=>{BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
+  fetch("badges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
+  fetch("heads.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b,h])=>{HEADS=h;BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");
