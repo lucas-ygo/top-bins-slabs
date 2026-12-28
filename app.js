@@ -12,7 +12,7 @@ const SHEETS=document.documentElement.dataset.photos==="sheets";
 const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
 let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),cols=3;
 try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));cols=+localStorage.getItem("topBinsCols")||3}catch(e){}
-const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,q:""};
+const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,q:"",sg:new Set(),r:new Set()};
 const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’.]/g,"");
 
 function pic(it){
@@ -27,10 +27,16 @@ const tile=it=>`<div class="slab"><button class="open" data-c="${it.c}"><span cl
 
 function pass(it,skip){
   return (skip==="g"||!F.g.size||F.g.has(it.g))&&(skip==="y"||!F.y||it.set[1]===F.y||(F.y==="none"&&!it.set[1]))&&(skip==="m"||!F.m.size||F.m.has(it.set[2]))
-    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&F.w.every(w=>it.h.includes(w))}
+    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&[...F.sg].every(k=>it.sf.has(k))&&F.w.every(w=>it.h.includes(w))}
+/* subgrade and rare-card filters. Both only know slabs whose cert details are in data.json. */
+const SGF=[["all10","All four 10s",s=>s.every(v=>+v===10)],["all9","All 9 or higher",s=>s.every(v=>+v>=9)],
+  ...["Surface","Centering","Edges","Corners"].map((n,k)=>["p"+k,n+" 10",s=>+s[k]===10])];
+const sgFlags=x=>new Set(x&&x[0].length===4?SGF.filter(f=>f[2](x[0])).map(f=>f[0]):[]);
+const sgSum=it=>it.x&&it.x[0].length===4?it.x[0].reduce((a,v)=>a+ +v,0):0;
 const yr=it=>parseInt(it.set[1])||0;
 const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
-  yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c};
+  yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c,
+  sub:(a,b)=>sgSum(b)-sgSum(a)||gnum(b.g)-gnum(a.g)||b.c-a.c};
 function apply(){
   F.w=fold(F.q).split(/\s+/).filter(Boolean);
   view=D.filter(it=>pass(it)).sort(SORT[$("#sort").value]);shown=0;$("#grid").innerHTML="";more();
@@ -39,6 +45,7 @@ function apply(){
   $("#empty").hidden=view.length>0;
   const a=[];
   if(F.p>=0)a.push(["p",P[F.p]]);if(F.s>=0)a.push(["s",SETS[F.s][0]]);
+  F.sg.forEach(k=>a.push(["sg:"+k,SGF.find(f=>f[0]===k)[1]]));
   F.g.forEach(g=>a.push(["g:"+g,"ACE "+g]));F.k.forEach(k=>a.push(["k:"+k,k||"Other"]));F.m.forEach(k=>a.push(["m:"+k,k]));
   if(F.t)a.push(["t",F.t]);if(F.y)a.push(["y",F.y==="none"?"No season":F.y]);
   $("#act").innerHTML=a.map(([k,l])=>`<button type="button" data-off="${esc(k)}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-clear>Clear all</button>':"");
@@ -53,14 +60,17 @@ function filters(){
   const chips=(key,f,keys,lab)=>{const m=cnt(key,f);return `<div class="chips">${keys.filter(k=>m.get(k)||F[key].has(k)).map(k=>`<button type="button" class="chip" data-t="${key}" data-k="${esc(k)}" aria-pressed="${F[key].has(k)}">${esc(lab(k))}<i>${fmt(m.get(k)||0)}</i></button>`).join("")}</div>`};
   const uniq=f=>[...new Set(D.map(f))];
   const drop=(id,key,f,lab,sort)=>{const m=cnt(key,f);const ks=[...m.keys()].filter(Boolean).sort(sort||((a,b)=>m.get(b)-m.get(a)));return `<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${ks.map(k=>`<option value="${esc(k)}"${F[key]===k?" selected":""}>${esc(k)} (${fmt(m.get(k))})</option>`).join("")}${key==="y"&&m.get("")?`<option value="none"${F.y==="none"?" selected":""}>No season given (${m.get("")})</option>`:""}</select>`};
+  const some=(key,list,flags)=>{const m=cnt("",i=>[...i[flags]]);return `<div class="chips">${list.filter(f=>m.get(f[0])||F[key].has(f[0])).map(f=>`<button type="button" class="chip" data-t="${key}" data-k="${f[0]}" aria-pressed="${F[key].has(f[0])}">${f[1]}<i>${fmt(m.get(f[0])||0)}</i></button>`).join("")||'<span class="hint">None in this selection.</span>'}</div>`};
+  const known=D.filter(i=>i.x).length,partial=known<D.length?`<p class="hint">Covers the ${fmt(known)} of ${fmt(D.length)} slabs whose ACE details are in so far.</p>`:"";
   const top=$("#filters").scrollTop;
   $("#filters").innerHTML=`${$("#act").innerHTML?'<button type="button" class="fclear" data-clear>Clear all filters</button>':""}<section><h3>Grade</h3>${chips("g",i=>i.g,uniq(i=>i.g).sort((a,b)=>gnum(b)-gnum(a)),k=>k==="A"?"Authentic":"ACE "+k)}</section>
+  <section><h3>Subgrades</h3>${some("sg",SGF,"sf")}${partial}</section>
   <section><h3>Competition</h3>${chips("k",i=>i.set[3],[...cnt("",i=>i.set[3])].sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(x=>x[0]),k=>k||"Other")}</section>
   <section><h3>Card maker</h3>${chips("m",i=>i.set[2],["Topps","Panini","Futera","Leaf","Upper Deck","Other"],k=>k)}</section>
   <section><h3>Season</h3>${drop("fy","y",i=>i.set[1],"Any season",(a,b)=>b.localeCompare(a))}</section>
   <section><h3>Club or country</h3>${drop("ft","t",i=>i.cl,"Any club",(a,b)=>a.localeCompare(b))}</section>
   <button type="button" class="fdone">Show ${fmt(view.length)} slabs</button>`;$("#filters").scrollTop=top}
-function reset(){F.g.clear();F.m.clear();F.k.clear();F.y=F.t="";F.s=F.p=-1;F.fav=false;F.q=$("#q").value=""}
+function reset(){F.g.clear();F.sg.clear();F.m.clear();F.k.clear();F.y=F.t="";F.s=F.p=-1;F.fav=false;F.q=$("#q").value=""}
 
 const PARTS=["Surface","Centering","Edges","Corners"];
 const subs=it=>it.x&&it.x[0].length?`<div class="subs">${it.x[0].map((v,k)=>`<div${v==="10"?' class="ten"':""}><b>${esc(v)}</b>${PARTS[k]}</div>`).join("")}</div>`
@@ -165,7 +175,7 @@ addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hid
 
 fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   SETS=j.sets;P=j.players;let n=0;
-  D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
+  D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   $("#stamp").textContent="Data from the scan of "+j.built+".";
   setCols();lists();apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
