@@ -84,7 +84,7 @@ function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg"
 function gridImage(){const items=view.filter(i=>i.ph).slice(0,60),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
   if(items.length)shareImage.grid(items,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:$("#sort").value==="new"?"Latest slabs":"Football slabs"))}
 const yr=it=>parseInt(it.set[1])||0;
-const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
+const SORT={add:(a,b)=>b.ad-a.ad||b.c-a.c,new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
   yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c,
   sub:(a,b)=>sgSum(b)-sgSum(a)||gnum(b.g)-gnum(a.g)||b.c-a.c};
 function apply(){
@@ -223,7 +223,7 @@ function spass([it,l],w,skip){
 function saleTab(){
   const sort=$("#ssort").value,w=sword(),all=[];
   for(const it of D)for(const l of SALE.get(it.c)||[])all.push([it,l]);
-  const by={new:(a,b)=>b[0].c-a[0].c,lo:(a,b)=>a[1].p-b[1].p,hi:(a,b)=>b[1].p-a[1].p,gh:(a,b)=>gnum(b[0].g)-gnum(a[0].g)||a[1].p-b[1].p,name:(a,b)=>a[0].n.localeCompare(b[0].n)||a[1].p-b[1].p};
+  const by={add:(a,b)=>b[0].ad-a[0].ad||b[0].c-a[0].c,new:(a,b)=>b[0].c-a[0].c,lo:(a,b)=>a[1].p-b[1].p,hi:(a,b)=>b[1].p-a[1].p,gh:(a,b)=>gnum(b[0].g)-gnum(a[0].g)||a[1].p-b[1].p,name:(a,b)=>a[0].n.localeCompare(b[0].n)||a[1].p-b[1].p};
   const rows=all.filter(x=>spass(x,w)).sort(by[sort]);
   /* one-tap buttons: hidden when nothing would match them */
   const some=(skip,f)=>all.some(x=>spass(x,w,skip)&&f(x));
@@ -326,7 +326,7 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("badges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b])=>{BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
-  D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
+  D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
   setCols();lists();saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;apply();route();

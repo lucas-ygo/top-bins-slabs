@@ -158,6 +158,11 @@ if os.path.exists(DP):
 have = {f[:-5] for f in os.listdir(THUMBS)} if os.path.isdir(THUMBS) else set()
 if os.path.exists("linked.txt"):  # newer slabs: the photo is on ACE, we keep no copy
     have |= set(open("linked.txt").read().split())
+# when each slab first appeared in the gallery, carried over from the last build (for "Recently added")
+ADDED = {}
+if os.path.exists("data.json"):
+    ADDED = {str(i[0]): i[11] for i in json.load(open("data.json", encoding="utf-8"))["items"] if len(i) > 11}
+NOW = int(datetime.datetime.now().timestamp())
 sets, players, items, left = {}, {}, [], collections.Counter()
 for r in csv.DictReader(open(SRC, encoding="utf-8")):
     c, raw = r["cert"], " ".join(r["card_name"].replace("’", "'").split())
@@ -185,9 +190,9 @@ for r in csv.DictReader(open(SRC, encoding="utf-8")):
     src = 0 if not cl else 1 if st[4] else 2
     items.append([int(c), title(raw, True), s, r["card_number"].strip(), r["language"].strip().title(),
                   GRADE_FIX.get(c, r["grade"].strip()), ids, 1 if c in have else 0, cl, src])
-    if c in DET:
-        r = DET[c]
-        items[-1].append([r.get("sg", []), " · ".join(x for x in (r.get("v"), r.get("x")) if x), r.get("pop"), r.get("hi")])
+    r = DET.get(c)
+    items[-1].append(r and [r.get("sg", []), " · ".join(x for x in (r.get("v"), r.get("x")) if x), r.get("pop"), r.get("hi")])
+    items[-1].append(ADDED.get(c, NOW))
 items.sort(key=lambda x: -x[0])
 order = {s: i for i, s in enumerate(sets)}
 for i in items:
@@ -197,5 +202,5 @@ j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 with open("data.json", "w", encoding="utf-8") as f:
     f.write('{"built":%s,\n"sets":[\n%s\n],\n"players":%s,\n"items":[\n%s\n]}\n' % (
         j(out["built"]), ",\n".join(map(j, out["sets"])), j(out["players"]), ",\n".join(map(j, items))))
-print(len(items), "slabs,", len(sets), "sets,", len(players), "names,", sum(i[7] for i in items), "with photo,", sum(len(i) > 10 for i in items), "with cert details. Left out:", dict(left))
+print(len(items), "slabs,", len(sets), "sets,", len(players), "names,", sum(i[7] for i in items), "with photo,", sum(bool(i[10]) for i in items), "with cert details. Left out:", dict(left))
 exec(open("clubpages.py", encoding="utf-8").read())  # refresh the shareable club pages

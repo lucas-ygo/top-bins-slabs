@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://collectible-images.ams3.cdn.digitaloceanspaces.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2812v">
+<link rel="stylesheet" href="style.css?v=2812w">
 </head>
 <body>
 <header class="top">
@@ -39,7 +39,7 @@
   <div class="bar"><div class="wrap">
     <input id="q" type="search" placeholder="Search" enterkeyhint="search" aria-label="Search" autocomplete="off">
     <select id="sort" aria-label="Sort by">
-      <option value="new">Newest first</option><option value="old">Oldest first</option>
+      <option value="new">Newest cert first</option><option value="add">Recently added</option><option value="old">Oldest cert first</option>
       <option value="gh">Grade, high to low</option><option value="gl">Grade, low to high</option>
       <option value="yn">Season, newest</option><option value="yo">Season, oldest</option>
       <option value="sub">Subgrades, best first</option><option value="name">Name A to Z</option>
@@ -56,7 +56,7 @@
       <div id="end"></div></main>
   </div>
 </section>
-<section id="v-sale" class="view" hidden><div class="wrap page"><h2>For sale</h2><p class="sub">Football slabs listed on eBay UK. <b>Buy It Now</b> shows the asking price and <b>Auction</b> shows the current bid when we checked. Neither is a sold price, and a listing may have gone since we checked. <span id="swhen"></span></p><div class="srow"><input id="saleq" type="search" placeholder="Player, club, set or cert" aria-label="Search listings" autocomplete="off"></div><div id="spicks" role="group" aria-label="Quick filters"></div><div class="srow"><button type="button" id="srefbtn" aria-expanded="false" aria-controls="sref">Refine</button><select id="ssort" aria-label="Sort listings"><option value="new">Newest cert first</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="gh">Grade, high to low</option><option value="name">Name A to Z</option></select></div><div id="sref" hidden></div><div id="sact"></div><p id="scount" class="sub" aria-live="polite"></p><p class="epn epbar">As an eBay Partner, I may be compensated if you make a purchase.</p><div id="sgrid"></div></div></section>
+<section id="v-sale" class="view" hidden><div class="wrap page"><h2>For sale</h2><p class="sub">Football slabs listed on eBay UK. <b>Buy It Now</b> shows the asking price and <b>Auction</b> shows the current bid when we checked. Neither is a sold price, and a listing may have gone since we checked. <span id="swhen"></span></p><div class="srow"><input id="saleq" type="search" placeholder="Player, club, set or cert" aria-label="Search listings" autocomplete="off"></div><div id="spicks" role="group" aria-label="Quick filters"></div><div class="srow"><button type="button" id="srefbtn" aria-expanded="false" aria-controls="sref">Refine</button><select id="ssort" aria-label="Sort listings"><option value="new">Newest cert first</option><option value="add">Recently added</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="gh">Grade, high to low</option><option value="name">Name A to Z</option></select></div><div id="sref" hidden></div><div id="sact"></div><p id="scount" class="sub" aria-live="polite"></p><p class="epn epbar">As an eBay Partner, I may be compensated if you make a purchase.</p><div id="sgrid"></div></div></section>
 <section id="v-clubs" class="view" hidden><div class="wrap page"><h2>Clubs</h2><p class="sub">Clubs and countries. Some are worked out from the player and season, so a few will be wrong. Tap one to see its slabs.</p><input id="cq" type="search" placeholder="Find a club or country" aria-label="Find a club or country" autocomplete="off"><div id="clist" class="list"></div></div></section>
 <section id="v-players" class="view" hidden><div class="wrap page"><h2>Players</h2><p class="sub">Counted from the slabs in this gallery. Cards with two or more players count for each one.</p><input id="pq" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"><div id="plist" class="list"></div></div></section>
 <section id="v-sets" class="view" hidden><div class="wrap page"><div class="subnav" role="group" aria-label="More"><button type="button" data-v="sets" aria-current="page">Sets</button><button type="button" data-v="stats">Stats</button><button type="button" data-v="about">About</button></div><h2>Sets</h2><p class="sub">Tap a set to see its slabs.</p><input id="sq" type="search" placeholder="Find a set" aria-label="Find a set" autocomplete="off"><div id="slist" class="list"></div></div></section>
@@ -82,7 +82,7 @@
 <dialog id="lb" aria-label="Slab details"></dialog>
 <dialog id="submit" aria-labelledby="subh"><form id="certform" autocomplete="off" novalidate><h3 id="subh">Submit a cert</h3><p>Know an ACE football card we’re missing? Send its cert number and our scanner will check it.</p><input id="certin" inputmode="numeric" maxlength="7" placeholder="e.g. 1819322" aria-label="ACE cert number"><p id="certmsg" role="status"></p><div class="acts"><button type="submit" class="main">Send</button><button type="button" data-unsubmit>Close</button></div></form></dialog>
 <dialog id="zoom" aria-label="Zoomed photo"></dialog>
-<script src="share.js?v=2812v"></script>
-<script src="app.js?v=2812v"></script>
+<script src="share.js?v=2812w"></script>
+<script src="app.js?v=2812w"></script>
 </body>
 </html>
