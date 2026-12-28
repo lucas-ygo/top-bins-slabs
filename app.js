@@ -28,7 +28,9 @@ const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().re
 function pic(it){
   if(!it.ph)return `<span class="none">${SHIRT}No photo yet</span>`;
   if(SHEETS){const n=it.si%25;return `<span class="sh" role="img" aria-label="${esc(it.n)} slab" data-bg="s/${Math.floor(it.si/25)}.webp" style="background-size:500% 500%;background-position:${n%5*25}% ${Math.floor(n/5)*25}%"></span>`}
-  return `<img src="thumbs/${it.c}.webp" srcset="thumbs/${it.c}.webp 400w, ${ACE}${it.c}/${it.c}_front.webp 682w" sizes="(max-width:860px) ${Math.floor(94/cols)}vw, 230px" alt="${esc(it.n)} slab" loading="lazy" decoding="async" width="400" height="670" onerror="this.onerror=null;this.removeAttribute('srcset')">`}
+  return `<img src="${ACE}${it.c}/${it.c}_front.webp" alt="${esc(it.n)} slab" loading="lazy" decoding="async" width="400" height="670" onerror="slabFallback(this,${it.c})">`}
+/* if ACE's photo will not load, older slabs still have our small copy in thumbs/ */
+window.slabFallback=(img,c)=>{img.onerror=()=>{img.onerror=null;img.alt="Photo not loading"};img.src=`thumbs/${c}.webp`};
 /* sheets load only when a slab is near the screen */
 const bgIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.style.backgroundImage=`url(${e.target.dataset.bg})`;bgIO.unobserve(e.target)}},{rootMargin:"500px"});
 const watchBg=r=>r.querySelectorAll("[data-bg]").forEach(x=>bgIO.observe(x));
@@ -63,7 +65,7 @@ const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.
 const pickOn=i=>nFilters()===1&&PICKS[i][2]();
 function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+PICKS.map((k,i)=>`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
 /* up to nine of what is on screen, named after the filters in use */
-function gridImage(){const items=view.filter(i=>i.ph).slice(0,9),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
+function gridImage(){const items=view.filter(i=>i.ph).slice(0,60),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
   if(items.length)shareImage.grid(items,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:$("#sort").value==="new"?"Latest slabs":"Football slabs"))}
 const yr=it=>parseInt(it.set[1])||0;
 const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
@@ -122,7 +124,7 @@ function detail(i){
   const q=encodeURIComponent([it.n.replace(/[\/&]/g," "),S[0],it.no,"ACE",it.g==="A"?"":it.g].filter(Boolean).join(" ").replace(/\s+/g," "));
   const d=$("#lb");
   d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i<view.length-1?"":" disabled"}>›</button><span>${fmt(i+1)} of ${fmt(view.length)}</span><button data-x>Close</button></div>
-  <div class="lb"><div class="pic">${it.ph?`<img class="full" src="${ACE}${it.c}/${it.c}_front.webp" alt="">`:""}${pic(it)}</div><div>
+  <div class="lb"><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><div>
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">${gbp(l.p)} ${l.a?"current bid":"asking"} on eBay</a>`).join("<br>")||"Not listed that we know of"}</dd></dl>
@@ -130,7 +132,6 @@ function detail(i){
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
   const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button>');ph.onclick=()=>openZoom(it)}
   watchBg(d);d.querySelectorAll("[data-bg]").forEach(x=>x.style.backgroundImage=`url(${x.dataset.bg})`);
-  const f=d.querySelector(".full");if(f){f.onload=()=>f.classList.add("in");f.onerror=()=>f.remove()}
   if(!d.open){d.showModal();history.pushState({lb:1},"")}d.scrollTop=0}
 /* the phone's Back button closes the slab or the filters instead of leaving the site */
 $("#lb").addEventListener("close",()=>{if(history.state&&history.state.lb)history.back()});
@@ -206,7 +207,7 @@ const VIEWS=["gallery","sale","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
-function setCols(){document.querySelectorAll("#grid img").forEach(x=>x.sizes=`(max-width:860px) ${Math.floor(94/cols)}vw, 230px`);document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
+function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
 
 const BARS={programme:"#b3202e",floodlights:"#090b10",clean:"#ffffff"};

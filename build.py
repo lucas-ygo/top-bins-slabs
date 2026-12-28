@@ -156,6 +156,8 @@ if os.path.exists(DP):
         if "err" not in r:
             DET[str(r["c"])] = r
 have = {f[:-5] for f in os.listdir(THUMBS)} if os.path.isdir(THUMBS) else set()
+if os.path.exists("linked.txt"):  # newer slabs: the photo is on ACE, we keep no copy
+    have |= set(open("linked.txt").read().split())
 sets, players, items, left = {}, {}, [], collections.Counter()
 for r in csv.DictReader(open(SRC, encoding="utf-8")):
     c, raw = r["cert"], " ".join(r["card_name"].replace("’", "'").split())

@@ -1,7 +1,8 @@
 "use strict";
 /* Instagram-style images drawn in the browser. Colours and fonts come from the site's CSS, so they follow the theme.
-   Photos are our own thumbs/ copies: ACE's image host does not let a page read its pixels back. */
+   Photos come from the copies in thumbs/ (older slabs only; newer ones just link to ACE): ACE's image host does not let a page read its pixels back. */
 window.shareImage=(()=>{
+const NOCOPY="Image export doesn’t work for this newer card yet: ACE’s photo can’t be copied into an image.";
 const SITE="lucas-ygo.github.io/top-bins-slabs";
 const load=src=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -42,6 +43,7 @@ function details(it,cx,y,max,lines){
 async function one(it,[,w,h]){
   const story=h>1600,wide=w>h,c=await start(w,h,story?150:h<1200?32:48,wide);
   const img=it.ph?await load(`thumbs/${it.c}.webp`):null;
+  if(it.ph&&!img)throw new Error(NOCOPY);
   if(wide){photo(img,48,142,250,400);details(it,690,230,700,extras(it));foot(h-62,690);return c}
   const py=(story?150:h<1200?32:48)+116,end=h-(story?190:58);
   const ph=Math.min(1070,end-py-290);photo(img,90,py,w-180,ph);
@@ -49,9 +51,13 @@ async function one(it,[,w,h]){
   foot(end);return c}
 async function grid(items,title,[,w,h]){
   const story=h>1600,wide=w>h,top=story?150:h<1200?28:40,c=await start(w,h,top,wide);
-  const cols=wide?5:3,list=items.slice(0,wide?5:9),rows=Math.ceil(list.length/cols),end=h-(story?190:58);
+  /* only slabs we hold a copy of can be drawn: take the first that load */
+  const cols=wide?5:3,want=wide?5:9,list=[],imgs=[];
+  for(let i=0;i<items.length&&list.length<want;i+=9){const some=items.slice(i,i+9),got=await Promise.all(some.map(it=>load(`thumbs/${it.c}.webp`)));
+    some.forEach((it,k)=>{if(got[k]&&list.length<want){list.push(it);imgs.push(got[k])}})}
+  if(!list.length)throw new Error(NOCOPY);
+  const rows=Math.ceil(list.length/cols),end=h-(story?190:58);
   if(wide)text(title,w-48,top+60,34,{align:"right",max:520});else text(title,w/2,top+154,48);
-  const imgs=await Promise.all(list.map(it=>it.ph?load(`thumbs/${it.c}.webp`):null));
   const from=wide?top+104:top+180,space=end-36-from,cw=wide?200:320,ch=Math.min(space/rows,cw*1.62),y0=from+(space-rows*ch)/2;
   list.forEach((it,i)=>{const inRow=Math.min(cols,list.length-Math.floor(i/cols)*cols),bx=(w-inRow*cw)/2+(i%cols)*cw,by=y0+Math.floor(i/cols)*ch;photo(imgs[i],bx+8,by+6,cw-16,ch-12)});
   foot(end);return c}
@@ -70,7 +76,7 @@ async function show(make,file){
   let job=0;
   const draw=async i=>{const n=++job;send.disabled=true;note.textContent="Making image…";
     d.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.f===i));
-    try{const b=await png(await make(FORMATS[i]));if(n!==job)return;blob=b;name=file(FORMATS[i])}catch(e){note.textContent="Couldn’t make the image. Try again.";return}
+    try{const b=await png(await make(FORMATS[i]));if(n!==job)return;blob=b;name=file(FORMATS[i])}catch(e){if(n===job){note.textContent=e&&e.message===NOCOPY?NOCOPY:"Couldn’t make the image. Try again.";img.removeAttribute("src")}return}
     URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(blob);save.href=img.src;save.download=name;note.textContent="";send.disabled=false;
     send.hidden=!(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:"image/png"})]}))};
   d.querySelectorAll("[data-f]").forEach(b=>b.onclick=e=>{e.stopPropagation();draw(+b.dataset.f)});

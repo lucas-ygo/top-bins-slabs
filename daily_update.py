@@ -81,15 +81,12 @@ def details(c, d):
 
 
 def photo(c):
-    """400 px front photo, as get_thumbs.py makes it. False if ACE has none (yet)."""
-    from PIL import Image
-    path = REPO / "thumbs" / f"{c}.webp"
-    if path.exists():
+    """True if ACE has a front photo. The site links to it, so nothing is stored; the cert goes in linked.txt."""
+    if (REPO / "thumbs" / f"{c}.webp").exists():
         return True
     try:
-        raw = urllib.request.urlopen(f"{CDN}{c}/{c}_front.webp", timeout=40, context=CTX).read()
-        im = Image.open(io.BytesIO(raw)).convert("RGBA")
-        im.resize((400, round(400 * im.height / im.width)), Image.LANCZOS).save(path, "WEBP", quality=60, method=3)
+        q = urllib.request.Request(f"{CDN}{c}/{c}_front.webp", method="HEAD")
+        urllib.request.urlopen(q, timeout=40, context=CTX).close()
         return True
     except Exception as e:
         log(f"no photo for {c}: {type(e).__name__}")
@@ -135,9 +132,11 @@ def publish(rows, det, photos):
             csv.DictWriter(f, COLUMNS, lineterminator="\r\n" if b"\r\n" in (REPO / "certs.csv").read_bytes()[:200] else "\n").writerows(new)
         with open(REPO / "details.jsonl", "a", encoding="utf-8") as f:
             f.write("".join(json.dumps(det[r["cert"]], ensure_ascii=False) + "\n" for r in new if r["cert"] in det))
+        with open(REPO / "linked.txt", "a", encoding="utf-8") as f:
+            f.write("".join(f"{c}\n" for c in photos))
         out = subprocess.run([sys.executable, "build.py", "certs.csv", "thumbs", "details.jsonl"], cwd=REPO, check=True, capture_output=True, text=True, timeout=600).stdout
         log(out.strip()[:400])
-        git("add", "certs.csv", "details.jsonl", "data.json", "club", *(f"thumbs/{c}.webp" for c in photos if (REPO / "thumbs" / f"{c}.webp").exists()))
+        git("add", "certs.csv", "details.jsonl", "data.json", "club", "linked.txt")
         if not git("status", "--porcelain", "--untracked-files=no").strip():
             return log("nothing to publish")
         git("commit", "-q", "-m", f"Daily update: {len(new)} new football slabs\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>")
