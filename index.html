@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2812d">
+<link rel="stylesheet" href="style.css?v=2812e">
 </head>
 <body>
 <header class="top">
@@ -22,6 +22,7 @@
     <div class="brand"><img src="icon.svg" alt="" width="64" height="64"><div><p>Unofficial fan archive</p><h1>Top Bins Slabs</h1><small>Football cards graded by ACE</small></div></div>
     <nav id="nav" aria-label="Main">
       <button data-v="gallery"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M8 12h8v5H8z"/></svg>Gallery</button>
+      <button data-v="sale"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.500" cy="8.500" r="1"/></svg>For sale</button>
       <button data-v="players"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>Players</button>
       <button data-v="sets"><svg viewBox="0 0 24 24"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Sets</button>
       <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
@@ -54,6 +55,7 @@
       <div id="end"></div></main>
   </div>
 </section>
+<section id="v-sale" class="view" hidden><div class="wrap page"><h2>For sale</h2><p class="sub">Football slabs listed on eBay UK. These are asking prices or current bids, not sold prices, and a listing may have gone since we checked. <span id="swhen"></span></p><div class="srow"><input id="saleq" type="search" placeholder="Player, club, set or cert" aria-label="Search listings" autocomplete="off"><select id="ssort" aria-label="Sort listings"><option value="new">Newest cert first</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select></div><div id="sgrid"></div></div></section>
 <section id="v-players" class="view" hidden><div class="wrap page"><h2>Players</h2><p class="sub">Counted from the slabs in this gallery. Cards with two or more players count for each one.</p><input id="pq" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"><div id="plist" class="list"></div></div></section>
 <section id="v-sets" class="view" hidden><div class="wrap page"><h2>Sets</h2><p class="sub">Tap a set to see its slabs.</p><input id="sq" type="search" placeholder="Find a set" aria-label="Find a set" autocomplete="off"><div id="slist" class="list"></div></div></section>
 <section id="v-stats" class="view" hidden><div class="wrap page"><h2>Stats</h2><p class="sub">These count the slabs our scan found. They are not ACE’s population figures.</p><div id="stats"></div></div></section>
@@ -61,7 +63,7 @@
   <p>This is an unofficial fan archive. It is not run or endorsed by ACE Grading, or by any club, league, player or card maker. Slab photos and labels belong to ACE Grading, and card designs belong to their makers. Every slab links to its public ACE cert page.</p>
   <h3>What is in it</h3><p id="scope"></p>
   <h3>What is missing</h3>
-  <ul><li><b>Prices.</b> None yet. Each slab has a link to sold listings on eBay UK so you can check for yourself.</li>
+  <ul><li><b>Sold prices.</b> None. The For sale tab shows asking prices for live eBay UK listings we have found, and each slab links to sold listings so you can check for yourself.</li>
   <li><b>Subgrades and versions.</b> These are added a few at a time from ACE’s cert pages. If a slab has none yet, its cert page does.</li>
   <li><b>Clubs and competitions.</b> ACE’s data does not give a club. Where a set is not for one club, we work out the likely club from the player and the season, so some will be wrong, mainly after January transfers. <span id="nclub"></span> slabs have a club so far. Most EFL cards and many older players do not.</li>
   <li><b>Player pictures.</b> These are cut from the card photos by face matching, so a few could be wrong. Players we could not check show their initials.</li>
@@ -75,7 +77,7 @@
 <dialog id="lb" aria-label="Slab details"></dialog>
 <dialog id="submit" aria-labelledby="subh"><form id="certform" autocomplete="off" novalidate><h3 id="subh">Submit a cert</h3><p>Know an ACE football card we’re missing? Send its 7-digit cert number and our scanner will check it.</p><input id="certin" inputmode="numeric" maxlength="7" placeholder="e.g. 1819322" aria-label="ACE cert number"><p id="certmsg" role="status"></p><div class="acts"><button type="submit" class="main">Send</button><button type="button" data-unsubmit>Close</button></div></form></dialog>
 <dialog id="zoom" aria-label="Zoomed photo"></dialog>
-<script src="share.js?v=2812d"></script>
-<script src="app.js?v=2812d"></script>
+<script src="share.js?v=2812e"></script>
+<script src="app.js?v=2812e"></script>
 </body>
 </html>

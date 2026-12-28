@@ -10,7 +10,8 @@ const ACE="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/col
 /* Photo sources. "files": thumbs/<cert>.webp. "sheets": 5x5 contact sheets, s/<n>.webp (set with <html data-photos="sheets">). */
 const SHEETS=document.documentElement.dataset.photos==="sheets";
 const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
-let FACES={};
+let FACES={},SALE=new Map,SALEAT=0;
+const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 /* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
 const face=name=>FACES[name]?`<img class="face" src="faces/${FACES[name]}.webp" alt="" loading="lazy" width="48" height="48">`
   :`<span class="face" aria-hidden="true">${esc(name.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>!i||i===a.length-1).join(""))}</span>`;
@@ -124,7 +125,7 @@ function detail(i){
   <div class="lb"><div class="pic">${it.ph?`<img class="full" src="${ACE}${it.c}/${it.c}_front.webp" alt="">`:""}${pic(it)}</div><div>
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
-  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>None yet</dd></dl>
+  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">${gbp(l.p)} ${l.a?"current bid":"asking"} on eBay</a>`).join("<br>")||"Not listed that we know of"}</dd></dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
   const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button>');ph.onclick=()=>openZoom(it)}
@@ -188,11 +189,20 @@ function lists(){
   const ph=D.filter(i=>i.ph).length;
   $("#scope").textContent=`${fmt(D.length)} football slabs found by a scan of ACE certs ${fmt(D[D.length-1].c)} to ${fmt(D[0].c)}. ${fmt(ph)} have a front photo. American football and Sidemen cards are left out.`}
 
+/* the For sale tab: one tile per live listing, showing our slab photo and eBay's asking price */
+function saleTab(){
+  const sort=$("#ssort").value,w=fold($("#saleq").value).split(/\s+/).filter(Boolean),all=[];
+  for(const it of D)for(const l of SALE.get(it.c)||[])all.push([it,l]);
+  const rows=all.filter(([it])=>w.every(t=>it.h.includes(t))).sort(sort==="lo"?(a,b)=>a[1].p-b[1].p:sort==="hi"?(a,b)=>b[1].p-a[1].p:(a,b)=>b[0].c-a[0].c);
+  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="price">${gbp(l.p)}<small>${l.a?"current bid":"asking"}</small></span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
+  $("#sgrid").className="cols"+cols;watchBg($("#sgrid"));
+  $("#swhen").textContent=SALEAT?`${fmt(all.length)} listings, checked ${new Date(SALEAT*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}.`:""}
+$("#saleq").addEventListener("input",saleTab);$("#ssort").addEventListener("change",saleTab);
 function go(v,push){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
   document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
-const VIEWS=["gallery","players","sets","stats","about"];
+const VIEWS=["gallery","sale","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
@@ -213,6 +223,7 @@ document.addEventListener("click",e=>{
     document.querySelectorAll(`[data-fav="${c}"]`).forEach(b=>{if(b.classList.contains("hb")){b.classList.toggle("on",on);b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",on)}else b.textContent=on?"♥ Saved":"♡ Save"});
     $("#fav").textContent=favs.size?"♥ "+favs.size:"♡"}
   else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
+  else if(d.s){reset();apply();detail(view.findIndex(x=>x.c===+d.s))}
   else if(d.go)detail(cur+ +d.go);
   else if(d.share)share(+d.share,t);
   else if("grid" in d)gridImage();
@@ -243,11 +254,12 @@ $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hidden,{passive:true});
 
 Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
-  fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f])=>{FACES=f;
+  fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({})),
+  fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s])=>{FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p)SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   $("#stamp").textContent="Data from the scan of "+j.built+".";
-  setCols();lists();apply();route();
+  setCols();lists();saleTab();apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
 /* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it
