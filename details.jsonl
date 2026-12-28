@@ -271,3 +271,446 @@
 {"c": 1793497, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Nitro Boost"}
 {"c": 1793434, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Autograph Relic"}
 {"c": 1793432, "sg": ["8", "10", "8", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /26", "x": "The Backline"}
+{"c": 1793275, "sg": ["10", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Black Sparkle /10", "x": "Future Stars Autograph"}
+{"c": 1793274, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Black Sparkle /10", "x": "Perfect 10 Autograph"}
+{"c": 1793142, "sg": ["9", "10", "10", "10"], "pop": 4, "hi": 0, "tot": 7, "lb": "Ace"}
+{"c": 1792902, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue Velocity /20"}
+{"c": 1792901, "sg": ["10", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue Matrix /20"}
+{"c": 1792900, "sg": ["9", "10", "8", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Blue Matrix /20", "x": "Legacy"}
+{"c": 1792899, "sg": ["7", "10", "9", "9"], "pop": 1, "hi": 2, "tot": 3, "lb": "Ace", "v": "Blue Velocity /20", "x": "Game On!"}
+{"c": 1792898, "sg": ["9", "10", "7", "9"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Blue Matrix /20", "x": "Game On!"}
+{"c": 1792738, "sg": ["9", "10", "10", "10"], "pop": 6, "hi": 0, "tot": 8, "lb": "Ace"}
+{"c": 1792737, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 3, "lb": "Ace"}
+{"c": 1792706, "sg": ["9", "10", "7", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Magenta /25", "x": "Twogether"}
+{"c": 1792705, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /75"}
+{"c": 1792704, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 2, "tot": 3, "lb": "Ace", "v": "Gold /50"}
+{"c": 1792703, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25"}
+{"c": 1792702, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink /15"}
+{"c": 1792701, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink /15"}
+{"c": 1792591, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Green /5"}
+{"c": 1792590, "sg": ["7", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Orange /99", "x": "Cosmic Storm Autographs"}
+{"c": 1792548, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Xtra Time Gold /10", "x": "Power House"}
+{"c": 1792547, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Xtra Time Gold /10"}
+{"c": 1792546, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Red /10", "x": "Autograph"}
+{"c": 1792545, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black 1/1", "x": "Autograph"}
+{"c": 1792466, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black Lava /10", "x": "Chrome Autograph"}
+{"c": 1792465, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "x": "Helix"}
+{"c": 1792298, "sg": ["8", "10", "8", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /50", "x": "Platinum"}
+{"c": 1792297, "sg": ["9", "10", "8", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /40", "x": "Platinum"}
+{"c": 1792262, "sg": ["8", "10", "9", "8"], "pop": 1, "hi": 2, "tot": 3, "lb": "Ace", "x": "Legend Autograph"}
+{"c": 1792259, "sg": ["7", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Orange /50", "x": "Galaxy Gear Relics"}
+{"c": 1792140, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 3, "lb": "Ace", "v": "Gold Cracked Ice"}
+{"c": 1791878, "sg": ["9", "10", "8", "10"], "pop": 1, "hi": 3, "tot": 6, "lb": "Ace"}
+{"c": 1791876, "sg": ["7", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Colour Match"}
+{"c": 1791875, "sg": ["7", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Colour Match"}
+{"c": 1791874, "sg": ["7", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Colour Match"}
+{"c": 1791872, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 1, "tot": 7, "lb": "Ace", "v": "Extra Gold", "x": "Printed in Italy"}
+{"c": 1791871, "sg": ["9", "10", "10", "10"], "pop": 4, "hi": 0, "tot": 16, "lb": "Colour Match", "x": "Black Back - Made In Italy"}
+{"c": 1791778, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Gold Sparkle /50"}
+{"c": 1791545, "sg": ["9", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Orange /25"}
+{"c": 1791417, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace"}
+{"c": 1791416, "sg": ["6", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /7500", "x": "Red Hot!"}
+{"c": 1791415, "sg": ["8", "10", "8", "7"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Legends"}
+{"c": 1790270, "sg": ["7", "10", "8", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "x": "Manga"}
+{"c": 1790269, "sg": ["10", "10", "7", "9"], "pop": 1, "hi": 2, "tot": 3, "lb": "Colour Match", "x": "Manga"}
+{"c": 1790268, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "x": "Manga"}
+{"c": 1790267, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Colour Match", "x": "Manga"}
+{"c": 1790255, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Pristine Autograph"}
+{"c": 1790254, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Viewfinder Autograph"}
+{"c": 1790253, "sg": ["10", "10", "7", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Viewfinder Autograph"}
+{"c": 1790252, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Platinum /20", "x": "LFC Legends Autographs"}
+{"c": 1790251, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Autograph"}
+{"c": 1790250, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Finest Autograph"}
+{"c": 1790249, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "In The Mix Autograph"}
+{"c": 1790248, "sg": ["10", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Viewfinder Autograph"}
+{"c": 1790247, "sg": ["10", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "In The Mix Autograph"}
+{"c": 1790246, "sg": ["10", "10", "10", "8"], "pop": 2, "hi": 2, "tot": 4, "lb": "Ace", "v": "Black & White Sparkle /75", "x": "Autograph"}
+{"c": 1790244, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Black & White /75", "x": "Autograph"}
+{"c": 1790243, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange Mini-Diamond /25", "x": "Autograph"}
+{"c": 1789842, "sg": ["9", "10", "10", "10"], "pop": 6, "hi": 0, "tot": 12, "lb": "Colour Match"}
+{"c": 1789539, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /08", "x": "Masters of the Game Gold"}
+{"c": 1789538, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Refractor"}
+{"c": 1789537, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "x": "Shadow Etch"}
+{"c": 1789536, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Copper /75", "x": "Royalty Autograph"}
+{"c": 1789535, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue Topaz /25", "x": "Momentous Material Jumbo Relic Autograph"}
+{"c": 1789526, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Green /150", "x": "Pristine Autograph"}
+{"c": 1789525, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Gold /50", "x": "Team of the Season"}
+{"c": 1789524, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green /99", "x": "Team of the Season"}
+{"c": 1789523, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green /99", "x": "Team of the Season"}
+{"c": 1789522, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green /99", "x": "Team of the Season"}
+{"c": 1789521, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Standard", "v": "Green /99", "x": "Team of the Season"}
+{"c": 1789506, "sg": ["9", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Gold /50"}
+{"c": 1789498, "sg": ["10", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green /99", "x": "North London Origins Autograph"}
+{"c": 1787881, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Big Apple Orange /25"}
+{"c": 1787872, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Purple /50"}
+{"c": 1787871, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Colour Match", "v": "Gold /50", "x": "Sapphire Selections"}
+{"c": 1787870, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Blue /150"}
+{"c": 1787869, "sg": ["8", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Red"}
+{"c": 1787868, "sg": ["5", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "x": "Cup Classics"}
+{"c": 1787826, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Teal Flash /255"}
+{"c": 1787729, "sg": ["9", "10", "9", "10"], "pop": 4, "hi": 4, "tot": 8, "lb": "Ace", "x": "Bowman UEFA Youth League"}
+{"c": 1787695, "sg": ["6", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/99", "x": "Superior Relic Signature"}
+{"c": 1787694, "sg": ["8", "10", "8", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /75", "x": "Icons Autograph"}
+{"c": 1787693, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Autograph"}
+{"c": 1786841, "sg": ["8", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink Mini-Diamonds /250"}
+{"c": 1786840, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Black & White /75", "x": "Autograph"}
+{"c": 1786839, "sg": ["8", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold Lava /50"}
+{"c": 1786838, "sg": ["7", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green Geometric /99"}
+{"c": 1786756, "sg": ["9", "10", "9", "10"], "pop": 2, "hi": 6, "tot": 8, "lb": "Ace"}
+{"c": 1786755, "sg": ["7", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25"}
+{"c": 1786691, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Stained Glass"}
+{"c": 1786680, "sg": ["9", "10", "9", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Magenta Wave /75", "x": "Autograph"}
+{"c": 1786347, "sg": ["8", "10", "9", "8"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Amethyst /99", "x": "Meaningful Material Single Relic"}
+{"c": 1786346, "sg": ["9", "10", "10", "9"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Gold /50", "x": "Chrome Dual Autograph"}
+{"c": 1786345, "sg": ["9", "10", "8", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/99", "x": "Imperial Ink"}
+{"c": 1786344, "sg": ["9", "9", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /99", "x": "Beautiful Game Autographs"}
+{"c": 1786207, "sg": ["8", "10", "10", "10"], "pop": 12, "hi": 36, "tot": 60, "lb": "Ace", "x": "Diamond Rookie"}
+{"c": 1786098, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink /25", "x": "Select Future"}
+{"c": 1786097, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /99", "x": "Emerging Stars"}
+{"c": 1786096, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /15", "x": "Premier League Elite Relic"}
+{"c": 1786095, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "First 11 /11", "x": "Chrome Autograph"}
+{"c": 1786094, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 3, "lb": "Ace", "v": "Purple /25", "x": "Star Quality Autograph"}
+{"c": 1786093, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Finest Showmen"}
+{"c": 1786092, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Anime"}
+{"c": 1786091, "sg": ["9", "8", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Three Kings Autograph"}
+{"c": 1786090, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/299", "x": "Museum Rookie Autograph"}
+{"c": 1786089, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /10", "x": "Autograph"}
+{"c": 1786088, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Chrome Kings Autographs"}
+{"c": 1786087, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Warp Speed"}
+{"c": 1786086, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "SuperFractor 1/1", "x": "Future Stars"}
+{"c": 1786085, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /5", "x": "Limitless Autographs"}
+{"c": 1786084, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Royal Blue /25", "x": "Crowned Champions Autograph"}
+{"c": 1786083, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Rose Gold/Gold 1/1", "x": "Prized Footballers Fusion"}
+{"c": 1786082, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Purple Flood /25"}
+{"c": 1786081, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "White /20", "x": "Terrace"}
+{"c": 1786080, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Neon Blue Flood /15"}
+{"c": 1786079, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Hidden Gems"}
+{"c": 1786078, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/99", "x": "Immaculate Autographs"}
+{"c": 1786077, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Premier League RetroFractor /92"}
+{"c": 1786076, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Orange Geometric /25"}
+{"c": 1786075, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 3, "lb": "Ace", "v": "Wave", "x": "Scorers Club"}
+{"c": 1786074, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red Starball /5", "x": "Power Players"}
+{"c": 1785968, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Yellow /299", "x": "Relic"}
+{"c": 1785967, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Blue /150", "x": "Relic"}
+{"c": 1785966, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Colour Match", "v": "Green /99", "x": "Relic"}
+{"c": 1785965, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Orange /25", "x": "Relic"}
+{"c": 1785964, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Black /10", "x": "Relic"}
+{"c": 1785939, "sg": ["8", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Star Player"}
+{"c": 1785883, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Double Autograph"}
+{"c": 1785882, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Autograph"}
+{"c": 1785881, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5"}
+{"c": 1785880, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Gold /50"}
+{"c": 1785879, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "x": "Infinite Sapphire"}
+{"c": 1785878, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Stained Glass"}
+{"c": 1785873, "sg": ["5", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Watering Cans /5", "x": "2024-25 Title Winners"}
+{"c": 1785872, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Red /5"}
+{"c": 1785870, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Orange /25", "x": "Chrome Dual Autograph"}
+{"c": 1785515, "sg": ["3", "9", "6", "7"], "pop": 2, "hi": 3, "tot": 5, "lb": "Ace"}
+{"c": 1785514, "sg": ["4", "9", "7", "7"], "pop": 2, "hi": 6, "tot": 9, "lb": "Ace", "x": "Hat Trick Hero"}
+{"c": 1785513, "sg": ["2", "10", "5", "5"], "pop": 1, "hi": 12, "tot": 14, "lb": "Ace", "x": "Man of the Match"}
+{"c": 1785308, "sg": ["7", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Orange /25", "x": "Chrome Autograph"}
+{"c": 1785307, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Black /10", "x": "Arsenal All-Stars Autograph"}
+{"c": 1785306, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "The Gunners Autograph"}
+{"c": 1785305, "sg": ["8", "10", "9", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Ace", "v": "Orange /25", "x": "Arsenal All-Stars Autograph"}
+{"c": 1785234, "sg": ["9", "10", "10", "8"], "pop": 1, "hi": 1, "tot": 2, "lb": "Colour Match", "x": "All-Time 100 Club"}
+{"c": 1784784, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "x": "Best of the Best"}
+{"c": 1784783, "sg": ["6", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Emerald /15", "x": "Titans"}
+{"c": 1784782, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Red Crystals /25", "x": "Supernova"}
+{"c": 1784767, "sg": ["10", "10", "10", "10"], "pop": 8, "hi": 0, "tot": 19, "lb": "Ace"}
+{"c": 1784764, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "x": "First Class Rookies"}
+{"c": 1784722, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/19", "x": "Dynamic Duo"}
+{"c": 1784721, "sg": ["7", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Finest Dual Autograph"}
+{"c": 1784720, "sg": ["10", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Autographed Memorabilia"}
+{"c": 1784719, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "/99", "x": "Chrome Autograph"}
+{"c": 1784718, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /10", "x": "Select Memorabilia"}
+{"c": 1784717, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 1, "tot": 3, "lb": "Ace", "x": "Autograph"}
+{"c": 1784716, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "The Man"}
+{"c": 1784715, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /50", "x": "Future Stars Autograph"}
+{"c": 1784714, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "/199", "x": "Matrix Material"}
+{"c": 1784713, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /75", "x": "Arrival Autograph"}
+{"c": 1784712, "sg": ["9", "10", "10", "10"], "pop": 4, "hi": 0, "tot": 5, "lb": "Ace", "v": "Netbuster /38", "x": "Autograph"}
+{"c": 1784711, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "x": "Finest Autograph"}
+{"c": 1783880, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Emerald 1/1", "x": "Museum Autograph Relic"}
+{"c": 1783660, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /15", "x": "Mystic Nights"}
+{"c": 1783495, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Colour Match", "v": "Orange /25", "x": "Chrome Autograph"}
+{"c": 1783494, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Purple /15"}
+{"c": 1783493, "sg": ["6", "10", "10", "9"], "pop": 1, "hi": 1, "tot": 2, "lb": "Colour Match", "v": "Orange /25", "x": "Chrome Autograph"}
+{"c": 1783492, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 3, "lb": "Colour Match", "v": "ToppsFractor /52", "x": "Autograph"}
+{"c": 1783480, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink /25", "x": "Select Future"}
+{"c": 1783479, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Zebra", "x": "Select Future"}
+{"c": 1783478, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Green /5", "x": "Mezzanine"}
+{"c": 1782875, "sg": ["10", "10", "10", "9"], "pop": 6, "hi": 0, "tot": 8, "lb": "Standard"}
+{"c": 1782568, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Amethyst /29", "x": "Heritage"}
+{"c": 1782545, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Made In Italy"}
+{"c": 1782544, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Made In Italy"}
+{"c": 1782543, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Foil", "x": "1st Sticker"}
+{"c": 1782542, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Foil", "x": "1st Sticker"}
+{"c": 1782541, "sg": ["7", "10", "10", "9"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Foil", "x": "1st Sticker"}
+{"c": 1782540, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Glitter"}
+{"c": 1782539, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Glitter"}
+{"c": 1782538, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Glitter"}
+{"c": 1782537, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Glitter"}
+{"c": 1782536, "sg": ["5", "10", "10", "5"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace"}
+{"c": 1782535, "sg": ["3", "10", "10", "3"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Foil"}
+{"c": 1781707, "sg": ["8", "10", "10", "10"], "pop": 6, "hi": 18, "tot": 26, "lb": "Ace", "x": "Red Hot"}
+{"c": 1781659, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Amethyst /99"}
+{"c": 1781658, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Turquoise /50"}
+{"c": 1781657, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Amethyst /99"}
+{"c": 1781654, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/50", "x": "Fusion Series"}
+{"c": 1781358, "sg": ["6", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Orange /25", "x": "Relic"}
+{"c": 1781357, "sg": ["7", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Black & White /75", "x": "Future Stars Autograph"}
+{"c": 1781356, "sg": ["6", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Gold /10", "x": "Signatures"}
+{"c": 1781273, "sg": [], "pop": 0, "hi": 0, "tot": 1, "lb": "Ace", "v": "Turquoise /50", "x": "Museum Autograph Relic"}
+{"c": 1781272, "sg": [], "pop": 0, "hi": 0, "tot": 2, "lb": "Ace", "v": "Pink /75", "x": "Star Quality Autograph"}
+{"c": 1781271, "sg": [], "pop": 0, "hi": 0, "tot": 3, "lb": "Ace", "x": "Dark Flow"}
+{"c": 1781270, "sg": [], "pop": 0, "hi": 0, "tot": 1, "lb": "Ace", "v": "Royal Blue /25", "x": "Crowned Champions Autograph"}
+{"c": 1781237, "sg": [], "pop": 0, "hi": 0, "tot": 2, "lb": "Ace", "v": "Black & White /75", "x": "Autograph"}
+{"c": 1781236, "sg": [], "pop": 0, "hi": 0, "tot": 4, "lb": "Ace", "x": "Chrome Anime"}
+{"c": 1780903, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Sapphire Selections"}
+{"c": 1780902, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Royal Blue /25", "x": "Premier League Elite Relic"}
+{"c": 1780901, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Royal Blue /25", "x": "Regalia Relic"}
+{"c": 1780900, "sg": ["9", "10", "10", "10"], "pop": 10, "hi": 0, "tot": 13, "lb": "Colour Match", "x": "Champions"}
+{"c": 1780899, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Pristine Autograph"}
+{"c": 1780362, "sg": [], "pop": 0, "hi": 0, "tot": 1, "lb": "Ace", "x": "Blue Moon"}
+{"c": 1780361, "sg": [], "pop": 0, "hi": 0, "tot": 1, "lb": "Ace", "v": "Silver /49", "x": "Blue Moon"}
+{"c": 1780360, "sg": [], "pop": 0, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /99"}
+{"c": 1779645, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Mystic Afternoons"}
+{"c": 1779644, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /150"}
+{"c": 1779643, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Aqua /199", "x": "Prized Footballers"}
+{"c": 1779642, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /200"}
+{"c": 1779641, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Autograph"}
+{"c": 1779640, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink Velocity", "x": "Signature Series"}
+{"c": 1779639, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Autograph"}
+{"c": 1779638, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Top Of The World"}
+{"c": 1779637, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Hero", "x": "Short Print"}
+{"c": 1779636, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Penmanship"}
+{"c": 1779586, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /25", "x": "The Beautiful Game Dual Autographs"}
+{"c": 1779585, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "x": "Manga"}
+{"c": 1779584, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Stained Glass"}
+{"c": 1779583, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Autograph"}
+{"c": 1779582, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Autograph"}
+{"c": 1779581, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black Preferred 1/1", "x": "Global Graphs"}
+{"c": 1779569, "sg": ["5", "10", "7", "6"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Stadium Spirit Seat Relic"}
+{"c": 1779568, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Estrellas Internacionales"}
+{"c": 1779567, "sg": ["6", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /26", "x": "The Mastermind Autograph"}
+{"c": 1779566, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Royal Blue /25"}
+{"c": 1779565, "sg": ["8", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Orange /25", "x": "Chrome Autograph"}
+{"c": 1779564, "sg": ["8", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50"}
+{"c": 1779563, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "National Landmarks"}
+{"c": 1779560, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red X-Fractor /5", "x": "LFC Idols"}
+{"c": 1779559, "sg": ["8", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "FrozenFractor /0"}
+{"c": 1779558, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Black /10"}
+{"c": 1779557, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue/Green Electric Charge /125", "x": "Chrome Autograph"}
+{"c": 1779556, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Warp Speed"}
+{"c": 1779555, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Raices"}
+{"c": 1779345, "sg": ["10", "10", "8", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Current Stars Autograph"}
+{"c": 1779344, "sg": ["7", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /75", "x": "Current Stars Autograph"}
+{"c": 1779343, "sg": ["10", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Royalty Relic Signature"}
+{"c": 1779339, "sg": ["10", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black Atomic /10"}
+{"c": 1779338, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Mystic Nights"}
+{"c": 1779337, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Emerging Stars Autograph"}
+{"c": 1779334, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10"}
+{"c": 1778872, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace"}
+{"c": 1778871, "sg": ["3", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace"}
+{"c": 1778870, "sg": ["3", "10", "9", "10"], "pop": 2, "hi": 1, "tot": 3, "lb": "Ace"}
+{"c": 1777813, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Star Signing Autograph"}
+{"c": 1777252, "sg": ["9", "10", "8", "10"], "pop": 2, "hi": 0, "tot": 4, "lb": "Ace", "x": "WHOOSH!"}
+{"c": 1777096, "sg": ["6", "10", "8", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/4", "x": "Team Crest"}
+{"c": 1777093, "sg": ["8", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Jersey Relic"}
+{"c": 1777090, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 1, "tot": 3, "lb": "Ace", "v": "Green /99", "x": "Autograph"}
+{"c": 1777088, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Padparadscha 1/1", "x": "Stoppage Time Heartbreaker"}
+{"c": 1776717, "sg": ["6", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red Sparkle /5", "x": "Perfect 10"}
+{"c": 1776713, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /99", "x": "Autograph"}
+{"c": 1776207, "sg": ["9", "10", "10", "9"], "pop": 3, "hi": 1, "tot": 4, "lb": "Ace", "v": "Four Corners Green Wave"}
+{"c": 1775895, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Blue /299"}
+{"c": 1775894, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Red /199"}
+{"c": 1775893, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard"}
+{"c": 1775891, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange /25", "x": "Retro Threads"}
+{"c": 1775455, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "/19", "x": "Honours"}
+{"c": 1775453, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "History Maker Signature"}
+{"c": 1774314, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50"}
+{"c": 1774299, "sg": ["9", "9", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace"}
+{"c": 1774124, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue Sparkle /150", "x": "Mayhem"}
+{"c": 1773223, "sg": ["6", "10", "8", "7"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Copper /75", "x": "Royalty Relic Signature"}
+{"c": 1773123, "sg": ["8", "10", "8", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Imperial Ink"}
+{"c": 1773122, "sg": ["7", "10", "8", "9"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Gold /50", "x": "Marks of Excellence Autograph"}
+{"c": 1773078, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Ultra Violet All-Stars"}
+{"c": 1773077, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /15"}
+{"c": 1773076, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Chrome Autograph"}
+{"c": 1773073, "sg": ["7", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Purple /50", "x": "Estrelas Internacionais"}
+{"c": 1773072, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/05", "x": "Landscape"}
+{"c": 1773071, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/02", "x": "Legends Autograph"}
+{"c": 1773070, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black Mojo /10", "x": "Elite Society"}
+{"c": 1773069, "sg": ["10", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /200"}
+{"c": 1772920, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Groovy"}
+{"c": 1772919, "sg": ["9", "10", "9", "9"], "pop": 14, "hi": 19, "tot": 35, "lb": "Ace", "x": "Wonderkids"}
+{"c": 1772918, "sg": ["9", "10", "10", "9"], "pop": 14, "hi": 19, "tot": 35, "lb": "Ace", "x": "Wonderkids"}
+{"c": 1772917, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Blue /20"}
+{"c": 1772916, "sg": ["6", "10", "10", "10"], "pop": 1, "hi": 6, "tot": 7, "lb": "Ace", "x": "The Man"}
+{"c": 1772915, "sg": ["8", "10", "9", "9"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "x": "Renaissance"}
+{"c": 1772490, "sg": ["8", "10", "10", "9"], "pop": 6, "hi": 18, "tot": 26, "lb": "Colour Match", "x": "Red Hot"}
+{"c": 1772374, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /10", "x": "Rookie Autograph"}
+{"c": 1772373, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Xtra Time Gold /10"}
+{"c": 1772372, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /10", "x": "Twogether"}
+{"c": 1772371, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /10", "x": "Autograph"}
+{"c": 1772370, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Retro Threads"}
+{"c": 1772369, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Stoppage Time Heartbreaker"}
+{"c": 1772368, "sg": ["8", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Stoppage Time Heartbreaker"}
+{"c": 1772367, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Bobbleheads"}
+{"c": 1771938, "sg": ["8", "10", "4", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Royal Blue /25", "x": "Superior Relic Signature"}
+{"c": 1771937, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /5", "x": "Superior Relic Signature"}
+{"c": 1771936, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Superior Relic Signature"}
+{"c": 1771935, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Royal Blue /25"}
+{"c": 1771813, "sg": ["9", "10", "8", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Gold Sparkle /50", "x": "Perfect 10 Autograph"}
+{"c": 1771716, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Tie-Dye /25", "x": "Jumbo Swatches"}
+{"c": 1771715, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Ruby /30", "x": "In The Game Patches"}
+{"c": 1771714, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Black /10", "x": "Merlin's Match Ball Signatures"}
+{"c": 1771713, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green /25"}
+{"c": 1771712, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Gold /50", "x": "Golazo"}
+{"c": 1771711, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Magenta Lava /75"}
+{"c": 1771710, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Aqua /199", "x": "Finest Showmen"}
+{"c": 1771709, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Standard", "v": "Choice", "x": "Signatures"}
+{"c": 1771708, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green /25"}
+{"c": 1771707, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Purple Starball /75"}
+{"c": 1771706, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Blue Wave /75", "x": "Golazo"}
+{"c": 1771705, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Gold Starball /50"}
+{"c": 1771704, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Standard", "v": "Orange Starball /25"}
+{"c": 1771703, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Magenta /25", "x": "Total Football's Finest"}
+{"c": 1771702, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green /25"}
+{"c": 1771701, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Hongbao Red /8", "x": "Power Players"}
+{"c": 1771700, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Zebra /25", "x": "Terrace"}
+{"c": 1771699, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange /25", "x": "Chrome Autograph"}
+{"c": 1771698, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Turquoise /50", "x": "Archival Autograph"}
+{"c": 1771697, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Blue /150", "x": "Toast the Host"}
+{"c": 1771696, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Standard", "v": "Teal /299"}
+{"c": 1771695, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange /25", "x": "Prized Footballers"}
+{"c": 1771694, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Pink /250"}
+{"c": 1771693, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange Laser"}
+{"c": 1771692, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green Geometric /99"}
+{"c": 1771691, "sg": ["10", "10", "8", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Standard", "x": "Perfect Storm"}
+{"c": 1771690, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange Geometric /25"}
+{"c": 1771689, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange Starball /25"}
+{"c": 1771688, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green Holo /99"}
+{"c": 1771687, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Ruby /75"}
+{"c": 1771686, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "/50", "x": "White Ice"}
+{"c": 1771685, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Yellow /50"}
+{"c": 1771684, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Green Starball /99"}
+{"c": 1771683, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Standard", "v": "Aqua Wave /199", "x": "London Calling"}
+{"c": 1771682, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Gold /50"}
+{"c": 1771681, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange /25", "x": "Hologlow Variation"}
+{"c": 1771680, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange /20"}
+{"c": 1771679, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange /25"}
+{"c": 1771678, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Red Wave", "x": "Field Level"}
+{"c": 1771677, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange Mojo /825", "x": "Terrace"}
+{"c": 1771676, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Magenta /25", "x": "Total Football's Finest"}
+{"c": 1771675, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Multi-Color"}
+{"c": 1771674, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Orange Lava /25", "x": "Autograph"}
+{"c": 1771578, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /49", "x": "Signatures"}
+{"c": 1771577, "sg": ["10", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Purple /99", "x": "Select Signatures"}
+{"c": 1771576, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /75", "x": "Raices Autograph"}
+{"c": 1771575, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "x": "Pristine Pairs Dual Autograph"}
+{"c": 1771574, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Chrome Dual Autographs Joint Generations"}
+{"c": 1771573, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Finest Dual Autograph"}
+{"c": 1771572, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "ToppsFractor /52", "x": "Autograph"}
+{"c": 1771571, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Rainbow Flick"}
+{"c": 1771570, "sg": ["9", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Autograph"}
+{"c": 1771482, "sg": ["6", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Black /10", "x": "Estrelas Internacionais Autograph"}
+{"c": 1771481, "sg": ["10", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Purple /50", "x": "Current Stars Autograph"}
+{"c": 1771480, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Red /5", "x": "Autograph"}
+{"c": 1771479, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "/25", "x": "Gustograph"}
+{"c": 1771478, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Colour Match", "v": "Green /99", "x": "Relic"}
+{"c": 1771458, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Platinum 1/1", "x": "Spellbound"}
+{"c": 1771457, "sg": ["10", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red Sparkle /5"}
+{"c": 1771456, "sg": ["10", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black & White /75", "x": "Future Stars Autograph"}
+{"c": 1771455, "sg": ["6", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold Starball /50", "x": "Chrome Legend Autograph"}
+{"c": 1771454, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "x": "World Cup Posters"}
+{"c": 1771309, "sg": ["7", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/5"}
+{"c": 1771250, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 2, "tot": 3, "lb": "Ace", "v": "Four Corners Blue Wave"}
+{"c": 1771246, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink /199"}
+{"c": 1771029, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/06", "x": "Ink Autograph"}
+{"c": 1771028, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /50", "x": "Crowned Legend Autograph"}
+{"c": 1771027, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /99", "x": "Los Blancos Autograph"}
+{"c": 1771022, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /10", "x": "Tremendous Treasures"}
+{"c": 1770984, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black & White Sparkle /75", "x": "Autograph"}
+{"c": 1770983, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/25", "x": "25 Years Champions Anniversary Autograph"}
+{"c": 1770936, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Stained Glass"}
+{"c": 1770662, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Kaboom!"}
+{"c": 1770661, "sg": ["7", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Lightning Chrome"}
+{"c": 1770613, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold Mini-Diamond /50", "x": "Autograph"}
+{"c": 1770612, "sg": ["9", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "x": "Pitchside Signatures"}
+{"c": 1770611, "sg": ["10", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black Inferno /10", "x": "Autograph"}
+{"c": 1770609, "sg": ["7", "9", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace"}
+{"c": 1770608, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Gold Flood /10", "x": "Seismic Signatures"}
+{"c": 1770607, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "/35", "x": "Chromium National Flag"}
+{"c": 1770606, "sg": ["6", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red Kaleidoscope /5", "x": "Merlin's Magical Ink"}
+{"c": 1770605, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Silver /25", "x": "Signatures"}
+{"c": 1768890, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 3, "tot": 4, "lb": "Ace", "x": "Veni Vidi Vici"}
+{"c": 1768061, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Arsenal Gold /49"}
+{"c": 1768060, "sg": ["8", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /150", "x": "Topps Superstar Relic"}
+{"c": 1768055, "sg": ["7", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Ruby /25", "x": "Momentous Material Jumbo Autograph"}
+{"c": 1768054, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/99", "x": "Single Player Triple Relic"}
+{"c": 1768043, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "/35", "x": "Chromium National Flag"}
+{"c": 1768042, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace"}
+{"c": 1768041, "sg": ["9", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Ace"}
+{"c": 1768040, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Printed in Italy"}
+{"c": 1768039, "sg": ["9", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/99", "x": "Reverence Autograph"}
+{"c": 1768038, "sg": ["8", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "x": "Jumbo Swatches"}
+{"c": 1768034, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Yellow /50", "x": "Flamenco Flare Relic"}
+{"c": 1768023, "sg": ["10", "9", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Future Stars"}
+{"c": 1768022, "sg": ["9", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Ace", "x": "Stained Glass"}
+{"c": 1768021, "sg": ["9", "10", "10", "10"], "pop": 6, "hi": 0, "tot": 6, "lb": "Ace", "x": "Stained Glass"}
+{"c": 1768020, "sg": ["7", "10", "8", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/49", "x": "Showcase Autograph"}
+{"c": 1767992, "sg": ["6", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Four For Four"}
+{"c": 1767547, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 2, "tot": 3, "lb": "Ace", "x": "Black Lazer Autograph"}
+{"c": 1767546, "sg": ["6", "10", "9", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Marks of Excellence Autograph"}
+{"c": 1767545, "sg": ["9", "10", "10", "10"], "pop": 6, "hi": 0, "tot": 10, "lb": "Ace", "x": "Diamond Rookie"}
+{"c": 1767544, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Gold Wave /50", "x": "Chrome Autograph"}
+{"c": 1767104, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Pristine Autograph"}
+{"c": 1767103, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Pristine Autograph"}
+{"c": 1766632, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /99", "x": "Pristine Autograph"}
+{"c": 1766372, "sg": ["8", "10", "10", "10"], "pop": 4, "hi": 6, "tot": 12, "lb": "Ace"}
+{"c": 1766371, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/99"}
+{"c": 1766368, "sg": ["6", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Orange /25"}
+{"c": 1766366, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10"}
+{"c": 1766365, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50"}
+{"c": 1766300, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Old Glory /94"}
+{"c": 1766299, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Old Glory /94"}
+{"c": 1766298, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Old Glory /94"}
+{"c": 1766224, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black Mini-Diamond /10"}
+{"c": 1766223, "sg": ["9", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold Mini-Diamond /50"}
+{"c": 1765481, "sg": ["7", "10", "9", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Xtra Time Red /299"}
+{"c": 1765480, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "x": "Autograph"}
+{"c": 1765235, "sg": ["7", "10", "10", "10"], "pop": 3, "hi": 5, "tot": 9, "lb": "Ace", "x": "The Greatest of All Time"}
+{"c": 1764681, "sg": [], "pop": 0, "hi": 0, "tot": 1, "lb": "Ace", "v": "Platinum 1/1"}
+{"c": 1763986, "sg": ["4", "10", "10", "4"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red Mini-Diamond /5", "x": "Autograph"}
+{"c": 1763768, "sg": ["4", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black Diamond /10", "x": "Museum Autograph Relic"}
+{"c": 1763767, "sg": ["9", "10", "8", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /15", "x": "Rookie Jumbo Autograph Relic"}
+{"c": 1763584, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace"}
+{"c": 1763583, "sg": ["8", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /10", "x": "UEFA Champions League Greats"}
+{"c": 1763582, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Green Sparkle /99"}
+{"c": 1763581, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Green Sparkle /99"}
+{"c": 1763580, "sg": ["10", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold Mini-Diamond /50", "x": "Autograph"}
+{"c": 1763579, "sg": ["6", "10", "9", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green Sparkle /99", "x": "Autograph"}
+{"c": 1763578, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace"}
+{"c": 1763577, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 1, "tot": 3, "lb": "Ace"}
+{"c": 1763576, "sg": ["10", "10", "10", "9"], "pop": 6, "hi": 0, "tot": 8, "lb": "Ace"}
+{"c": 1763575, "sg": ["10", "10", "8", "10"], "pop": 5, "hi": 4, "tot": 10, "lb": "Ace"}
+{"c": 1763574, "sg": ["9", "10", "10", "10"], "pop": 18, "hi": 0, "tot": 25, "lb": "Ace"}
+{"c": 1763154, "sg": ["10", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25"}
+{"c": 1763153, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Copper /75", "x": "Royalty Autograph"}
+{"c": 1762878, "sg": ["4", "10", "8", "7"], "pop": 1, "hi": 0, "tot": 1, "lb": "Colour Match", "v": "Gold Mini-Diamond /50", "x": "Autograph"}
+{"c": 1762781, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 3, "lb": "Ace", "v": "Red", "x": "Pitchside Signatures"}
+{"c": 1762780, "sg": ["9", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5"}
+{"c": 1762779, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Orange /25", "x": "Bona Fide Baller Autograph"}
+{"c": 1762778, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red /5", "x": "Autograph"}
+{"c": 1762777, "sg": ["8", "10", "9", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /99"}
+{"c": 1762661, "sg": ["8", "9", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Ruby /35", "x": "Illustrious Ink"}
+{"c": 1762660, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Gold Sparkle /50", "x": "Autograph"}
+{"c": 1762659, "sg": ["9", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Dragon Scale /99", "x": "The Beautiful Game Autograph"}
+{"c": 1762639, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard"}
+{"c": 1762638, "sg": ["8", "9", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink Wave /45"}
+{"c": 1762637, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Fluorescent Yellow Wave /180"}
+{"c": 1762636, "sg": ["10", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Standard"}
+{"c": 1762635, "sg": ["9", "10", "10", "10"], "pop": 6, "hi": 0, "tot": 8, "lb": "Standard"}
+{"c": 1762634, "sg": ["7", "10", "9", "10"], "pop": 1, "hi": 2, "tot": 3, "lb": "Standard"}
+{"c": 1762633, "sg": ["9", "10", "7", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Holo"}
