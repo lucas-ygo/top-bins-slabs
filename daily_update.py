@@ -125,10 +125,10 @@ def save(state):
 
 def publish(rows, det, photos):
     """Add the new cards on top of the latest site and push. Retries if someone else pushed meanwhile."""
+    gl = open(REPO.parent / "git.lock", "w")             # for_sale.py publishes from the same clone
+    fcntl.flock(gl, fcntl.LOCK_EX)
     for attempt in range(4):
-        sync_needed = attempt > 0
-        if sync_needed:
-            sync()
+        sync()
         have = site_rows()
         new = [r for c, r in rows.items() if c not in have]
         with open(REPO / "certs.csv", "a", encoding="utf-8", newline="") as f:
@@ -157,7 +157,9 @@ def main(dry):
     except OSError:
         return log("already running")
     if not dry:
-        sync()
+        with open(REPO.parent / "git.lock", "w") as gl:
+            fcntl.flock(gl, fcntl.LOCK_EX)
+            sync()
     have, scan = site_rows(), scanner_rows()
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     verdict, rejected, nophoto = state.setdefault("sets", {}), set(state.setdefault("rejected", [])), state.setdefault("nophoto", [])
