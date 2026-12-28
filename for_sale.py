@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Turn eBay UK search results into listings.json (the For sale tab), and add slabs the gallery doesn't have yet.
+
+eBay has no API key here, so the rows are collected by opening eBay UK's public search pages in a browser, logged
+out, a few pages with long pauses (see forsale_collect.js). Stop if eBay refuses or shows a challenge. This script:
+reads the ACE cert number off each listing's first photo (macOS text recognition, ocr.swift), keeps a cert only if
+the player's name agrees with the listing, checks unknown certs with ACE's API, then writes and pushes.
+
+  python3 for_sale.py raw.json [--known-only]
+raw.json: [{"id", "t" (title), "p" (GBP), "a" (1 = auction), "img"}]. --known-only skips the unknown certs.
+Every run replaces listings.json with what is in raw.json, so ended and sold listings drop out."""
+import collections, csv, fcntl, json, pathlib, re, subprocess, sys, time, unicodedata, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+import daily_update as D
+
+WORK = D.REPO.parent / "forsale"
+CACHE = WORK / "certs_by_listing.json"      # listing id -> cert read off its photo (0 = none found)
+CERT = re.compile(r"(?<!\d)1[4-9]\d{5}(?!\d)")
+
+
+def fold(s):
+    s = unicodedata.normalize("NFD", s.lower())
+    return set(re.findall(r"[a-z]{3,}", "".join(c for c in s if not unicodedata.combining(c))))
+
+
+def read_certs(rows):
+    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    todo = [r for r in rows if r["id"] not in cache and r.get("img", "").startswith("https://i.ebayimg.com/")]
+    exe, img = WORK / "ocr", WORK / "img"
+    img.mkdir(parents=True, exist_ok=True)
+    if not exe.exists():
+        subprocess.run(["swiftc", "-O", str(D.REPO / "ocr.swift"), "-o", str(exe)], check=True)
+
+    def fetch(r):
+        p = img / f"{r['id']}.jpg"
+        if not p.exists():
+            try:
+                u = r["img"].rsplit("/", 1)[0] + "/s-l1600.jpg"
+                p.write_bytes(urllib.request.urlopen(u, timeout=30, context=D.CTX).read())
+            except Exception as e:
+                D.log(f"photo {r['id']}: {type(e).__name__}")
+                return None
+        return p
+
+    for n in range(0, len(todo), 100):
+        batch = todo[n:n + 100]
+        with ThreadPoolExecutor(4) as ex:
+            paths = [p for p in ex.map(fetch, batch) if p]
+        outs = ThreadPoolExecutor(4).map(lambda ps: subprocess.run([str(exe), *map(str, ps)], capture_output=True, text=True).stdout,
+                                         [paths[i::4] for i in range(4) if paths[i::4]])
+        for line in "".join(outs).splitlines():
+            path, _, text = line.partition("\t")
+            found = CERT.findall(text)
+            cache[pathlib.Path(path).stem] = [int(c) for c in dict.fromkeys(found)][:3]
+        CACHE.write_text(json.dumps(cache))
+        for p in paths:
+            p.unlink()                      # only the numbers are kept
+        D.log(f"photos read: {min(n + 100, len(todo))}/{len(todo)}")
+    return cache
+
+
+def gallery():
+    d = json.loads((D.REPO / "data.json").read_text(encoding="utf-8"))
+    return {i[0]: " ".join(d["players"][p] for p in i[6]) for i in d["items"]}
+
+
+def agrees(name, title):
+    return bool(fold(name) & fold(title))
+
+
+def add_unknown(rows, certs, have):
+    """Ask ACE about certs not in the gallery; add the football ones the way daily_update does."""
+    new, det, photos = {}, {}, []
+    known = D.site_rows()
+    wanted = {}
+    for r in rows:
+        for c in certs.get(r["id"], []):
+            if c not in have and str(c) not in known:
+                wanted.setdefault(str(c), r["t"])
+    D.log(f"{len(wanted)} certs on listings are not in the gallery")
+    for c, title in wanted.items():
+        d = D.api(c)
+        col = (d or {}).get("collectible") or {}
+        if col.get("tcg") != "Football" or D.NEVER.search(D.norm(col.get("set_name") or "")) or not agrees(col.get("name") or "", title):
+            continue
+        s = D.norm(col.get("set_name") or "")
+        lead = re.match(r"\d{4}(-\d{2,4})?", s)
+        new[c] = {"cert": c, "card_name": D.norm(col.get("name") or ""), "set": s,
+                  "year": lead[0] if lead else str(col.get("set_release_date") or "")[:4], "card_number": (col.get("number") or "").upper(),
+                  "language": (col.get("language") or "").upper(), "grade": str(d.get("grade")), "sport_guess": "soccer"}
+        det[c] = D.details(c, d)
+        if D.photo(c):
+            photos.append(c)
+    D.log(f"{len(new)} new football slabs from listings")
+    if new:
+        D.publish(new, det, photos)
+
+
+def write_listings(rows, certs):
+    have, out = gallery(), []
+    for r in rows:
+        c = next((c for c in certs.get(r["id"], []) if c in have and agrees(have[c], r["t"])), 0)
+        if c and r.get("p", 0) > 0:
+            row = {"id": r["id"], "t": " ".join(r["t"].split())[:140], "p": round(r["p"], 2), "c": c}
+            if r.get("a"):
+                row["a"] = 1
+            out.append(row)
+    body = json.dumps({"t": int(time.time()), "a": out}, ensure_ascii=False, separators=(",", ":")) + "\n"
+    with open(D.REPO.parent / "git.lock", "w") as gl:
+        fcntl.flock(gl, fcntl.LOCK_EX)
+        for attempt in range(4):
+            D.sync()
+            (D.REPO / "listings.json").write_text(body, encoding="utf-8")
+            D.git("add", "listings.json")
+            D.git("commit", "-q", "-m", f"For sale: {len(out)} eBay UK listings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>")
+            try:
+                D.git("push", "-q", "origin", "HEAD:main")
+                return D.log(f"pushed listings.json with {len(out)} listings")
+            except subprocess.CalledProcessError as e:
+                D.log(f"push failed: {(e.stderr or '').strip()[-200:]}")
+                time.sleep(15)
+    raise SystemExit("could not push listings.json")
+
+
+def main():
+    rows = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+    certs = read_certs(rows)
+    D.log(f"{sum(bool(certs.get(r['id'])) for r in rows)} of {len(rows)} listings show a cert number")
+    if "--known-only" not in sys.argv:
+        add_unknown(rows, certs, gallery())
+    write_listings(rows, certs)
+
+
+if __name__ == "__main__":
+    main()
