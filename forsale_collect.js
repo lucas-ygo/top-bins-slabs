@@ -1,5 +1,5 @@
 // Collects ACE football listings from eBay UK's public search pages. Run it in a browser tab that is on
-// www.ebay.co.uk. It reads logged out (no cookies sent), one page every 20 s (about 25 minutes in all), and stops
+// www.ebay.co.uk. It reads logged out (no cookies sent), 12 pages at most, one every 20 s, and stops
 // if eBay refuses or shows a challenge: leave it then, do not try to get round it. Once a day at most.
 // When window.__done is 1: window.__F holds the rows for for_sale.py, window.__S what eBay reported per search.
 window.__L = {}; window.__S = []; window.__done = 0;
@@ -14,8 +14,8 @@ window.__L = {}; window.__S = []; window.__done = 0;
     const all = e.textContent, a = /\d+\s*bids?\b/.test(all) ? 1 : 0;
     const row = { id: m[1], t: t.replace(/Opens in a new window or tab|New listing/gi, "").trim(), pr, a,
       img: img && (img.getAttribute("src") || img.getAttribute("data-src")) };
-    const left = all.match(/((?:\d+d\s*)?(?:\d+h\s*)?(?:\d+m\s*)?(?:\d+s\s*)?)left/);
-    if (a && left && /\d/.test(left[1])) {
+    const left = all.match(/(\d+[dhms](?:\s*\d+[dhms])*)\s*left/);
+    if (a && left) {
       const n = u => +((left[1].match(new RegExp("(\\d+)" + u)) || [])[1] || 0);
       row.e = Math.round(Date.now() / 1000) + n("d") * 86400 + n("h") * 3600 + n("m") * 60 + n("s");
     }
@@ -24,12 +24,10 @@ window.__L = {}; window.__S = []; window.__done = 0;
     return row;
   }).filter(Boolean);
   // [search, how many result pages, extra URL parameters]
-  const searches = [];
-  for (const q of ["ACE 10 topps", "ACE 10 panini", "ACE 9 topps", "ACE 9 panini"]) searches.push([q, 4, "&_sop=10"], [q, 2, "&LH_Auction=1&_sop=1"]);
-  for (const q of ["ACE graded football card", "ACE grading football", "ACE 10 football", "ACE 9 football"]) searches.push([q, 2, "&_sop=10"], [q, 1, "&LH_BIN=1&_sop=15"]);
-  for (const q of ["ACE 8 topps", "ACE 8 panini", "ACE 10 premier league", "ACE 10 champions league", "ACE 10 futera", "ACE 10 match attax",
-    "messi ACE 10", "ronaldo ACE 10", "mbappe ACE 10", "yamal ACE 10", "haaland ACE 10", "bellingham ACE 10", "salah ACE 10", "saka ACE 10", "palmer ACE 10"])
-    searches.push([q, 1, "&_sop=10"]);
+  const searches = [];   // 12 pages at most: eBay answered 403 after about 20 pages in one sitting (28 Dec 2026)
+  for (const q of ["ACE 10 topps", "ACE 10 panini", "ACE 9 topps", "ACE 9 panini"]) searches.push([q, 2, "&_sop=10"]);
+  searches.push(["ACE 10 topps", 1, "&LH_Auction=1&_sop=1"], ["ACE 10 panini", 1, "&LH_Auction=1&_sop=1"],
+    ["ACE graded football card", 1, "&_sop=10"], ["ACE 10 football", 1, "&_sop=10"]);
   stop: for (const [q, pages, extra] of searches) {
     for (let page = 1; page <= pages; page++) {
       const r = await fetch("/sch/i.html?_nkw=" + encodeURIComponent(q) + "&_sacat=261328&_ipg=240&_pgn=" + page + extra, { credentials: "omit" });
