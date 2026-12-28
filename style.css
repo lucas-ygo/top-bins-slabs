@@ -222,3 +222,13 @@ h2.who{display:flex;align-items:center;gap:10px}
 /* "For sale £x" on gallery slabs */
 .fs{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 8px);padding:3px 7px;border-radius:6px;background:var(--card);color:var(--ink);font:700 12px/1.25 var(--body);text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4);width:max-content}
 .cols4 .fs{font-size:10.5px;padding:2px 4px}
+/* auctions look different from Buy It Now */
+.fs.bid,.kind.bid{background:var(--panel);color:var(--chalk);border:1.5px dashed var(--chalk)}
+.kind{display:inline-block;margin:8px auto 0;padding:2px 7px;border:1.5px solid var(--card);border-radius:6px;background:var(--card);color:var(--ink);font:700 11px/1.35 var(--body)}
+.price small{display:block}
+/* ACE's logo beside the affiliate code, unaltered: navy on light looks, gold on the dark one */
+.afbar img{height:24px;width:auto}.afbar .gold,:root[data-theme=floodlights] .afbar .navy{display:none}:root[data-theme=floodlights] .afbar .gold{display:inline}
+/* Sets, Stats and About share the More tab */
+.subnav{display:flex;gap:6px;margin-bottom:16px}
+.subnav button{flex:1;max-width:140px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--chalk);font-weight:600}
+.subnav button[aria-current]{background:var(--card);border-color:var(--card);color:var(--ink)}

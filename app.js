@@ -36,8 +36,11 @@ const bgIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){
 const watchBg=r=>r.querySelectorAll("[data-bg]").forEach(x=>bgIO.observe(x));
 
 /* label on gallery slabs with a live listing: the lowest asking price, or the current bid if only auctions */
-const saleTag=it=>{const all=SALE.get(it.c);if(!all)return "";const ask=all.filter(l=>!l.a),l=(ask.length?ask:all).reduce((a,b)=>b.p<a.p?b:a);
-  return `<span class="fs">${ask.length?"For sale":"Auction"} ${gbp(l.p)}</span>`};
+const saleTag=it=>{const all=SALE.get(it.c);if(!all)return "";const now=all.filter(l=>!l.a||l.b),ask=l=>l.a?l.b:l.p;
+  return now.length?`<span class="fs">Buy now ${gbp(Math.min(...now.map(ask)))}</span>`:`<span class="fs bid">Auction ${gbp(Math.min(...all.map(l=>l.p)))}</span>`};
+const when=t=>new Date(t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+/* "b" is the Buy It Now price on an auction that has one, "e" the auction's end time */
+const saleText=l=>l.a?`${gbp(l.p)} current bid${l.b?`, or ${gbp(l.b)} Buy It Now`:""}${l.e?`, ends ${when(l.e)}`:""}`:`${gbp(l.p)} Buy It Now`;
 const tile=it=>`<div class="slab"><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}${saleTag(it)}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span><span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
 
 function pass(it,skip){
@@ -130,7 +133,7 @@ function detail(i){
   <div class="lb"><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><div>
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
-  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">${gbp(l.p)} ${l.a?"current bid":"asking"} on eBay</a>`).join("<br>")||"Not listed that we know of"}</dd></dl>
+  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">${saleText(l)} on eBay</a>`).join("<br>")||"Not listed that we know of"}</dd></dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
   <p class="note">Grading your own card? ACE code <button type="button" class="afcode">LUCAS5</button> gives 5% off (affiliate code, I earn a commission).</p>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
@@ -179,6 +182,7 @@ function lists(){
       box.innerHTML=r.slice(0,lim).map(([k,v,n])=>`<button type="button" data-${attr}="${k}"${attr==="p"?' class="who"':""}>${attr==="p"?face(n):""}<b>${esc(n)}</b><small>${v[1]?fmt(v[1])+" at ACE 10":"None at ACE 10"}</small><i>${fmt(v[0])}</i></button>`).join("")+(r.length>lim?`<button type="button" class="more">Show more (${fmt(r.length-lim)} left)</button>`:"")||"<p>No match.</p>"};
     inp.oninput=()=>{lim=60;draw()};box.addEventListener("click",e=>{if(e.target.closest(".more")){lim+=120;draw()}});draw();return all};
   const ap=mk($("#plist"),$("#pq"),pc,k=>P[k],"p");mk($("#slist"),$("#sq"),sc,k=>SETS[k][0],"set");
+  const cc=new Map;for(const it of D)for(const c of it.cl){const x=cc.get(c)||[0,0];x[0]++;if(it.g==="10")x[1]++;cc.set(c,x)}mk($("#clist"),$("#cq"),cc,k=>k,"club");
   const tally=f=>{const m=new Map;for(const it of D){const k=f(it);m.set(k,(m.get(k)||0)+1)}return[...m]};
   const tally2=()=>[...cnt("",i=>i.cl)].sort((a,b)=>b[1]-a[1]);
   const bars=(h,rows,attr,pics)=>{const mx=Math.max(...rows.map(r=>r[2]));return `<div><h3>${h}</h3>${rows.map(([k,l,n])=>`<button type="button" class="row" ${attr(k)}><span>${pics?face(l):""}${esc(l)}</span><span><span style="width:${n/mx*100}%"></span></span><em>${fmt(n)}</em></button>`).join("")}</div>`};
@@ -202,7 +206,7 @@ const SDROP=[["p","Any player",it=>it.p.map(i=>P[i])],["t","Any club",it=>it.cl]
 const gl=g=>g==="A"?"Authentic":"ACE "+g;
 const sword=()=>fold($("#saleq").value).split(/\s+/).filter(Boolean);
 function spass([it,l],w,skip){
-  return (skip==="price"||((!S.max||l.p<=S.max)&&l.p>=S.min))&&(skip==="type"||!S.type||(S.type==="auction")===!!l.a)
+  return (skip==="price"||((!S.max||l.p<=S.max)&&l.p>=S.min))&&(skip==="type"||!S.type||(S.type==="auction"?!!l.a:!l.a||!!l.b))
     &&SDROP.every(([k,,f])=>skip===k||!S[k]||[f(it)].flat().includes(S[k]))&&[...S.r].every(k=>it.rf.has(k))&&w.every(t=>it.h.includes(t))}
 function saleTab(){
   const sort=$("#ssort").value,w=sword(),all=[];
@@ -214,7 +218,7 @@ function saleTab(){
   const btn=(k,lab,on,show)=>on||show?`<button type="button" data-sp="${k}" aria-pressed="${on}">${lab}</button>`:"";
   $("#spicks").innerHTML=SPRICE.map(n=>btn("max:"+n,"Under £"+n,S.max===n&&!S.min,some("price",x=>x[1].p<=n))).join("")
     +btn("ten","ACE 10",S.g==="10",some("g",x=>x[0].g==="10"))
-    +btn("type:now","Asking price",S.type==="now",some("type",x=>!x[1].a))+btn("type:auction","Auctions",S.type==="auction",some("type",x=>x[1].a))
+    +btn("type:now","Buy It Now",S.type==="now",some("type",x=>!x[1].a||x[1].b))+btn("type:auction","Auctions",S.type==="auction",some("type",x=>x[1].a))
     +[["auto","Autographs"],["num","Numbered"],["low","/25 or rarer"],["relic","Relics"]].map(([k,lab])=>btn("r:"+k,lab,S.r.has(k),rows.some(x=>x[0].rf.has(k)))).join("");
   const drop=([k,lab,f])=>{const m=new Map;for(const x of all)if(spass(x,w,k))for(const v of[f(x[0])].flat())if(v)m.set(v,(m.get(v)||0)+1);
     if(S[k]&&!m.has(S[k]))m.set(S[k],0);
@@ -225,13 +229,13 @@ function saleTab(){
   if(!(document.activeElement&&document.activeElement.dataset.sn))$("#sref").innerHTML=SDROP.map(drop).join("")+num("min","Price from")+num("max","Price to");
   const a=[];
   if(S.min||S.max)a.push(["price",S.min&&S.max?`${gbp(S.min)} to ${gbp(S.max)}`:S.max?"Up to "+gbp(S.max):"From "+gbp(S.min)]);
-  if(S.type)a.push(["type",S.type==="auction"?"Auctions":"Asking price"]);
+  if(S.type)a.push(["type",S.type==="auction"?"Auctions":"Buy It Now"]);
   for(const[k]of SDROP)if(S[k])a.push([k,k==="g"?gl(S[k]):S[k]]);
   S.r.forEach(k=>a.push(["r:"+k,RARE.find(f=>f[0]===k)[1]]));
   $("#sact").innerHTML=a.map(([k,l])=>`<button type="button" data-soff="${k}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-sclear>Clear all</button>':"");
   $("#srefbtn").textContent="Refine"+(a.length?" ("+a.length+")":"");
   $("#scount").textContent=all.length?(rows.length===all.length?fmt(all.length)+" listings":fmt(rows.length)+" of "+fmt(all.length)+" listings"):"";
-  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="price">${gbp(l.p)}<small>${l.a?"current bid":"asking"}</small></span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
+  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}</span><span class="price">${gbp(l.p)}<small>${l.a?"current bid":"asking"}</small>${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}</span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
   $("#sgrid").className="cols"+cols;watchBg($("#sgrid"));
   $("#swhen").textContent=SALEAT?`Checked ${new Date(SALEAT*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}.`:""}
 const sreset=()=>{S.min=S.max=0;S.type=S.g=S.t=S.p=S.y=S.k=S.m="";S.r.clear()};
@@ -252,9 +256,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".afcode");
   b.style.minWidth=b.offsetWidth+"px";b.classList.add("done");b.textContent="Copied";setTimeout(()=>{b.textContent="LUCAS5";b.classList.remove("done")},1600)});
 function go(v,push){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(v==="stats"||v==="about"?"sets":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
-const VIEWS=["gallery","sale","players","sets","stats","about"];
+const VIEWS=["gallery","sale","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
@@ -307,7 +311,7 @@ addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hid
 
 Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({})),
-  fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s])=>{FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p)SALE.set(l.c,[...SALE.get(l.c)||[],l]);
+  fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s])=>{FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   $("#stamp").textContent="Data from the scan of "+j.built+".";
