@@ -4,7 +4,7 @@
 Usage: python3 build.py ace_football_certs.csv [thumbs_folder]
 Columns read: cert, card_name, set, year, card_number, language, grade, sport_guess
 """
-import collections, csv, json, os, re, sys
+import collections, csv, datetime, json, os, re, sys
 
 from clubs import words
 
@@ -181,7 +181,7 @@ items.sort(key=lambda x: -x[0])
 order = {s: i for i, s in enumerate(sets)}
 for i in items:
     i[2] = order[i[2]]
-out = {"built": "28 Dec 2026", "sets": list(sets.values()), "players": [title(p, True) for p in players], "items": items}
+out = {"built": datetime.date.today().strftime("%-d %b %Y") if os.name != "nt" else datetime.date.today().isoformat(), "sets": list(sets.values()), "players": [title(p, True) for p in players], "items": items}
 j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 with open("data.json", "w", encoding="utf-8") as f:
     f.write('{"built":%s,\n"sets":[\n%s\n],\n"players":%s,\n"items":[\n%s\n]}\n' % (
