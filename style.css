@@ -190,3 +190,7 @@ dialog{width:100vw;height:100dvh;border-radius:0;margin:0}.lb{grid-template-colu
 .top .wrap{gap:10px}.brand{gap:10px}.brand img{width:48px;height:48px}
 .brand h1,:root[data-theme] .brand h1{font-size:6.5vw}
 :root[data-theme=floodlights] .brand h1{font-size:8.2vw}:root[data-theme=clean] .brand h1{font-size:7.2vw}}
+.face{display:inline-grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--panel);border:1.5px solid var(--line);color:var(--soft);font:600 15px/1 var(--body);text-transform:uppercase}
+.list button.who{grid-template-columns:auto minmax(0,1fr) auto}.list .who .face{grid-row:1/3;grid-column:1}.list .who b,.list .who small{grid-column:2}.list .who i{grid-column:3}
+.row .face{width:30px;height:30px;font-size:11px;margin-right:6px;vertical-align:middle}
+h2.who{display:flex;align-items:center;gap:10px}

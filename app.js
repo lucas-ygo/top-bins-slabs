@@ -10,6 +10,10 @@ const ACE="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/col
 /* Photo sources. "files": thumbs/<cert>.webp. "sheets": 5x5 contact sheets, s/<n>.webp (set with <html data-photos="sheets">). */
 const SHEETS=document.documentElement.dataset.photos==="sheets";
 const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
+let FACES={};
+/* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
+const face=name=>FACES[name]?`<img class="face" src="faces/${FACES[name]}.webp" alt="" loading="lazy" width="48" height="48">`
+  :`<span class="face" aria-hidden="true">${esc(name.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>!i||i===a.length-1).join(""))}</span>`;
 let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),cols=3;
 try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));cols=Math.min(4,Math.max(1,+localStorage.getItem("topBinsCols")||3))}catch(e){}
 const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,q:"",sg:new Set(),r:new Set()};
@@ -118,7 +122,7 @@ function detail(i){
   const d=$("#lb");
   d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i<view.length-1?"":" disabled"}>›</button><span>${fmt(i+1)} of ${fmt(view.length)}</span><button data-x>Close</button></div>
   <div class="lb"><div class="pic">${it.ph?`<img class="full" src="${ACE}${it.c}/${it.c}_front.webp" alt="">`:""}${pic(it)}</div><div>
-  <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2>${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
+  <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>None yet</dd></dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
@@ -166,15 +170,15 @@ function lists(){
   for(const it of D){for(const p of it.p){const x=pc.get(p)||[0,0];x[0]++;if(it.g==="10")x[1]++;pc.set(p,x)}const y=sc.get(it.s)||[0,0];y[0]++;if(it.g==="10")y[1]++;sc.set(it.s,y)}
   const mk=(box,inp,map,name,attr)=>{const all=[...map].map(([k,v])=>[k,v,name(k),fold(name(k))]).sort((a,b)=>b[1][0]-a[1][0]||a[2].localeCompare(b[2]));let lim=60;
     const draw=()=>{const w=fold(inp.value).split(/\s+/).filter(Boolean),r=all.filter(x=>w.every(t=>x[3].includes(t)));
-      box.innerHTML=r.slice(0,lim).map(([k,v,n])=>`<button type="button" data-${attr}="${k}"><b>${esc(n)}</b><small>${v[1]?fmt(v[1])+" at ACE 10":"None at ACE 10"}</small><i>${fmt(v[0])}</i></button>`).join("")+(r.length>lim?`<button type="button" class="more">Show more (${fmt(r.length-lim)} left)</button>`:"")||"<p>No match.</p>"};
+      box.innerHTML=r.slice(0,lim).map(([k,v,n])=>`<button type="button" data-${attr}="${k}"${attr==="p"?' class="who"':""}>${attr==="p"?face(n):""}<b>${esc(n)}</b><small>${v[1]?fmt(v[1])+" at ACE 10":"None at ACE 10"}</small><i>${fmt(v[0])}</i></button>`).join("")+(r.length>lim?`<button type="button" class="more">Show more (${fmt(r.length-lim)} left)</button>`:"")||"<p>No match.</p>"};
     inp.oninput=()=>{lim=60;draw()};box.addEventListener("click",e=>{if(e.target.closest(".more")){lim+=120;draw()}});draw();return all};
   const ap=mk($("#plist"),$("#pq"),pc,k=>P[k],"p");mk($("#slist"),$("#sq"),sc,k=>SETS[k][0],"set");
   const tally=f=>{const m=new Map;for(const it of D){const k=f(it);m.set(k,(m.get(k)||0)+1)}return[...m]};
   const tally2=()=>[...cnt("",i=>i.cl)].sort((a,b)=>b[1]-a[1]);
-  const bars=(h,rows,attr)=>{const mx=Math.max(...rows.map(r=>r[2]));return `<div><h3>${h}</h3>${rows.map(([k,l,n])=>`<button type="button" class="row" ${attr(k)}><span>${esc(l)}</span><span><span style="width:${n/mx*100}%"></span></span><em>${fmt(n)}</em></button>`).join("")}</div>`};
+  const bars=(h,rows,attr,pics)=>{const mx=Math.max(...rows.map(r=>r[2]));return `<div><h3>${h}</h3>${rows.map(([k,l,n])=>`<button type="button" class="row" ${attr(k)}><span>${pics?face(l):""}${esc(l)}</span><span><span style="width:${n/mx*100}%"></span></span><em>${fmt(n)}</em></button>`).join("")}</div>`};
   const jump=t=>k=>`data-j="${t}" data-k="${esc(k)}"`;
   $("#stats").innerHTML=bars("Grades",tally(i=>i.g).sort((a,b)=>gnum(b[0])-gnum(a[0])).map(([k,n])=>[k,k==="A"?"Authentic":"ACE "+k,n]),jump("g"))
-   +bars("Most graded players",ap.slice(0,12).map(x=>[x[0],x[2],x[1][0]]),k=>`data-p="${k}"`)
+   +bars("Most graded players",ap.slice(0,12).map(x=>[x[0],x[2],x[1][0]]),k=>`data-p="${k}"`,true)
    +bars("Competitions",tally(i=>i.set[3]).sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(([k,n])=>[k,k||"Other",n]),jump("k"))
    +bars("Clubs",tally2().slice(0,12).map(([k,n])=>[k,k,n]),k=>`data-club="${esc(k)}"`)
    +bars("Busiest seasons",tally(i=>i.set[1]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>[k,k,n]),jump("y"));
@@ -238,7 +242,8 @@ addEventListener("hashchange",()=>D.length&&route());
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hidden,{passive:true});
 
-fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
+  fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f])=>{FACES=f;
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   $("#stamp").textContent="Data from the scan of "+j.built+".";
