@@ -219,3 +219,6 @@ h2.who{display:flex;align-items:center;gap:10px}
 #sref select,#sref input{width:100%;min-width:0}#sref label{font-size:13px;color:var(--soft)}
 #sact{display:flex;flex-wrap:wrap;gap:6px}#sact:not(:empty){margin-bottom:10px}#sact button{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);font-size:14px}
 #scount{margin:0 0 10px}
+/* "For sale £x" on gallery slabs */
+.fs{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 8px);padding:3px 7px;border-radius:6px;background:var(--card);color:var(--ink);font:700 12px/1.25 var(--body);text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4);width:max-content}
+.cols4 .fs{font-size:10.5px;padding:2px 4px}

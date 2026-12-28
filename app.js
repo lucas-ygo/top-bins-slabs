@@ -35,7 +35,10 @@ window.slabFallback=(img,c)=>{img.onerror=()=>{img.onerror=null;img.alt="Photo n
 const bgIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.style.backgroundImage=`url(${e.target.dataset.bg})`;bgIO.unobserve(e.target)}},{rootMargin:"500px"});
 const watchBg=r=>r.querySelectorAll("[data-bg]").forEach(x=>bgIO.observe(x));
 
-const tile=it=>`<div class="slab"><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span><span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
+/* label on gallery slabs with a live listing: the lowest asking price, or the current bid if only auctions */
+const saleTag=it=>{const all=SALE.get(it.c);if(!all)return "";const ask=all.filter(l=>!l.a),l=(ask.length?ask:all).reduce((a,b)=>b.p<a.p?b:a);
+  return `<span class="fs">${ask.length?"For sale":"Auction"} ${gbp(l.p)}</span>`};
+const tile=it=>`<div class="slab"><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}${saleTag(it)}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span><span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
 
 function pass(it,skip){
   return (skip==="g"||!F.g.size||F.g.has(it.g))&&(skip==="y"||!F.y||it.set[1]===F.y||(F.y==="none"&&!it.set[1]))&&(skip==="m"||!F.m.size||F.m.has(it.set[2]))
