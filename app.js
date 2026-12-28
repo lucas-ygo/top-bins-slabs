@@ -10,7 +10,7 @@ const ACE="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/col
 /* Photo sources. "files": thumbs/<cert>.webp. "sheets": 5x5 contact sheets, s/<n>.webp (set with <html data-photos="sheets">). */
 const SHEETS=document.documentElement.dataset.photos==="sheets";
 const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
-let FACES={},SALE=new Map,SALEAT=0;
+let BADGES={},FACES={},SALE=new Map,SALEAT=0;
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 /* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
 const face=name=>FACES[name]?`<img class="face" src="faces/${FACES[name]}.webp" alt="" loading="lazy" width="48" height="48">`
@@ -183,9 +183,11 @@ async function share(c,btn){const it=D.find(x=>x.c===c),url=location.origin+loca
 function lists(){
   const pc=new Map,sc=new Map;
   for(const it of D){for(const p of it.p){const x=pc.get(p)||[0,0];x[0]++;if(it.g==="10")x[1]++;pc.set(p,x)}const y=sc.get(it.s)||[0,0];y[0]++;if(it.g==="10")y[1]++;sc.set(it.s,y)}
+  const badge=n=>BADGES[n]?`<img class="badge" src="badges/${BADGES[n]}.webp" alt="" loading="lazy" width="44" height="44">`
+    :`<span class="badge" aria-hidden="true">${esc(n.split(/\s+/).map(w=>w[0]).filter(c=>c!=="&").slice(0,2).join(""))}</span>`;
   const mk=(box,inp,map,name,attr)=>{const all=[...map].map(([k,v])=>[k,v,name(k),fold(name(k))]).sort((a,b)=>b[1][0]-a[1][0]||a[2].localeCompare(b[2]));let lim=60;
     const draw=()=>{const w=fold(inp.value).split(/\s+/).filter(Boolean),r=all.filter(x=>w.every(t=>x[3].includes(t)));
-      box.innerHTML=r.slice(0,lim).map(([k,v,n])=>`<button type="button" data-${attr}="${k}"${attr==="p"?' class="who"':""}>${attr==="p"?face(n):""}<b>${esc(n)}</b><small>${v[1]?fmt(v[1])+" at ACE 10":"None at ACE 10"}</small><i>${fmt(v[0])}</i></button>`).join("")+(r.length>lim?`<button type="button" class="more">Show more (${fmt(r.length-lim)} left)</button>`:"")||"<p>No match.</p>"};
+      box.innerHTML=r.slice(0,lim).map(([k,v,n])=>`<button type="button" data-${attr}="${k}"${attr==="p"||attr==="club"?' class="who"':""}>${attr==="p"?face(n):attr==="club"?badge(n):""}<b>${esc(n)}</b><small>${v[1]?fmt(v[1])+" at ACE 10":"None at ACE 10"}</small><i>${fmt(v[0])}</i></button>`).join("")+(r.length>lim?`<button type="button" class="more">Show more (${fmt(r.length-lim)} left)</button>`:"")||"<p>No match.</p>"};
     inp.oninput=()=>{lim=60;draw()};box.addEventListener("click",e=>{if(e.target.closest(".more")){lim+=120;draw()}});draw();return all};
   const ap=mk($("#plist"),$("#pq"),pc,k=>P[k],"p");mk($("#slist"),$("#sq"),sc,k=>SETS[k][0],"set");
   const cc=new Map;for(const it of D)for(const c of it.cl){const x=cc.get(c)||[0,0];x[0]++;if(it.g==="10")x[1]++;cc.set(c,x)}mk($("#clist"),$("#cq"),cc,k=>k,"club");
@@ -271,7 +273,7 @@ function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
 function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
 
-const BARS={programme:"#b3202e",floodlights:"#090b10",clean:"#ffffff"};
+const BARS={sticker:"#1746a2",programme:"#b3202e",floodlights:"#090b10",clean:"#ffffff"};
 const openLooks=on=>{$("#looks").hidden=!on;$("#lookbtn").setAttribute("aria-expanded",on)};
 function setLook(k){document.documentElement.dataset.theme=k;const src=k==="programme"?"icon.svg":`icon-${k}.svg`;
   $(".brand img").src=src;$('link[rel="icon"]').href=src;$('meta[name="theme-color"]').content=BARS[k];
@@ -317,7 +319,8 @@ addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hid
 
 Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({})),
-  fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s])=>{FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
+  fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
+  fetch("badges.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b])=>{BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");
