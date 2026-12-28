@@ -12,7 +12,7 @@ for path in CommandLine.arguments.dropFirst() {
         req.usesLanguageCorrection = false
         try? VNImageRequestHandler(cgImage: img, orientation: o, options: [:]).perform([req])
         words += (req.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-        if words.joined(separator: " ").range(of: "(?<![0-9])1[4-9][0-9]{5}(?![0-9])", options: .regularExpression) != nil { break }
+        if words.joined(separator: " ").range(of: "(?<![0-9/#])(1[0-9]{6}|[1-9][0-9]{5})(?![0-9/])", options: .regularExpression) != nil { break }
     }
     print("\(path)\t\(words.joined(separator: " | "))")
 }

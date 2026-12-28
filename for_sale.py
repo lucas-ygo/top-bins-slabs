@@ -7,7 +7,7 @@ reads the ACE cert number off each listing's first photo (macOS text recognition
 the player's name agrees with the listing, checks unknown certs with ACE's API, then writes and pushes.
 
   python3 for_sale.py raw.json [--known-only]
-raw.json: [{"id", "t" (title), "p" (GBP), "a" (1 = auction), "img"}]. --known-only skips the unknown certs.
+raw.json: [{"id", "t" (title), "p" (GBP, current bid for auctions), "a" (1 = auction), "e" (end, unix), "b" (Buy It Now), "img"}]. --known-only skips the unknown certs.
 Every run replaces listings.json with what is in raw.json, so ended and sold listings drop out."""
 import collections, csv, fcntl, json, pathlib, re, subprocess, sys, time, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,8 @@ import daily_update as D
 
 WORK = D.REPO.parent / "forsale"
 CACHE = WORK / "certs_by_listing.json"      # listing id -> cert read off its photo (0 = none found)
-CERT = re.compile(r"(?<!\d)1[4-9]\d{5}(?!\d)")
+# ACE cert numbers are 6 digits on older slabs, 7 (starting 1) on newer ones
+CERT = re.compile(r"(?<![\d/#])(1\d{6}|[1-9]\d{5})(?![\d/])")
 
 
 def fold(s):
@@ -105,7 +106,20 @@ def write_listings(rows, certs):
             row = {"id": r["id"], "t": " ".join(r["t"].split())[:140], "p": round(r["p"], 2), "c": c}
             if r.get("a"):
                 row["a"] = 1
+                if r.get("e"):
+                    row["e"] = int(r["e"])              # auction end, unix seconds
+                if r.get("b"):
+                    row["b"] = round(r["b"], 2)         # Buy It Now price of an auction that has one
             out.append(row)
+    why = collections.Counter()
+    listed = {r["id"] for r in out}
+    for r in rows:
+        if r["id"] not in listed:
+            found = certs.get(r["id"], [])
+            why["no cert number readable on the first photo" if not found else
+                "cert not a football slab ACE confirms (or number misread)" if not any(c in have for c in found) else
+                "name on the slab does not match the title"] += 1
+    D.log(f"left out: {dict(why)}")
     body = json.dumps({"t": int(time.time()), "a": out}, ensure_ascii=False, separators=(",", ":")) + "\n"
     with open(D.REPO.parent / "git.lock", "w") as gl:
         fcntl.flock(gl, fcntl.LOCK_EX)
