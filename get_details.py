@@ -57,15 +57,19 @@ if __name__ == "__main__":
     todo = [i[0] for i in json.load(open(src))["items"] if i[0] not in done]
     limit = float(os.environ.get("SECONDS", "1e9")); t0 = time.time(); n = bad = 0; it = iter(todo); lk = threading.Lock()
     with open(out, "a", encoding="utf-8") as f:
+        streak, stop = [0], threading.Event()
         def work():
             global n, bad
-            while time.time() - t0 < limit:
+            while time.time() - t0 < limit and not stop.is_set():
                 with lk: c = next(it, None)
                 if c is None: return
                 r = one(c); time.sleep(float(os.environ.get("GAP", "20")))
                 with lk:
                     n += 1; bad += "err" in r
                     f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
+                    streak[0] = streak[0] + 1 if "err" in r and r["err"] != "404" else 0
+                    if streak[0] >= 8: stop.set()
         with F.ThreadPoolExecutor(1) as ex:
             for w in [ex.submit(work) for _ in range(1)]: w.result()
+    if stop.is_set(): print("stopped: 8 pages in a row failed; ACE may be blocking this computer")
     print("read", n, "failed", bad, "left", len(todo) - n, "in", round(time.time() - t0), "s")

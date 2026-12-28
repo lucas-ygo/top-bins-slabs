@@ -1,0 +1,43 @@
+name: Read subgrades
+# Reads ACE cert pages slowly (one every 15s, waiting whenever ACE asks) until every slab is done.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    paths: [".github/workflows/subgrades.yml"]
+concurrency:
+  group: subgrades
+permissions:
+  contents: write
+  pages: write
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+          sparse-checkout-cone-mode: true
+      - name: Read, save and update the site every half hour
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for round in $(seq 1 8); do
+            out=$(SECONDS=1700 GAP=15 python3 get_details.py data.json details.jsonl)
+            echo "$out"
+            python3 merge_details.py
+            if ! git diff --quiet; then
+              git commit -qam "Add more subgrades"
+              git pull -q --rebase && git push -q
+              gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || echo "Pages rebuild request failed"
+            fi
+            case "$out" in
+              *stopped:*) exit 1 ;;
+              *" left 0 "*) echo "All done"; break ;;
+            esac
+          done
