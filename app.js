@@ -320,7 +320,7 @@ addEventListener("scroll",()=>$("#top").hidden=scrollY<1500||$("#v-gallery").hid
 Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
-  fetch("badges.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b])=>{BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
+  fetch("badges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b])=>{BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x])=>({x,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");

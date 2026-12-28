@@ -282,4 +282,4 @@ h2.who{display:flex;align-items:center;gap:10px}
 @media(max-width:860px){#tools{flex-wrap:nowrap}#tools select{flex:1 1 0;width:0}#tools #rand,#size button{flex:none;width:44px;padding:0}}
 @media(max-width:480px){.brand h1,:root[data-theme] .brand h1{font-size:6.6vw}:root[data-theme=floodlights] .brand h1{font-size:7.4vw}.brand img{width:44px;height:44px}}
 /* clean crests sit on white, uncropped */
-img.badge{object-fit:contain;background:#fff;padding:5px;border-radius:50%}
+img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:8px;width:48px;height:48px}
