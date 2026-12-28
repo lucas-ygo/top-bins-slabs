@@ -19,17 +19,37 @@ function text(s,cx,y,px,{w=800,fam=T.cond,fill=T.chalk,max=W-100,align="center"}
   let t=s;while(t.length>4&&x.measureText(t).width>max)t=t.slice(0,-2).trimEnd()+"…";
   x.fillText(t,cx,y)}
 function box(bx,by,bw,bh,r,fill){x.beginPath();x.roundRect(bx,by,bw,bh,r);x.fillStyle=fill;x.fill()}
-function photo(img,bx,by,bw,bh){
+const look=()=>document.documentElement.dataset.theme;
+function photo(img,bx,by,bw,bh,it,tilt=-.012){
   if(!img){box(bx,by,bw,bh,16,T.panel);return}
   const k=Math.min(bw/img.width,bh/img.height),w=img.width*k,h=img.height*k;
-  x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=36;x.shadowOffsetY=14;x.drawImage(img,bx+(bw-w)/2,by+(bh-h)/2,w,h);x.restore()}
+  const px=bx+(bw-w)/2,py=by+(bh-h)/2;
+  if(look()!=="sticker"){x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=36;x.shadowOffsetY=14;x.drawImage(img,px,py,w,h);x.restore();return}
+  /* a sticker pressed slightly crooked, with foil round the ACE 10s */
+  const m=Math.max(8,w*.035),sw=w-m*2,sh=h*sw/w,fh=sh+m*2;
+  x.save();x.translate(bx+bw/2,by+bh/2);x.rotate(tilt);
+  let fill="#fff";if(it&&it.g==="10"){fill=x.createLinearGradient(-w/2,-fh/2,w/2,fh/2);
+    ["#e9c46a","#fff3bf","#9bf6ff","#ffc6ff","#fff3bf","#d4a017"].forEach((c,i)=>fill.addColorStop(i/5,c))}
+  x.shadowColor="rgba(23,36,74,.3)";x.shadowBlur=18;x.shadowOffsetY=8;box(-w/2,-fh/2,w,fh,6,fill);x.shadowColor="transparent";
+  const sky=x.createLinearGradient(-sw/2,-sh/2,sw/2,sh/2);sky.addColorStop(0,"#bfe0ff");sky.addColorStop(.55,"#eef7ff");sky.addColorStop(1,"#ffe9a8");
+  box(-sw/2,-sh/2,sw,sh,4,sky);x.drawImage(img,-sw/2,-sh/2,sw,sh);x.restore()}
 async function start(w,h,top,wide){
   T={bg:css("--grass"),panel:css("--panel"),chalk:css("--chalk"),soft:css("--soft"),card:css("--card"),ink:css("--ink"),cond:css("--cond"),body:css("--body"),cw:css("--cw")};
   await Promise.all([document.fonts.load(font(60,800,T.cond)),document.fonts.load(font(30,600,T.body))]).catch(()=>{});
   const c=document.createElement("canvas");c.width=W=w;c.height=H=h;x=c.getContext("2d");
-  x.fillStyle=T.bg;x.fillRect(0,0,w,h);x.fillStyle=T.card;x.fillRect(0,0,w,12);
-  const logo=await load(document.querySelector(".brand img").src);if(logo)x.drawImage(logo,48,top,84,84);
-  text("Top Bins Slabs",152,top+47,52,{align:"left",max:W-200});text("Unofficial fan archive",152,top+80,26,{align:"left",max:380,w:600,fam:T.body,fill:T.soft});
+  const k=look(),band=top+100;x.fillStyle=T.bg;x.fillRect(0,0,w,h);
+  if(k==="sticker"){x.fillStyle="rgba(23,36,74,.09)";for(let py=band+30;py<h;py+=26)for(let px=12;px<w;px+=26){x.beginPath();x.arc(px,py,2.2,0,7);x.fill()}
+    x.fillStyle="#1746a2";x.fillRect(0,0,w,band);x.fillStyle="#ffcc1a";x.fillRect(0,band,w,9);x.fillStyle="#d8232a";x.fillRect(0,band+9,w,7)}
+  else if(k==="programme"){x.fillStyle="#b3202e";x.fillRect(0,0,w,band);x.fillStyle="#fffaf0";x.fillRect(0,band+4,w,4);x.fillStyle="#b3202e";x.fillRect(0,band+12,w,3)}
+  else if(k==="floodlights"){const g=x.createRadialGradient(w*.85,-h*.2,0,w*.85,-h*.2,h*.8);g.addColorStop(0,"#2b3a63");g.addColorStop(1,T.bg);x.fillStyle=g;x.fillRect(0,0,w,h)}
+  else{x.fillStyle=T.card;x.fillRect(0,0,w,12)}
+  const dark=k==="sticker"||k==="programme",head=dark?"#fff":T.chalk;T.head=head;
+  const logo=await load(document.querySelector(".brand img").src);
+  if(logo){if(k==="sticker")box(44,top-4,92,92,16,"#fff");x.drawImage(logo,48,top,84,84)}
+  if(k==="sticker"){const s="TOP BINS SLABS",o={align:"left",max:W-200};x.save();x.transform(1,0,-.16,1,.16*(top+47),0);
+    text(s,160,top+51,56,{...o,fill:"#d8232a"});text(s,156,top+47,56,{...o,fill:"#ffcc1a"});x.restore()}
+  else text("Top Bins Slabs",152,top+47,52,{align:"left",max:W-200,fill:head});
+  text("Unofficial fan archive",152,top+80,26,{align:"left",max:380,w:600,fam:T.body,fill:dark?"#fff":T.soft});
   return c}
 const foot=(y,cx=W/2)=>{text(SITE,cx,y,30,{w:600,fam:T.body,fill:T.chalk});text("Affiliate code LUCAS5: 5% off ACE grading · Not run or endorsed by ACE",cx,y+36,22,{w:500,fam:T.body,fill:T.soft,max:cx===W/2?W-60:720})};
 
@@ -41,16 +61,19 @@ const extras=it=>[it.x&&it.x[1],it.x&&it.x[0].length===4?"Subgrades "+it.x[0].jo
 function details(it,cx,y,max,lines){
   const g=grade(it);x.fontStretch="normal";x.font=font(46,800,T.cond);const gw=x.measureText(g).width+56;
   box(cx-gw/2,y-44,gw,66,33,T.card);text(g,cx,y+5,46,{fill:T.ink,max});
-  y+=88;text(it.n,cx,y,70,{max});
+  y+=88;
+  if(look()==="sticker"){x.font=font(70,800,T.cond);x.fontStretch="condensed";const nw=Math.min(max,x.measureText(it.n.toUpperCase()).width+60);
+    box(cx-nw/2,y-60,nw,80,6,it.g==="10"?"#d8232a":"#1746a2");text(it.n.toUpperCase(),cx,y,70,{max:nw-40,fill:"#fff"})}
+  else text(it.n,cx,y,70,{max});
   y+=46;text(it.set[0]+(it.no?" · "+it.no:""),cx,y,30,{w:500,fam:T.body,fill:T.soft,max});
   for(const s of lines){y+=42;text(s,cx,y,28,{w:600,fam:T.body,max})}}
 async function one(it,[,w,h]){
   const story=h>1600,wide=w>h,c=await start(w,h,story?150:h<1200?32:48,wide);
   const img=it.ph?await slabImg(it.c):null;
   if(it.ph&&!img)throw new Error(NOCOPY);
-  if(wide){photo(img,48,142,250,400);details(it,690,230,700,extras(it));foot(h-62,690);return c}
+  if(wide){photo(img,48,152,250,394,it);details(it,690,230,700,extras(it));foot(h-62,690);return c}
   const py=(story?150:h<1200?32:48)+116,end=h-(story?190:58);
-  const ph=Math.min(1070,end-py-290);photo(img,90,py,w-180,ph);
+  const ph=Math.min(1070,end-py-290);photo(img,90,py+(story?0:8),w-180,ph-8,it);
   details(it,w/2,py+ph+(story?70:52),w-100,extras(it).length?[extras(it).join("  ·  ")]:[]);
   foot(end);return c}
 async function grid(items,title,[,w,h]){
@@ -61,9 +84,9 @@ async function grid(items,title,[,w,h]){
     some.forEach((it,k)=>{if(got[k]&&list.length<want){list.push(it);imgs.push(got[k])}})}
   if(!list.length)throw new Error(NOCOPY);
   const rows=Math.ceil(list.length/cols),end=h-(story?190:58);
-  if(wide)text(title,w-48,top+60,34,{align:"right",max:520});else text(title,w/2,top+154,48);
+  if(wide)text(title,w-48,top+60,34,{align:"right",max:520,fill:T.head});else text(title,w/2,top+154,48);
   const from=wide?top+104:top+180,space=end-36-from,cw=wide?200:320,ch=Math.min(space/rows,cw*1.62),y0=from+(space-rows*ch)/2;
-  list.forEach((it,i)=>{const inRow=Math.min(cols,list.length-Math.floor(i/cols)*cols),bx=(w-inRow*cw)/2+(i%cols)*cw,by=y0+Math.floor(i/cols)*ch;photo(imgs[i],bx+8,by+6,cw-16,ch-12)});
+  list.forEach((it,i)=>{const inRow=Math.min(cols,list.length-Math.floor(i/cols)*cols),bx=(w-inRow*cw)/2+(i%cols)*cw,by=y0+Math.floor(i/cols)*ch;photo(imgs[i],bx+8,by+6,cw-16,ch-12,list[i],[-.022,.018,-.008][i%3])});
   foot(end);return c}
 
 const png=c=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),"image/png"));
