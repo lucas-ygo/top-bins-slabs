@@ -206,7 +206,7 @@ h2.who{display:flex;align-items:center;gap:10px}
 
 /* ACE affiliate code */
 .afbar{background:var(--deep);border-bottom:1px solid var(--line);padding:6px 0;font-size:14px;line-height:1.3}
-.afbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}.afbar small{color:var(--soft);font-size:12px}
+.afbar .wrap{display:flex;align-items:center;gap:12px}.afbar p{margin:0 0 2px}.afbar small{display:block;color:var(--soft);font-size:12px}.afbar img{flex:none}
 .afcode{padding:3px 9px;border:0;border-radius:6px;background:var(--card);color:var(--ink);font-weight:700;letter-spacing:.08em;cursor:pointer;text-align:center}
 /* For sale filters */
 #v-sale .srow{display:flex;gap:6px;margin:0 0 10px}#v-sale .srow input{flex:1;width:100%;min-width:0;max-width:440px}
@@ -227,8 +227,18 @@ h2.who{display:flex;align-items:center;gap:10px}
 .kind{display:inline-block;margin:8px auto 0;padding:2px 7px;border:1.5px solid var(--card);border-radius:6px;background:var(--card);color:var(--ink);font:700 11px/1.35 var(--body)}
 .price small{display:block}
 /* ACE's logo beside the affiliate code, unaltered: navy on light looks, gold on the dark one */
-.afbar img{height:24px;width:auto}.afbar .gold,:root[data-theme=floodlights] .afbar .navy{display:none}:root[data-theme=floodlights] .afbar .gold{display:inline}
+.afbar img{height:32px;width:auto}.afbar .gold,:root[data-theme=floodlights] .afbar .navy{display:none}:root[data-theme=floodlights] .afbar .gold{display:inline}
 /* Sets, Stats and About share the More tab */
 .subnav{display:flex;gap:6px;margin-bottom:16px}
 .subnav button{flex:1;max-width:140px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--chalk);font-weight:600}
 .subnav button[aria-current]{background:var(--card);border-color:var(--card);color:var(--ink)}
+/* phone layout: two roomy listings a row, and nothing cut off with large text */
+.row{grid-template-columns:minmax(0,34%) minmax(0,1fr) 3.4em}
+#sgrid .price{font-size:min(24px,13cqw);white-space:nowrap}#sgrid .nm{padding:0 8px}#sgrid .buy{white-space:nowrap;padding:0 4px;font-size:min(14px,8.5cqw)}
+#sgrid .st{-webkit-line-clamp:3}
+@media(max-width:860px){
+#sgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sgrid.cols1{grid-template-columns:minmax(0,1fr)}#sgrid.cols4 .st{display:-webkit-box}
+#tools{flex-wrap:wrap}#tools select{flex:1 1 9em}
+.brand h1{font-size:min(28px,7.4vw)}
+.afbar img{height:28px}
+}

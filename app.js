@@ -196,7 +196,7 @@ function lists(){
   $("#tot").innerHTML=`<b>${fmt(D.length)}</b> slabs, <b>${fmt(tens)}</b> at ACE 10, <b>${fmt(SETS.length)}</b> sets`;
   const nc=D.filter(i=>i.cl.length).length;$("#nclub").textContent=fmt(nc);
   const ph=D.filter(i=>i.ph).length;
-  $("#scope").textContent=`${fmt(D.length)} football slabs found by a scan of ACE certs ${fmt(D[D.length-1].c)} to ${fmt(D[0].c)}. ${fmt(ph)} have a front photo. American football and Sidemen cards are left out.`}
+  $("#scope").textContent=`${fmt(D.length)} football slabs found by scanning ACE certs and eBay listings. ${fmt(ph)} have a front photo. American football and Sidemen cards are left out.`}
 
 /* the For sale tab: one tile per live listing, showing our slab photo and eBay's asking price */
 /* For sale filters: one-tap buttons plus a Refine panel. A slab can have more than one listing, so rows are [slab, listing]. */
@@ -235,7 +235,7 @@ function saleTab(){
   $("#sact").innerHTML=a.map(([k,l])=>`<button type="button" data-soff="${k}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-sclear>Clear all</button>':"");
   $("#srefbtn").textContent="Refine"+(a.length?" ("+a.length+")":"");
   $("#scount").textContent=all.length?(rows.length===all.length?fmt(all.length)+" listings":fmt(rows.length)+" of "+fmt(all.length)+" listings"):"";
-  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}</span><span class="price">${gbp(l.p)}<small>${l.a?"current bid":"asking"}</small>${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}</span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
+  $("#sgrid").innerHTML=rows.map(([it,l])=>`<div class="slab"><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}</span><span class="price">${gbp(l.p)}${l.a?"<small>current bid</small>":""}${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}</span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}" target="_blank" rel="noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
   $("#sgrid").className="cols"+cols;watchBg($("#sgrid"));
   $("#swhen").textContent=SALEAT?`Checked ${new Date(SALEAT*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}.`:""}
 const sreset=()=>{S.min=S.max=0;S.type=S.g=S.t=S.p=S.y=S.k=S.m="";S.r.clear()};
@@ -327,7 +327,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-submit]")){msg.
 d.addEventListener("close",()=>{if(history.state&&history.state.sc)history.back()});
 addEventListener("popstate",()=>{if(d.open&&!(history.state&&history.state.sc))d.close()});
 $("#certform").addEventListener("submit",e=>{e.preventDefault();const v=inp.value.replace(/\D/g,"");
-  if(!/^\d{7}$/.test(v)){msg.textContent="That should be a 7-digit cert number.";return}
+  if(!/^\d{6,7}$/.test(v)){msg.textContent="That should be a 6 or 7-digit cert number.";return}
   if(D.some(x=>x.c===+v)){msg.textContent="We already have that one. Search its number to see it.";return}
   btn.disabled=true;msg.textContent="Sending…";
   sendLead(v).then(()=>{inp.value="";msg.textContent=`Thanks! ${v} is queued. If it’s a football card it should appear within a day or two.`},
