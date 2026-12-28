@@ -120,9 +120,10 @@ dialog{width:100vw;height:100dvh;border-radius:0;margin:0}.lb{grid-template-colu
 #picks .mkimg{border-color:var(--card);color:var(--card)}
 #share{width:min(460px,100vw);max-height:100dvh;background:var(--grass)}
 .shwrap{display:flex;flex-direction:column;gap:12px;padding:16px;align-items:center}
-.shwrap img{max-width:100%;max-height:calc(100dvh - 210px);min-height:200px;border-radius:8px}
+.shwrap img{max-width:100%;max-height:calc(100dvh - 300px);min-height:200px;border-radius:8px}
 .shwrap .note{margin:0}.shwrap .note:empty{display:none}
-.shfmt{display:flex;gap:8px}.shfmt:empty{display:none}.shfmt button{height:40px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:600}.shfmt button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card)}
+ .shhead{margin:0;font-weight:600}
+.shfmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.shfmt button{min-height:52px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:600;line-height:1.2}.shfmt small{display:block;font-weight:400;font-size:12px;opacity:.75}.shfmt button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card)}
 
 /* ---- three looks, chosen with the button in the header ---- */
 :root[data-theme=programme]{color-scheme:light;--grass:#f2e9d6;--grass2:#f2e9d6;--deep:#fffaf0;--panel:#fffaf0;--line:#cdbb97;--chalk:#1d2340;--soft:#6a6553;--card:#b3202e;--ink:#fffaf0;--cond:"Alfa Slab One",serif;--body:"Work Sans",sans-serif;--cw:400}

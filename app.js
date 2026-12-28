@@ -59,7 +59,7 @@ const pickOn=i=>nFilters()===1&&PICKS[i][2]();
 function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+PICKS.map((k,i)=>`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
 /* up to nine of what is on screen, named after the filters in use */
 function gridImage(){const items=view.filter(i=>i.ph).slice(0,9),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
-  if(items.length)shareImage.grid(items,view.length,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:$("#sort").value==="new"?"Latest slabs":"Football slabs"))}
+  if(items.length)shareImage.grid(items,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:$("#sort").value==="new"?"Latest slabs":"Football slabs"))}
 const yr=it=>parseInt(it.set[1])||0;
 const SORT={new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
   yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c,
