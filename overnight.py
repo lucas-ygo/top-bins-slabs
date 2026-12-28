@@ -3,7 +3,7 @@
 
 Runs for days, unattended (launchd, com.topbins.history). Uses no Claude. No images are stored: the site links to
 ACE's photo (linked.txt). No eBay. The API limit (120 a minute) is shared with the Yu-Gi-Oh! scanner: this asks at
-most 90 a minute, slows down and waits on any 429 (its own or the scanner's), and stops for good if ACE refuses the
+most 60 a minute, only from spare allowance, slows down and waits on any 429 (its own or the scanner's), and stops for good if ACE refuses the
 token. Progress is kept in ../history/, so a crash or restart carries on where it left off.
 
   stop:  launchctl bootout gui/$(id -u)/com.topbins.history
@@ -13,7 +13,8 @@ import fcntl, json, os, re, sys, time, urllib.error, urllib.request
 import daily_update as D
 
 HI, LO = 1_411_800, 189_000
-TOP_RATE, LOW_RATE = 90, 30                    # calls a minute
+TOP_RATE, LOW_RATE = 60, 15                    # calls a minute
+SPARE = 45                                     # leave this much of each minute's allowance for the scanner
 PUBLISH_EVERY = 3600
 H = D.REPO.parent / "history"
 STATE, FOUND = H / "scan_state.json", H / "found.jsonl"
@@ -98,7 +99,7 @@ def main():
         skip |= {c for c, r in D.scanner_rows().items() if int(c) <= HI and D.NEVER.search(D.norm(r["Set"]))}
     except OSError as e:
         D.log(f"scanner file not readable: {e}")
-    rate, errors, c = TOP_RATE, 0, st["next"]
+    rate, errors, c = 40, 0, st["next"]
     last_pub = last_log = last_check = last_trouble = time.time()
     seen429, asked_at_log = scanner_429s(), st["asked"]
     D.log(f"scanning from {c:,} down to {LO:,}")
@@ -156,8 +157,8 @@ def main():
         st["next"] = c
         if st["asked"] % 50 == 0:
             save()
-        if left < 30:
-            time.sleep(10)                       # someone else is using the shared allowance
+        if left < SPARE:
+            time.sleep(20)                       # the scanner is busy: let it go first
         time.sleep(max(0, 60 / rate - (time.time() - start)))
     st["next"] = c
     save()
