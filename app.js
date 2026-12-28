@@ -183,7 +183,7 @@ async function share(c,btn){const it=D.find(x=>x.c===c),url=location.origin+loca
 function lists(){
   const pc=new Map,sc=new Map;
   for(const it of D){for(const p of it.p){const x=pc.get(p)||[0,0];x[0]++;if(it.g==="10")x[1]++;pc.set(p,x)}const y=sc.get(it.s)||[0,0];y[0]++;if(it.g==="10")y[1]++;sc.set(it.s,y)}
-  const badge=n=>BADGES[n]?`<img class="badge" src="badges/${BADGES[n]}.webp" alt="" loading="lazy" width="44" height="44">`
+  const badge=n=>BADGES[n]?`<img class="badge" src="badges/${BADGES[n]}.png" alt="" loading="lazy" width="44" height="44">`
     :`<span class="badge" aria-hidden="true">${esc(n.split(/\s+/).map(w=>w[0]).filter(c=>c!=="&").slice(0,2).join(""))}</span>`;
   const mk=(box,inp,map,name,attr)=>{const all=[...map].map(([k,v])=>[k,v,name(k),fold(name(k))]).sort((a,b)=>b[1][0]-a[1][0]||a[2].localeCompare(b[2]));let lim=60;
     const draw=()=>{const w=fold(inp.value).split(/\s+/).filter(Boolean),r=all.filter(x=>w.every(t=>x[3].includes(t)));
