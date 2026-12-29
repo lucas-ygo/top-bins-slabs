@@ -76,6 +76,11 @@ async function one(it,[,w,h]){
   const ph=Math.min(1070,end-py-290);photo(img,90,py+(story?0:8),w-180,ph-8,it);
   details(it,w/2,py+ph+(story?70:52),w-100,extras(it).length?[extras(it).join("  ·  ")]:[]);
   foot(end);return c}
+/* the grid's title: a name strip in the sticker album look, plain lettering in the others */
+function heading(s,y){
+  if(look()!=="sticker")return text(s,W/2,y,58);
+  s=s.toUpperCase();x.font=font(56,800,T.cond);x.fontStretch="condensed";const bw=Math.min(W-100,x.measureText(s).width+72);
+  box((W-bw)/2,y-52,bw,72,8,"#1746a2");text(s,W/2,y,56,{max:bw-48,fill:"#fff"})}
 async function grid(items,title,[,w,h]){
   const story=h>1600,wide=w>h,top=story?150:h<1200?28:40,c=await start(w,h,top,wide);
   /* take the first slabs whose photos load */
@@ -83,10 +88,14 @@ async function grid(items,title,[,w,h]){
   for(let i=0;i<items.length&&list.length<want;i+=9){const some=items.slice(i,i+9),got=await Promise.all(some.map(it=>slabImg(it.c)));
     some.forEach((it,k)=>{if(got[k]&&list.length<want){list.push(it);imgs.push(got[k])}})}
   if(!list.length)throw new Error(NOCOPY);
-  const rows=Math.ceil(list.length/cols),end=h-(story?190:58);
-  if(wide)text(title,w-48,top+60,34,{align:"right",max:520,fill:T.head});else text(title,w/2,top+154,48);
-  const from=wide?top+104:top+180,space=end-36-from,cw=wide?200:320,ch=Math.min(space/rows,cw*1.62),y0=from+(space-rows*ch)/2;
-  list.forEach((it,i)=>{const inRow=Math.min(cols,list.length-Math.floor(i/cols)*cols),bx=(w-inRow*cw)/2+(i%cols)*cw,by=y0+Math.floor(i/cols)*ch;photo(imgs[i],bx+8,by+6,cw-16,ch-12,list[i],[-.022,.018,-.008][i%3])});
+  /* a few slabs get bigger ones in fewer columns; the title and the slabs are then centred together,
+     so there is always room under the header stripe and no gap between title and cards */
+  const n=list.length,per=n<cols?n:n===4?2:cols,rows=Math.ceil(n/per),end=h-(story?190:58);
+  const head=wide?0:108,from=top+(wide?124:148),space=end-(wide?36:52)-from;
+  const cw=Math.min((w-(wide?60:100))/per,(space-head)/rows/1.55,wide?260:story&&per<3?760:560),ch=cw*1.55;
+  const y0=from+(space-head-rows*ch)/2;
+  if(wide)text(title,w-48,top+60,34,{align:"right",max:520,fill:T.head});else heading(title,y0+62);
+  list.forEach((it,i)=>{const inRow=Math.min(per,n-Math.floor(i/per)*per),bx=(w-inRow*cw)/2+(i%per)*cw,by=y0+head+Math.floor(i/per)*ch;photo(imgs[i],bx+8,by+6,cw-16,ch-12,list[i],[-.022,.018,-.008][i%3])});
   foot(end);return c}
 
 const png=c=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),"image/png"));
