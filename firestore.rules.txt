@@ -1,4 +1,20 @@
-// Add inside "match /databases/{database}/documents { ... }" in the Firebase console, next to the existing rules.
-match /topbins/{uid} {
-  allow read, write: if request.auth != null && request.auth.uid == uid;
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+                   && request.resource.size() < 100000;
+    }
+    match /topbins/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                   && request.resource.data.keys().hasOnly(['fav', 'own', 'look', 'updated'])
+                   && request.resource.data.fav.size() <= 5000
+                   && request.resource.data.own.size() <= 5000;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
 }
