@@ -305,3 +305,4 @@ img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:
 .zbtn.flip{right:auto;left:8px}.zbtn.flip:disabled{opacity:.7}
 #soldsort{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);padding:0 12px}
 #xgrid .price small{white-space:normal;padding:0 6px}
+#empty #esub{display:block;margin:0 auto 12px}#empty #esub[hidden]{display:none}

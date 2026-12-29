@@ -126,6 +126,11 @@ function apply(){
   $("#count").classList.toggle("all",view.length===D.length);
   $("#count").textContent=view.length===D.length?fmt(D.length)+" slabs":fmt(view.length)+" of "+fmt(D.length)+" slabs";
   $("#empty").hidden=view.length>0;
+  /* searched a cert number we don't have: offer to submit that number */
+  const miss=!view.length&&(/^\s*#?\s*(\d{6,7})\s*$/.exec(F.q||"")||[])[1],offer=miss&&!D.some(x=>x.c===+miss);
+  $("#empty b").textContent=offer?`We don’t have #${miss} yet.`:"No slabs match.";
+  $("#empty p").textContent=offer?"If it’s an ACE football card, send it and we’ll check it.":"Try fewer filters or a shorter search.";
+  const sb=$("#esub");sb.hidden=!offer;sb.textContent=`Submit #${miss}`;sb.dataset.cert=miss||"";
   const a=[];
   if(F.p>=0)a.push(["p",P[F.p]]);if(F.s>=0)a.push(["s",SETS[F.s][0]]);
   F.sg.forEach(k=>a.push(["sg:"+k,SGF.find(f=>f[0]===k)[1]]));
@@ -399,7 +404,7 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
 const LEADS="ygo-slab-leads-de80f655be";
 const sendLead=(c,h=["https://ntfy.envs.net","https://ntfy.mzte.de"])=>h.length?fetch(h[0]+"/"+LEADS,{method:"POST",body:c}).then(r=>{if(!r.ok)throw 0}).catch(()=>sendLead(c,h.slice(1))):Promise.reject();
 {const d=$("#submit"),inp=$("#certin"),msg=$("#certmsg"),btn=$("#certform .main");
-document.addEventListener("click",e=>{if(e.target.closest("[data-submit]")){msg.textContent="";inp.value="";d.showModal();history.pushState({...history.state,sc:1},"")}else if(e.target===d||e.target.closest("[data-unsubmit]"))d.close()});
+document.addEventListener("click",e=>{const sb=e.target.closest("[data-submit]");if(sb){msg.textContent="";inp.value=sb.dataset.cert||"";d.showModal();history.pushState({...history.state,sc:1},"")}else if(e.target===d||e.target.closest("[data-unsubmit]"))d.close()});
 d.addEventListener("close",()=>{if(history.state&&history.state.sc)history.back()});
 addEventListener("popstate",()=>{if(d.open&&!(history.state&&history.state.sc))d.close()});
 $("#certform").addEventListener("submit",e=>{e.preventDefault();const v=inp.value.replace(/\D/g,"");
