@@ -37,11 +37,12 @@ def publish(found):
             D.sync()
             sales = {x["id"]: x for x in read("sales.json")["a"]}
             sales.update({x["id"]: x for x in found})
-            # a sale a buyer told us about (id "buyer-<cert>") gives way to the same sale read from eBay
+            # what a buyer told us they paid (id "buyer-<cert>") beats eBay's sold page for the same sale: after an
+            # accepted offer the page can still show the listed price
             for x in found:
                 b = sales.get(f"buyer-{x['c']}")
                 if b and abs((datetime.date.fromisoformat(x["d"]) - datetime.date.fromisoformat(b["d"])).days) <= 3:
-                    del sales[b["id"]]
+                    sales.pop(x["id"], None)
             write("sales.json", {"t": int(time.time()), "a": sorted(sales.values(), key=lambda x: x["d"], reverse=True)})
             # a listing we only remember from an earlier check, now known sold, leaves For sale
             live = read("listings.json")
