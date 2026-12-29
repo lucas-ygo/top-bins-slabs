@@ -249,6 +249,53 @@ def draw_story(post_picture):
     centre(d, 1765, "Gallery link in bio", 40, YELLOW, weight=600, width=90)
     return story
 
+STEP, FIRST_MILESTONE = 5000, 15000
+
+def found_order(data):
+    """Slabs in the order the gallery got them (the first load has no date, so it goes by cert)."""
+    return sorted(data["items"], key=lambda i: (i[11] if len(i) > 11 else 0, i[0]))
+
+def milestone_due(data, posted):
+    n = len(data["items"]) // STEP * STEP
+    return n if n >= FIRST_MILESTONE and n not in {p.get("milestone") for p in posted} else None
+
+def draw_milestone(n, main, others, player, set_name):
+    """The nth slab in the middle, the ones found just before and after it either side."""
+    im, d = canvas()
+    centre(d, 225, f"{n:,} SLABS FOUND", 84, RED, italic=True)
+    centre(d, 300, f"Number {n:,}, with the ones found around it", 36, NAVY, weight=700, width=85)
+    spots = [(205, 500, 440, 9), (875, 500, 440, -9), (300, 440, 560, 5), (780, 440, 560, -5)]
+    for slab, (cx, top, height, angle) in zip(others, spots):
+        place(im, slab, height, cx, top, angle)
+    place(im, main, 690, W // 2, 350)
+    centre(d, 1085, player.upper(), 60, NAVY)
+    centre(d, 1137, set_name, 32, NAVY, weight=600, width=85)
+    footer(d)
+    return im
+
+def make_milestone(data, n):
+    order = found_order(data)
+    at = next(k for k in range(n - 1, -1, -1) if order[k][7])
+    main = order[at]
+    near = [k for k in (at - 2, at + 2, at - 1, at + 1, at - 3, at - 4, at - 5, at - 6)
+            if 0 <= k < len(order) and order[k][7]]
+    slabs, others = photo(main[0]), []
+    for k in near:
+        try: others.append(photo(order[k][0]))
+        except OSError as e: print(f"cert {order[k][0]}: no photo ({e})")
+        if len(others) == 4: break
+    cert, player, si, number, _, grade = main[:6]
+    set_name, competition = data["sets"][si][0], data["sets"][si][3]
+    label = "Authentic" if grade == "A" else f"ACE {grade}"
+    text = "\n".join([f"{n:,} football slabs found!", "",
+        f"Number {n:,}: {player}, {label}", set_name + (f" #{number}" if number else ""), "",
+        "Shown with a few found just before and after it. Search them all on Top Bins Slabs (link in bio).", "",
+        CODE_LINE, "Unofficial fan archive, not run or endorsed by ACE Grading.", "",
+        tag_line(player, main[8], competition), "", TAGS])
+    save([draw_milestone(n, slabs, others, player, set_name)],
+         {"cert": cert, "player": player, "milestone": n, "caption": text,
+          "tags": [t.lstrip("@") for t in tag_line(player, main[8], competition).split()]})
+
 def caption(player, set_name, number, grade, version, is_new, tags):
     label = "Authentic" if grade == "A" else f"ACE {grade}"
     lines = [f"{'New in the gallery' if is_new else 'From the gallery'}: {player}, {label}",
@@ -285,6 +332,10 @@ def make():
     OUT.mkdir(parents=True, exist_ok=True)
     posted = history()
     if not posted: return make_intro(data)
+    n = milestone_due(data, posted)
+    if n:
+        try: return make_milestone(data, n)
+        except OSError as e: print(f"Milestone {n} photo not available ({e}); normal post instead")
     ranked, new = pick(data, posted, time.time())
     for it in ranked[:20]:            # a few have no photo on ACE; try the next one
         try: slab = photo(it[0]); break
@@ -398,7 +449,8 @@ def publish(*image_urls):
     try: print("Instagram shows: " + json.dumps(api(media, token, {"fields": "permalink,user_tags"})))
     except SystemExit as e: print(f"Could not read the tags back: {e}")
     posted = history() + [{"cert": post["cert"], "player": post["player"],
-                           "date": datetime.date.today().isoformat()}]
+                           "date": datetime.date.today().isoformat(),
+                           **({"milestone": post["milestone"]} if "milestone" in post else {})}]
     (OUT / "posted.json").write_text(json.dumps(posted, ensure_ascii=False, indent=1))
     print("Posted cert", post["cert"])
     if story_url:      # the post is already up: a story problem must not fail the run
