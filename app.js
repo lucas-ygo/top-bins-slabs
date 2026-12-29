@@ -18,7 +18,9 @@ function scanBar(sc){const b=$("#scanbar");if(!b||!sc.next||!D.length)return;
   b.hidden=false;b.title="Share of cert numbers checked between the first and newest football certs we know";
   b.innerHTML=`<div class="track" role="progressbar" aria-label="Certs checked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><span style="width:${(done*100).toFixed(1)}%"></span></div><p><span>First #${lo}</span><b>${pc}% of certs checked</b><span>Newest #${hi}</span></p>`}
 let HEADS={},BADGES={},FACES={},SALE=new Map,SALEAT=0,LAST={},HIST={},SOLD=new Map,SOLDAT=0;
-const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+/* one formatter for each kind: making a new one for every price was slow */
+const GBP=[0,2].map(d=>new Intl.NumberFormat("en-GB",{minimumFractionDigits:d,maximumFractionDigits:2}));
+const gbp=n=>"£"+GBP[n%1?1:0].format(n);
 /* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
 const face=name=>HEADS[name]?`<img class="face" src="heads/${HEADS[name][0]}.webp" alt="" loading="lazy" width="48" height="48">`
   :FACES[name]?`<img class="face" src="faces/${FACES[name]}.webp" alt="" loading="lazy" width="48" height="48">`
@@ -45,6 +47,12 @@ window.slabFallback=(img,c)=>{img.onerror=()=>{img.onerror=null;img.alt="Photo n
 /* sheets load only when a slab is near the screen */
 const bgIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.style.backgroundImage=`url(${e.target.dataset.bg})`;bgIO.unobserve(e.target)}},{rootMargin:"500px"});
 const watchBg=r=>r.querySelectorAll("[data-bg]").forEach(x=>bgIO.observe(x));
+/* a name too long for a narrow slab gets smaller lettering rather than being broken mid-word */
+const fitIO=new IntersectionObserver(es=>{const near=es.filter(e=>e.isIntersecting).map(e=>e.target);
+  near.forEach(el=>fitIO.unobserve(el));
+  for(let pass=0;pass<2;pass++){const sizes=near.map(el=>el.scrollWidth>el.clientWidth+1?Math.max(9,Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth)):0);
+    near.forEach((el,i)=>{if(sizes[i])el.style.setProperty("font-size",sizes[i]+"px","important")})}},{rootMargin:"600px"});
+const fitNames=r=>r.querySelectorAll(".slab .nm").forEach(el=>{el.style.removeProperty("font-size");fitIO.unobserve(el);fitIO.observe(el)});
 
 /* label on gallery slabs with a live listing: the lowest asking price, or the current bid if only auctions */
 /* a bundle's price is for more than one card, so it is never shown as one slab's price. Spotted from the title:
@@ -78,6 +86,7 @@ const day=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",
 const soldHow=s=>s.ty==="buyer"?"Accepted offer, reported by the buyer. Includes buyer protection, not postage":s.ty==="auction"?"Auction":s.ty==="offer"?"Best Offer listing, may have gone for less":s.ty==="paid"?"Best Offer accepted":"Buy It Now";
 function soldRows(it){const a=SOLD.get(it.c);return a?`<dt>Sold</dt><dd>${a.map(s=>`${s.n?"Bundle of cards: ":""}${gbp(s.p)} on ${day(s.d)}<small class="epn">${soldHow(s)}. <a href="${esc(soldURL(s))}" target="_blank" rel="noopener noreferrer">View sold listing</a></small>`).join("")}</dd>`:""}
 function soldTab(){
+  soldStale=$("#v-sales").hidden;if(soldStale)return;
   const w=fold($("#soldq").value).split(/\s+/).filter(Boolean),all=[];
   for(const it of D)for(const s of SOLD.get(it.c)||[])all.push([it,s]);
   const by={new:(a,b)=>b[1].d.localeCompare(a[1].d)||b[0].c-a[0].c,hi:(a,b)=>b[1].p-a[1].p,lo:(a,b)=>a[1].p-b[1].p};
@@ -88,7 +97,7 @@ function soldTab(){
   const rows=all.filter(([it,s])=>w.every(t=>it.h.includes(t))&&(!g||it.g===g)&&(!ty||kind(s)===ty)&&s.d>=from).sort(by[$("#soldsort").value]);
   $("#soldcount").textContent=all.length?(rows.length===all.length?fmt(all.length)+" sales":fmt(rows.length)+" of "+fmt(all.length)+" sales"):"";
   $("#xgrid").innerHTML=rows.map(([it,s])=>`<div class="slab"${ball(it.c)}><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="price">${gbp(s.p)}<small>sold ${day(s.d)}</small>${s.n?"<small>for the whole bundle</small>":""}<small>${soldHow(s)}</small></span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="${esc(soldURL(s))}" target="_blank" rel="noopener noreferrer">View sale</a></div>`).join("")||`<p>${all.length?"No sales match.":"No sales recorded yet."}</p>`;
-  $("#xgrid").className="cols"+cols;watchBg($("#xgrid"));
+  $("#xgrid").className="cols"+cols;watchBg($("#xgrid"));fitNames($("#xgrid"));
   $("#soldwhen").textContent=SOLDAT?`Checked ${new Date(SOLDAT*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}.`:""}
 $("#soldq").addEventListener("input",soldTab);["#soldsort","#soldg","#soldty","#soldwin"].forEach(x=>$(x).addEventListener("change",soldTab));
 const saleText=l=>(l.n?"Bundle of cards: ":"")+(l.a?`${gbp(l.p)} current bid${l.b?`, or ${gbp(l.b)} Buy It Now`:""}${l.e?`, ends ${when(l.e)}`:""}`:`${gbp(l.p)} Buy It Now`);
@@ -167,9 +176,11 @@ function apply(){
   clubHead();paintPicks();filters()}
 function more(){
   if(shown>=view.length)return;
-  const t=document.createElement("template");t.innerHTML=view.slice(shown,shown+48).map(tile).join("");shown+=48;watchBg(t.content);$("#grid").append(t.content)}
+  const t=document.createElement("template");t.innerHTML=view.slice(shown,shown+48).map(tile).join("");shown+=48;watchBg(t.content);const added=[...t.content.children];$("#grid").append(t.content);added.forEach(fitNames)}
 const cnt=(skip,f)=>{const m=new Map;for(const it of D)if(pass(it,skip))for(const k of[f(it)].flat())m.set(k,(m.get(k)||0)+1);return m};
 function filters(){
+  /* on a phone they sit in a drawer: nothing to build until it is opened */
+  if(phone.matches&&!$("#filters").classList.contains("on"))return;
   const chips=(key,f,keys,lab)=>{const m=cnt(key,f);return `<div class="chips">${keys.filter(k=>m.get(k)||F[key].has(k)).map(k=>`<button type="button" class="chip" data-t="${key}" data-k="${esc(k)}" aria-pressed="${F[key].has(k)}">${esc(lab(k))}<i>${fmt(m.get(k)||0)}</i></button>`).join("")}</div>`};
   const uniq=f=>[...new Set(D.map(f))];
   const drop=(id,key,f,lab,sort)=>{const m=cnt(key,f);const ks=[...m.keys()].filter(Boolean).sort(sort||((a,b)=>m.get(b)-m.get(a)));return `<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${ks.map(k=>`<option value="${esc(k)}"${F[key]===k?" selected":""}>${esc(k)} (${fmt(m.get(k))})</option>`).join("")}${key==="y"&&m.get("")?`<option value="none"${F.y==="none"?" selected":""}>No season given (${m.get("")})</option>`:""}</select>`};
@@ -200,7 +211,7 @@ history.scrollRestoration="manual";
 const phone=matchMedia("(max-width:860px)");
 function place(){const t=$("#tools"),bar=$(".bar .wrap");
   if(phone.matches)t.prepend($("#sort"),$("#size"));else{bar.insertBefore($("#sort"),$("#fbtn"));bar.insertBefore($("#size"),$("#fav"))}}
-phone.addEventListener("change",place);place();
+phone.addEventListener("change",()=>{place();if(D.length)filters()});place();
 /* easter eggs: little notes on particular slabs, only seen when the slab is opened */
 const EGGS={1659564:"The first football card the creator of this site ever owned."};
 const thumbs=(title,note,rows)=>rows.length?`<div class="more-slabs"><h4>${title}</h4>${note?`<p class="note">${note}</p>`:""}<div class="strip">${rows.map(x=>`<button type="button" data-peek="${x.c}"><span class="pic">${pic(x)}</span><b>${x.g==="A"?"Auth":x.g}</b><small>${esc(title[0]==="O"?(x.x&&x.x[1]||"#"+x.c):x.n)}</small></button>`).join("")}</div></div>`:"";
@@ -305,7 +316,15 @@ function spass([it,l],w,skip){
   return (skip==="price"||(!S.max&&!S.min)||(!l.n&&(!S.max||l.p<=S.max)&&l.p>=S.min))&&(skip==="type"||!S.type||(S.type==="auction"?!!l.a:!l.a||!!l.b))
     &&(skip==="soon"||!S.soon||soonEnd(l))&&(skip==="was"||!S.was||SOLD.has(it.c))
     &&SDROP.every(([k,,f])=>skip===k||!S[k]||[f(it)].flat().includes(S[k]))&&[...S.r].every(k=>it.rf.has(k))&&w.every(t=>it.h.includes(t))}
+/* For sale and Sold are built when first looked at, not while the gallery is loading */
+let saleStale=true,soldStale=true,saleCards=[],saleShown=0;
+function moreSale(){if(saleShown>=saleCards.length)return;
+  const t=document.createElement("template");t.innerHTML=saleCards.slice(saleShown,saleShown+60).map(saleTile).join("");saleShown+=60;
+  watchBg(t.content);const added=[...t.content.children];$("#sgrid").append(t.content);added.forEach(fitNames)}
+new IntersectionObserver(es=>es[0].isIntersecting&&moreSale(),{rootMargin:"1200px"}).observe($("#send"));
+const saleTile=({x:[it,l],more})=>`<div class="slab"${ball(it.c)}><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}${l.n?" · Bundle":""}</span><span class="price">${gbp(l.p)}${l.a?"<small>current bid</small>":""}${l.n?"<small>for the whole bundle</small>":""}${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}${lastSold(it)?`<small>last sold ${gbp(lastSold(it).p)}</small>`:""}${more?`<small>+${more} more listing${more>1?"s":""}</small>`:""}</span>${l.u?"<span class=\"st\">Seen earlier, may have sold</span>":""}${runTag(it,"#ssort")}<span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">View on eBay</a></div>`;
 function saleTab(){
+  saleStale=$("#v-sale").hidden;if(saleStale)return;
   const sort=$("#ssort").value,w=sword(),all=[];
   for(const it of D)for(const l of SALE.get(it.c)||[])all.push([it,l]);
   const end=l=>l.a&&l.e||Infinity;
@@ -337,8 +356,8 @@ function saleTab(){
   $("#scount").textContent=all.length?(rows.length===all.length?fmt(all.length)+" listings":fmt(rows.length)+" of "+fmt(all.length)+" listings"):"";
   /* one tile per slab: the first listing in the chosen order, the rest counted (all are on the slab's page) */
   const cards=new Map;for(const x of rows){const k=x[0].c+(x[1].n?"b":"");cards.has(k)?cards.get(k).more++:cards.set(k,{x,more:0})}
-  $("#sgrid").innerHTML=[...cards.values()].map(({x:[it,l],more})=>`<div class="slab"${ball(it.c)}><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="kind${l.a?" bid":""}">${l.a?"Auction":"Buy It Now"}${l.n?" · Bundle":""}</span><span class="price">${gbp(l.p)}${l.a?"<small>current bid</small>":""}${l.n?"<small>for the whole bundle</small>":""}${l.a&&l.b?`<small>or ${gbp(l.b)} now</small>`:""}${l.a&&l.e?`<small>ends ${when(l.e)}</small>`:""}${lastSold(it)?`<small>last sold ${gbp(lastSold(it).p)}</small>`:""}${more?`<small>+${more} more listing${more>1?"s":""}</small>`:""}</span>${l.u?"<span class=\"st\">Seen earlier, may have sold</span>":""}${runTag(it,"#ssort")}<span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">View on eBay</a></div>`).join("")||`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
-  $("#sgrid").className="cols"+cols;watchBg($("#sgrid"));
+  saleCards=[...cards.values()];saleShown=0;$("#sgrid").innerHTML=saleCards.length?"":`<p>${all.length?"No listings match.":"No listings pulled in yet. Check back soon."}</p>`;
+  $("#sgrid").className="cols"+cols;moreSale();
   $("#swhen").textContent=SALEAT?`Checked ${new Date(SALEAT*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}.`:""}
 const sreset=()=>{S.min=S.max=0;S.type=S.g=S.t=S.p=S.y=S.k=S.m="";S.soon=S.was=false;S.r.clear()};
 $("#saleq").addEventListener("input",saleTab);$("#ssort").addEventListener("change",saleTab);
@@ -359,7 +378,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".afcode");
 function go(v,push){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
   document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(v==="stats"||v==="about"?"sets":v==="sales"?"sale":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
+  if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0);
+  if(v==="sale"&&saleStale&&D.length)saleTab();if(v==="sales"&&soldStale&&D.length)soldTab()}
 /* a refresh keeps the searches, filters and sorting (for this tab only) */
 const BOXES=["#q","#sort","#saleq","#ssort","#soldq","#soldsort","#soldg","#soldty","#soldwin"];
 function keepView(){if(!D.length)return;   /* players and sets are saved by name: their numbers move when the data is rebuilt */
@@ -378,7 +398,7 @@ const VIEWS=["gallery","sale","sales","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(m){history.replaceState(null,"",location.pathname);go("gallery");let i=view.findIndex(x=>x.c===+m[1]);if(i<0){reset();apply();i=view.findIndex(x=>x.c===+m[1])}if(i>=0)detail(i)}else if(h.startsWith("view=")){history.replaceState(null,"",location.pathname);go("gallery");openView(h.slice(5))}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
-function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols+(list?" rows":"");$("#listbtn").setAttribute("aria-pressed",list);$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
+function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols+(list?" rows":"");$("#listbtn").setAttribute("aria-pressed",list);fitNames(document);$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
 
 /* compare up to four slabs side by side */
@@ -494,7 +514,7 @@ document.addEventListener("click",e=>{
   else if(d.t){F[d.t].has(d.k)?F[d.t].delete(d.k):F[d.t].add(d.k);apply()}
   else if(d.off){const[k,...r]=d.off.split(":"),v=r.join(":");if(k==="p"||k==="s")F[k]=-1;else if(k==="t"||k==="y")F[k]="";else if(k==="own")F.own=false;else if(k==="sale"||k==="sold"||k==="nw")F[k]=false;else F[k].delete(v);apply()}
   else if("clear" in d){reset();apply()}
-  else if(t.id==="fbtn"){$("#filters").classList.add("on");history.pushState({f:1},"")}
+  else if(t.id==="fbtn"){$("#filters").classList.add("on");filters();history.pushState({f:1},"")}
   else if(t.classList.contains("fdone")){$("#filters").classList.remove("on");if(history.state&&history.state.f)history.back();$(".bar").scrollIntoView()}
   else if(t.id==="fav"){F.fav=!F.fav;apply()}
   else if(d.size){cols=Math.min(4,Math.max(1,cols-d.size));try{localStorage.setItem("topBinsCols",cols)}catch(x){}setCols()}
