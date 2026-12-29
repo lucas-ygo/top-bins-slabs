@@ -98,6 +98,17 @@ def add_unknown(rows, certs, have):
         D.publish(new, det, photos)
 
 
+def remember(old, rows, t):
+    """lastlisted.json keeps each slab's newest asking prices after its listings go: {cert: [seen, [[price, title]]]}.
+    Buy It Now only, because a current bid is not an asking price."""
+    now = {}
+    for r in rows:
+        p = r.get("b") if r.get("a") else r["p"]
+        if p:
+            now.setdefault(str(r["c"]), []).append([p, r["t"]])
+    return {**old, **{c: [t, v] for c, v in now.items()}}
+
+
 def write_listings(rows, certs):
     have, out = gallery(), []
     for r in rows:
@@ -120,13 +131,17 @@ def write_listings(rows, certs):
                 "cert not a football slab ACE confirms (or number misread)" if not any(c in have for c in found) else
                 "name on the slab does not match the title"] += 1
     D.log(f"left out: {dict(why)}")
-    body = json.dumps({"t": int(time.time()), "a": out}, ensure_ascii=False, separators=(",", ":")) + "\n"
+    t = int(time.time())
+    body = json.dumps({"t": t, "a": out}, ensure_ascii=False, separators=(",", ":")) + "\n"
     with open(D.REPO.parent / "git.lock", "w") as gl:
         fcntl.flock(gl, fcntl.LOCK_EX)
         for attempt in range(4):
             D.sync()
             (D.REPO / "listings.json").write_text(body, encoding="utf-8")
-            D.git("add", "listings.json")
+            f = D.REPO / "lastlisted.json"
+            old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+            f.write_text(json.dumps(remember(old, out, t), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+            D.git("add", "listings.json", "lastlisted.json")
             D.git("commit", "-q", "-m", f"For sale: {len(out)} eBay UK listings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>")
             try:
                 D.git("push", "-q", "origin", "HEAD:main")

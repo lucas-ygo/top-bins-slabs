@@ -11,6 +11,8 @@ A static fan archive of football cards graded by ACE Grading. Not run or endorse
 
 To refresh: `python3 get_thumbs.py export.csv thumbs`, then `python3 build.py export.csv thumbs`.
 
-Gaps: no prices, subgrades and versions for only some slabs. Club is worked out, not given by ACE.
+- `listings.json` (live eBay UK listings) and `lastlisted.json` (the last asking price seen for each slab): made by `for_sale.py`.
+
+Gaps: no sold prices, subgrades and versions for only some slabs. Club is worked out, not given by ACE.
 
 Live site: https://lucas-ygo.github.io/top-bins-slabs/
