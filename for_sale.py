@@ -118,6 +118,33 @@ def remember(old, rows, t):
     return {**old, **{c: [t, v] for c, v in now.items()}}
 
 
+def log_changes(log, before, after, t):
+    """listlog.json: {cert: [[time, "l" listed | "p" price changed | "e" no longer found, price, old price]]}.
+    Buy It Now prices only; an auction is logged when first seen and when it goes, not on every bid."""
+    was, now = {x["id"]: x for x in before}, {x["id"]: x for x in after}
+    out = {c: list(v) for c, v in log.items()}
+
+    def add(x, *event):
+        out.setdefault(str(x["c"]), []).append([t, *event])
+
+    for i, x in now.items():
+        if i not in was:
+            add(x, "l", x["p"])
+        elif not x.get("a") and not was[i].get("a") and x["p"] != was[i]["p"]:
+            add(x, "p", x["p"], was[i]["p"])
+    for i, x in was.items():
+        if i not in now:
+            add(x, "e", x["p"])
+    return {c: v[-40:] for c, v in out.items()}
+
+
+def read_json(name, empty):
+    try:
+        return json.loads((D.REPO / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return empty
+
+
 def carried(seen_now):
     """Listings from earlier checks that this one did not come across."""
     try:
@@ -160,12 +187,14 @@ def write_listings(rows, certs):
         for attempt in range(4):
             D.sync()
             old = carried({r["id"] for r in rows})      # read after the sync, so it is the latest
+            log = log_changes(read_json("listlog.json", {}), read_json("listings.json", {}).get("a", []), out + old, t)
+            (D.REPO / "listlog.json").write_text(json.dumps(log, separators=(",", ":")) + "\n", encoding="utf-8")
             body = json.dumps({"t": t, "a": out + old}, ensure_ascii=False, separators=(",", ":")) + "\n"
             (D.REPO / "listings.json").write_text(body, encoding="utf-8")
             f = D.REPO / "lastlisted.json"
             hist = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
             f.write_text(json.dumps(remember(hist, out, t), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-            D.git("add", "listings.json", "lastlisted.json")
+            D.git("add", "listings.json", "lastlisted.json", "listlog.json")
             D.git("commit", "-q", "-m", f"For sale: {len(out)} eBay UK listings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>")
             try:
                 D.git("push", "-q", "origin", "HEAD:main")

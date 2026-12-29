@@ -303,7 +303,7 @@ img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:
 #scanbar .track span{display:block;height:100%;background:var(--card)}
 #scanbar p{display:flex;justify-content:space-between;gap:6px;margin:2px 0 0;font-size:11px;line-height:1.3;color:var(--soft)}#scanbar b{font-weight:600}
 .zbtn.flip{right:auto;left:8px}.zbtn.flip:disabled{opacity:.7}
-#soldsort{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);padding:0 12px}
+#v-sales .srow{flex-wrap:wrap}@media(max-width:860px){#v-sales .srow select{width:calc(50% - 4px)}}#soldsort,#soldg,#soldty,#soldwin{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);padding:0 12px}
 #xgrid .price small{white-space:normal;padding:0 6px}
 #empty #esub{display:block;margin:0 auto 12px}#empty #esub[hidden]{display:none}
 .sentlist h4{margin:14px 0 4px}.sentlist ul{list-style:none;margin:6px 0 0;padding:0;max-height:34vh;overflow:auto}.sentlist li{padding:8px 0;border-top:1px solid var(--line)}
