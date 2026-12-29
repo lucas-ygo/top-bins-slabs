@@ -315,7 +315,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".afcode");
   b.style.minWidth=b.offsetWidth+"px";b.classList.add("done");b.textContent="Copied";setTimeout(()=>{b.textContent="LUCAS5";b.classList.remove("done")},1600)});
 function go(v,push){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(v==="stats"||v==="about"?"sets":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(v==="stats"||v==="about"?"sets":v==="sales"?"sale":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
 /* a refresh keeps the searches, filters and sorting (for this tab only) */
 const BOXES=["#q","#sort","#saleq","#ssort","#soldq","#soldsort"];
@@ -440,7 +440,7 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),pr:printRun(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of[...SALE.get(it.c)||[],...SOLD.get(it.c)||[]])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
-  setCols();lists();scanBar(sc);restoreView();saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;soldTab();$('nav [data-v="sales"]').hidden=!SOLD.size;apply();route();
+  setCols();lists();scanBar(sc);restoreView();saleTab();soldTab();$('nav [data-v="sale"]').hidden=!SALE.size&&!SOLD.size;document.querySelectorAll('.market [data-v="sales"]').forEach(b=>b.hidden=!SOLD.size);apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
 /* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it
