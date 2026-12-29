@@ -21,6 +21,10 @@ with a small lift for new finds. No player twice in five days. Sources for the l
 [Yahoo Sports on the 2026 World Cup card market](https://sports.yahoo.com/articles/world-cup-soccer-card-frenzy-194903333.html),
 [SI on the most graded soccer players](https://www.si.com/collectibles/psa-grading-report-top-10-graded-athletes-each-sport-july).
 
+## Milestones
+
+At 15,000 slabs, and every 5,000 after, the next post shows that slab with the ones found around it.
+
 ## Tags
 
 `handles.json` holds the only accounts ever tagged. `handles.py` can add more from Wikidata.
