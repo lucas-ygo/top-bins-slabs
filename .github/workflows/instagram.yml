@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 15
     env:
       LIVE: ${{ vars.IG_LIVE == '1' && secrets.IG_TOKEN != '' }}
+      HAS_TOKEN: ${{ secrets.IG_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet Pillow==12.0.0
@@ -32,6 +33,11 @@ jobs:
         with:
           name: preview
           path: social/out/post.*
+      - name: Check the token (posts nothing)
+        if: env.LIVE != 'true' && env.HAS_TOKEN == 'true'
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python social/post.py check
       - name: Put the picture where Instagram can fetch it
         if: env.LIVE == 'true'
         run: |

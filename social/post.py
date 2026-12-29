@@ -2,6 +2,7 @@
 """One Instagram post a day for Top Bins Slabs.
 
   post.py make     pick a slab from data.json, write out/post.jpg, out/post.json
+  post.py check    test IG_TOKEN without posting
   post.py publish  IMAGE_URL   publish out/post.json with that public image
 
 publish needs the IG_TOKEN environment variable. The token is never printed.
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "social" / "out"
 ACE = "https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/collectible"
 SITE = "lucas-ygo.github.io/top-bins-slabs"
-GRAPH = "https://graph.instagram.com"
+ACCOUNT = "topbinsslabs"          # the only account this may ever post to
 
 def history():
     try: return json.loads((OUT / "posted.json").read_text())
@@ -127,9 +128,31 @@ def make():
     (OUT / "post.json").write_text(json.dumps(post, ensure_ascii=False, indent=1))
     print(post["caption"])
 
+def host(token):
+    """Meta hands out two kinds of token; each has its own address."""
+    return "https://graph.facebook.com" if token.startswith("EAA") else "https://graph.instagram.com"
+
+def account(token):
+    """The id of the Top Bins account. Stops if the token is for any other account."""
+    if token.startswith("EAA"):
+        pages = api("me/accounts", token, {"fields": "instagram_business_account{id,username}", "limit": 100})
+        found = [p["instagram_business_account"] for p in pages["data"] if "instagram_business_account" in p]
+    else:
+        me = api("me", token, {"fields": "user_id,username"})
+        found = [{"id": me["user_id"], "username": me["username"]}]
+    for a in found:
+        if a["username"].lower() == ACCOUNT: return a["id"]
+    sys.exit(f"This token is not for @{ACCOUNT}. It can see: {', '.join(a['username'] for a in found) or 'no Instagram account'}")
+
+def check():
+    """Proves the token works, without posting anything."""
+    token = os.environ["IG_TOKEN"].strip()
+    account(token)
+    print(f"Token OK for @{ACCOUNT} ({'Facebook' if token.startswith('EAA') else 'Instagram'} type)")
+
 def api(path, token, params=None, post=False):
     q = urllib.parse.urlencode({**(params or {}), "access_token": token})
-    req = urllib.request.Request(f"{GRAPH}/{path}", data=q.encode()) if post else f"{GRAPH}/{path}?{q}"
+    req = urllib.request.Request(f"{host(token)}/{path}", data=q.encode()) if post else f"{host(token)}/{path}?{q}"
     try:
         with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
     except urllib.error.HTTPError as e:
@@ -138,9 +161,8 @@ def api(path, token, params=None, post=False):
 def publish(image_url):
     token = os.environ["IG_TOKEN"].strip()
     post = json.loads((OUT / "post.json").read_text())
-    user = api("me", token, {"fields": "user_id,username"})
-    uid = user["user_id"]
-    print("Posting to @" + user["username"])
+    uid = account(token)
+    print("Posting to @" + ACCOUNT)
     box = api(f"{uid}/media", token, {"image_url": image_url, "caption": post["caption"]}, post=True)["id"]
     for _ in range(30):
         status = api(box, token, {"fields": "status_code"})["status_code"]
@@ -157,10 +179,11 @@ def publish(image_url):
 def refresh():
     """Extends the 60 day token. A failure here fails the run, so GitHub emails the owner."""
     token = os.environ["IG_TOKEN"].strip()
+    if token.startswith("EAA"): return print("Facebook type token: nothing to refresh")
     r = api("refresh_access_token", token, {"grant_type": "ig_refresh_token"})
     print(f"Token valid for {r['expires_in'] // 86400} more days")
     if r["access_token"] != token:
         print("::warning::Instagram returned a new token. Replace the IG_TOKEN secret within 60 days of first making it.")
 
 if __name__ == "__main__":
-    {"make": make, "publish": publish, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])
+    {"make": make, "check": check, "publish": publish, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])
