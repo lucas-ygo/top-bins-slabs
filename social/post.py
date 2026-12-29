@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Instagram posts for Top Bins Slabs.
 
-  post.py make     the intro post first, then a slab from data.json; write out/post.jpg, out/post.json
+  post.py make     the intro post first, then a slab from data.json; write out/slide*.jpg, out/post.json
   post.py check    test IG_TOKEN without posting
-  post.py publish  IMAGE_URL   publish out/post.json with that public image
+  post.py publish  IMAGE_URL...   publish out/post.json with those public images
 
 publish needs the IG_TOKEN environment variable. The token is never printed.
 """
@@ -123,13 +123,82 @@ def draw_intro(slabs, count):
     footer(d)
     return im
 
-def intro_caption(count):
+FIRST_FOUND = 189812      # earliest football cert found so far (also in app.js)
+
+def stats(data):
+    """The figures for the intro, worked out the same way as the gallery's progress bar."""
+    items = data["items"]
+    nxt = json.loads((ROOT / "scan.json").read_text())["next"]
+    hi = max(i[0] for i in items)
+    done = max(0, min(1, (hi - nxt) / (hi - FIRST_FOUND)))
+    return {"slabs": len(items), "tens": sum(i[5] == "10" for i in items), "sets": len({i[2] for i in items}),
+            "pc": round(done * 100), "checked": round(max(0, hi - nxt), -4), "left": round(max(0, nxt - FIRST_FOUND), -4)}
+
+def words(n):
+    return f"{n / 1e6:.1f} million" if n >= 1e6 else f"{n:,}"
+
+def screen(im, name, top, height):
+    """A screenshot of the site, framed like a phone."""
+    from PIL import Image, ImageDraw
+    shot = Image.open(ROOT / "social" / "intro" / f"{name}.jpg").convert("RGBA")
+    shot = shot.resize((round(shot.width * height / shot.height), height), Image.LANCZOS)
+    m = 12
+    phone = Image.new("RGBA", (shot.width + 2 * m, height + 2 * m), (0, 0, 0, 0))
+    ImageDraw.Draw(phone).rounded_rectangle((0, 0, phone.width - 1, phone.height - 1), 34, fill=NAVY)
+    mask = Image.new("L", shot.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, shot.width - 1, height - 1), 24, fill=255)
+    phone.paste(shot, (m, m), mask)
+    im.paste(phone, ((W - phone.width) // 2, top), phone)
+
+def slide(title, lines, shot=None):
+    im, d = canvas()
+    centre(d, 220, title, 66, RED)
+    y = 290
+    for line in lines:
+        centre(d, y, line, 36, NAVY, weight=600, width=90)
+        y += 48
+    if shot: screen(im, shot, y, 1130 - y)
+    footer(d)
+    return im, d
+
+def intro_slides(slabs, st):
+    out = [draw_intro(slabs, st["slabs"] // 1000 * 1000)]
+    out.append(slide("IT STARTED WITH YU-GI-OH!",
+        ["I built a scanner to find ACE-graded Yu-Gi-Oh! cards", "and put them in a gallery.",
+         "It kept seeing football slabs too."], "ygo-home")[0])
+    out.append(slide("WHAT THE SCANNER DOES",
+        ["It asks ACE about cert numbers, one at a time.", "Football card? It is added to the gallery,",
+         "with ACE's photo of the slab."], "tb-grid")[0])
+    out.append(slide("FOUND SO FAR",
+        [f"{st['slabs']:,} football slabs from {st['sets']:,} sets", f"{st['tens']:,} of them are ACE 10",
+         f"Earliest found: cert #{FIRST_FOUND}"], "tb-home")[0])
+    im, d = slide("STILL TO LOOK AT", ["Cert numbers, roughly:"])
+    d.rounded_rectangle((90, 420, W - 90, 520), 50, fill="#ffffff", outline=NAVY, width=5)
+    d.rounded_rectangle((90, 420, 90 + max(100, (W - 180) * st["pc"] // 100), 520), 50, fill=BLUE)
+    centre(d, 600, f"{st['pc']}% checked", 90, NAVY)
+    centre(d, 720, f"About {words(st['checked'])} done", 52, BLUE, weight=800, width=85)
+    centre(d, 800, f"About {words(st['left'])} older ones to go", 52, RED, weight=800, width=85)
+    centre(d, 930, "The older certs should take a few more weeks.", 34, NAVY, weight=600, width=90)
+    centre(d, 980, "That is an estimate. New certs are added as ACE issues them.", 34, NAVY, weight=600, width=90)
+    out.append(im)
+    out.append(slide("MISSING YOUR SLAB?",
+        ["Search by player, club, set or cert number.", "Not there yet? Tap Submit a cert",
+         "and it jumps the queue."], "tb-slab")[0])
+    return out
+
+def intro_caption(st):
     return "\n".join([
-        "Welcome to Top Bins Slabs.", "",
-        f"An unofficial fan gallery of {count:,}+ football cards graded by ACE, with photos. "
-        "Search by player, club, set or cert number (link in bio).", "",
-        "New slabs posted here every day. Which player should we show next?", "",
-        CODE_LINE, "Unofficial fan archive, not run or endorsed by ACE Grading.", "",
+        "Welcome to Top Bins Slabs, an unofficial fan gallery of ACE-graded football cards.", "",
+        "It started with Yu-Gi-Oh!. I built a scanner that finds ACE-graded Yu-Gi-Oh! cards for a gallery, "
+        "and it kept seeing football slabs too. They deserved their own home.", "",
+        "The scanner asks ACE about cert numbers one at a time. When it is a football card, it goes into the "
+        "gallery with ACE's photo, grade and set.", "",
+        f"Found so far: {st['slabs']:,} slabs from {st['sets']:,} sets, {st['tens']:,} of them ACE 10. "
+        f"The earliest football cert found is #{FIRST_FOUND}.", "",
+        f"Still to look at: about {words(st['left'])} older cert numbers. About {st['pc']}% of the range is done. "
+        "The rest should take a few more weeks (an estimate).", "",
+        "Swipe for a look, then search for your player (link in bio). Missing your slab? Submit the cert on the site.", "",
+        CODE_LINE, "Not run or endorsed by ACE Grading.", "",
         TAGS])
 
 def caption(player, set_name, number, grade, version, is_new):
@@ -143,8 +212,11 @@ def caption(player, set_name, number, grade, version, is_new):
               TAGS]
     return "\n".join(lines)
 
-def save(picture, post):
-    picture.save(OUT / "post.jpg", quality=92)
+def save(pictures, post):
+    for old in OUT.glob("slide*.jpg"): old.unlink()
+    for n, picture in enumerate(pictures, 1):
+        picture.save(OUT / f"slide{n}.jpg", quality=92)
+    post["slides"] = len(pictures)
     (OUT / "post.json").write_text(json.dumps(post, ensure_ascii=False, indent=1))
     print(post["caption"])
 
@@ -155,8 +227,8 @@ def make_intro(data):
         try: slabs.append(photo(it[0])); players.add(it[1])
         except OSError as e: print(f"cert {it[0]}: no photo ({e})")
         if len(slabs) == 3: break
-    count = len(data["items"]) // 1000 * 1000
-    save(draw_intro(slabs, count), {"cert": 0, "player": "intro", "caption": intro_caption(count)})
+    st = stats(data)
+    save(intro_slides(slabs, st), {"cert": 0, "player": "intro", "caption": intro_caption(st)})
 
 def make():
     data = json.loads((ROOT / "data.json").read_text())
@@ -171,7 +243,7 @@ def make():
     cert, player, si, number, _, grade = it[:6]
     set_name = data["sets"][si][0]
     version = (it[10][1] if it[10] and len(it[10]) > 1 else "") or ""
-    save(draw_post(slab, player, set_name, grade, version, is_new),
+    save([draw_post(slab, player, set_name, grade, version, is_new)],
          {"cert": cert, "player": player, "caption": caption(player, set_name, number, grade, version, is_new)})
 
 def host(token):
@@ -215,18 +287,25 @@ def api(path, token, params=None, post=False):
     except urllib.error.HTTPError as e:
         sys.exit(f"Instagram said no ({e.code}) on {path}: {e.read().decode()[:500].replace(token, '***')}")
 
-def publish(image_url):
+def publish(*image_urls):
     token = os.environ["IG_TOKEN"].strip()
     post = json.loads((OUT / "post.json").read_text())
     uid = account(token)
     print("Posting to @" + ACCOUNT)
-    box = api(f"{uid}/media", token, {"image_url": image_url, "caption": post["caption"]}, post=True)["id"]
-    for _ in range(30):
-        status = api(box, token, {"fields": "status_code"})["status_code"]
-        if status == "FINISHED": break
-        if status in ("ERROR", "EXPIRED"): sys.exit(f"Instagram could not process the image ({status})")
-        time.sleep(5)
-    else: sys.exit("Instagram was still processing the image after 150 seconds")
+    if len(image_urls) != post["slides"]: sys.exit("Wrong number of pictures")
+    def container(params):
+        box = api(f"{uid}/media", token, params, post=True)["id"]
+        for _ in range(30):
+            status = api(box, token, {"fields": "status_code"})["status_code"]
+            if status == "FINISHED": return box
+            if status in ("ERROR", "EXPIRED"): sys.exit(f"Instagram could not process the image ({status})")
+            time.sleep(5)
+        sys.exit("Instagram was still processing the image after 150 seconds")
+    if len(image_urls) == 1:
+        box = container({"image_url": image_urls[0], "caption": post["caption"]})
+    else:       # a swipeable carousel
+        parts = [container({"image_url": u, "is_carousel_item": "true"}) for u in image_urls]
+        box = container({"media_type": "CAROUSEL", "children": ",".join(parts), "caption": post["caption"]})
     api(f"{uid}/media_publish", token, {"creation_id": box}, post=True)
     posted = history() + [{"cert": post["cert"], "player": post["player"],
                            "date": datetime.date.today().isoformat()}]
