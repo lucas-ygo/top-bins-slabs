@@ -18,7 +18,9 @@ function paint(){btn.classList.toggle("on",!!user);
   const t=user?"Your account: signed in as "+(user.email||user.displayName||"you"):"Sign in with Google";btn.title=t;btn.setAttribute("aria-label",t)}
 
 function push(){clearTimeout(tmr);tmr=setTimeout(()=>{if(!user||first)return;const v=window.topBins.get(),n=edits;
-  fb.fs.setDoc(ref(),{fav:v.fav.slice(0,MAX),own:v.own.slice(0,MAX),look:v.look,updated:Date.now()})
+  const doc={fav:v.fav.slice(0,MAX),own:v.own.slice(0,MAX),look:v.look,updated:Date.now()},to=ref();
+  /* if the database rules do not allow the sent-certs list yet, save the rest without it */
+  fb.fs.setDoc(to,{...doc,sub:v.sent.slice(0,200)}).catch(e=>{if(e.code!=="permission-denied")throw e;return fb.fs.setDoc(to,doc)})
     .then(()=>{error="";if(n===edits)ls("topBinsUnsent",null)},fail)},600)}
 
 function fail(){error="Your slabs are saved on this device, but syncing is not working right now.";if(dlg.open)open()}
@@ -30,11 +32,11 @@ function listen(){const uid=user.uid;first=true;
     /* while a change made here is still on its way up, don't let an older cloud copy undo it */
     if(!first&&(snap.metadata.hasPendingWrites||ls("topBinsUnsent")==="1"))return;
     const d=snap.exists()?snap.data():null,here=window.topBins.get();
-    const there={fav:nums(d&&d.fav),own:nums(d&&d.own),look:d&&d.look||""};
+    const there={fav:nums(d&&d.fav),own:nums(d&&d.own),look:d&&d.look||"",sent:d&&Array.isArray(d.sub)?d.sub:[]};
     if(first){first=false;error="";
       /* first time for this account here, or changes not yet sent: keep everything from both sides */
       const merge=ls("topBinsSynced")!==uid||ls("topBinsUnsent")==="1"||!d;
-      if(merge){window.topBins.set({fav:[...new Set([...there.fav,...here.fav])],own:[...new Set([...there.own,...here.own])],look:there.look||here.look});edits++;ls("topBinsUnsent","1");push()}
+      if(merge){window.topBins.set({fav:[...new Set([...there.fav,...here.fav])],own:[...new Set([...there.own,...here.own])],look:there.look||here.look,sent:there.sent});edits++;ls("topBinsUnsent","1");push()}
       else window.topBins.set(there);
       ls("topBinsSynced",uid);return}
     if(d)window.topBins.set(there)},fail)}
@@ -42,7 +44,8 @@ function listen(){const uid=user.uid;first=true;
 async function load(){if(fb)return fb;
   const [a,au,fs]=await Promise.all(["app","auth","firestore"].map(n=>import(SDK+"firebase-"+n+".js")));
   const app=a.initializeApp(CFG);fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
-  au.onAuthStateChanged(fb.auth,u=>{user=u;error="";unsub&&unsub();unsub=null;clearTimeout(tmr);paint();
+  au.onAuthStateChanged(fb.auth,u=>{user=u;window.topBins.tag="";
+    if(u)crypto.subtle.digest("SHA-256",new TextEncoder().encode(u.uid)).then(h=>{window.topBins.tag=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)});error="";unsub&&unsub();unsub=null;clearTimeout(tmr);paint();
     if(u){ls("topBinsAccount","1");listen()}else ls("topBinsAccount",null)});
   return fb}
 
@@ -52,9 +55,10 @@ function open(){const v=window.topBins.get();
   dlg.innerHTML=`<div class="acctbox"><h3>Your account</h3><p>Signed in as <b>${esc(user.email||"you")}</b>.</p>
     <p>${v.fav.length} saved and ${v.own.length} owned. These and your look follow you to any device where you sign in.</p>
     <p role="status">${esc(error)}</p>
+    <div data-sent class="sentlist"></div>
     <div class="acts"><button type="button" data-a="out">Sign out</button><button type="button" data-a="close">Close</button></div>
     <button type="button" class="lnk" data-a="wipe">Delete my synced data</button></div>`;
-  if(!dlg.open)dlg.showModal()}
+  if(!dlg.open)dlg.showModal();window.topBins.showSent()}
 
 dlg.addEventListener("click",async e=>{const b=e.target.closest("[data-a]"),a=b?b.dataset.a:e.target===dlg?"close":"";if(!a)return;
   if(a==="close"){dlg.close();return}

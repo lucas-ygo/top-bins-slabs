@@ -306,3 +306,5 @@ img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:
 #soldsort{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);padding:0 12px}
 #xgrid .price small{white-space:normal;padding:0 6px}
 #empty #esub{display:block;margin:0 auto 12px}#empty #esub[hidden]{display:none}
+.sentlist h4{margin:14px 0 4px}.sentlist ul{list-style:none;margin:6px 0 0;padding:0;max-height:34vh;overflow:auto}.sentlist li{padding:8px 0;border-top:1px solid var(--line)}
+.sentlist small{display:block;color:var(--soft)}.sentlist small.ok{font-weight:700;color:var(--card)}.sentlist .lnk{margin:0;min-height:0;text-align:left}

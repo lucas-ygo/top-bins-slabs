@@ -338,10 +338,35 @@ const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceS
 /* what account.js syncs when someone is signed in */
 const changed=()=>window.topBins.changed&&window.topBins.changed();
 function paintOwned(c){document.querySelectorAll(`#grid .open[data-c="${c}"] .pic`).forEach(p=>{const tag=p.querySelector(".own");if(owned.has(c)&&!tag)p.insertAdjacentHTML("beforeend",OWNTAG);else if(!owned.has(c)&&tag)tag.remove()})}
+/* certs sent in from here, and what became of them. Each is {c: cert, t: when, g: tag}. The tag is the same
+   scrambled account id the Yu-Gi-Oh! gallery uses (or a random one for this device); the scanner publishes
+   the result under it in mine.json. */
+let sent=[],mine={},deviceTag="";
+try{sent=JSON.parse(localStorage.getItem("topBinsSent")||"[]");deviceTag=localStorage.getItem("topBinsTag")||"";
+  if(!deviceTag){deviceTag=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("topBinsTag",deviceTag)}}catch(e){}
+function addSent(list){const m=new Map(sent.map(x=>[x.c,x]));for(const x of list)if(!m.has(x.c)||m.get(x.c).t<x.t)m.set(x.c,x);
+  sent=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,200);try{localStorage.setItem("topBinsSent",JSON.stringify(sent))}catch(e){}}
+const BYCERT=()=>new Map(D.map(x=>[x.c,x]));
+function sentState(x,have){
+  if(have.has(x.c))return["ok","Slab found"];
+  const r=(mine[x.g]||[]).find(r=>+r[0]===x.c),s=r&&r[1];
+  if(s==="s")return["","It’s a Yu-Gi-Oh! slab, not football"];
+  if(s==="x")return["","No slab at that number"];
+  if(s==="o")return Date.now()-x.t<36*36e5?["","Checked. Football cards are added at the next midday update"]:["","Checked, but not added. It may not be a football card"];
+  return["","Waiting to be checked"]}
+function paintSent(){const have=BYCERT();
+  const rows=sent.slice(0,30).map(x=>{const it=have.get(x.c),[k,label]=sentState(x,have);
+    return `<li>${it?`<button type="button" class="lnk" data-sentc="${x.c}">${esc(it.n)} (${x.c})</button>`:`<b>#${x.c}</b>`}<small${k?' class="ok"':""}>${label}</small></li>`}).join("");
+  const n=sent.filter(x=>have.has(x.c)).length;
+  document.querySelectorAll("[data-sent]").forEach(el=>el.innerHTML=sent.length?`<h4>Certs you sent in</h4><p class="note">${sent.length} sent, ${n} in the gallery. Results can take a while.</p><ul>${rows}</ul>`:"")}
+function showSent(){paintSent();if(!sent.length)return;
+  fetch("https://lucas-ygo.github.io/ace-ygo-gallery/mine.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(j=>{mine=j;paintSent()}).catch(()=>{})}
 window.topBins={
-  get:()=>({fav:[...favs],own:[...owned],look:localStorage.getItem("topBinsTheme")||""}),
+  showSent,
+  get:()=>({fav:[...favs],own:[...owned],look:localStorage.getItem("topBinsTheme")||"",sent:sent.map(x=>`${x.c}|${x.t}|${x.g}`)}),
   /* apply what came from another device, without reporting it back as a change */
-  set(v){const fav=new Set(v.fav),own=new Set(v.own),diff=(a,b)=>a.size!==b.size||[...a].some(x=>!b.has(x));
+  set(v){addSent((v.sent||[]).map(s=>{const[c,t,g]=String(s).split("|");return{c:+c,t:+t,g}}).filter(x=>x.c&&x.t));
+    const fav=new Set(v.fav),own=new Set(v.own),diff=(a,b)=>a.size!==b.size||[...a].some(x=>!b.has(x));
     const moved=diff(fav,favs)||diff(own,owned);favs=fav;owned=own;
     try{localStorage.setItem("topBinsSaved",JSON.stringify([...favs]));localStorage.setItem("topBinsOwned",JSON.stringify([...owned]));if(v.look)localStorage.setItem("topBinsTheme",v.look)}catch(e){}
     if(v.look&&BARS[v.look]&&v.look!==document.documentElement.dataset.theme)setLook(v.look);
@@ -369,6 +394,8 @@ document.addEventListener("click",e=>{
   else if("owned" in d){F.own=!F.own;apply()}
   else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
   else if(d.s){reset();apply();detail(view.findIndex(x=>x.c===+d.s))}
+  else if(d.sentc){const c=+d.sentc,was=$("#submit").open;$("#submit").close();$("#acctd").close();
+    setTimeout(()=>{reset();apply();detail(view.findIndex(x=>x.c===c))},was?150:0)}
   else if(d.go)detail(cur+ +d.go);
   else if(d.share)share(+d.share,t);
   else if("grid" in d)gridImage();
@@ -418,14 +445,15 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
 const LEADS="ygo-slab-leads-de80f655be";
 const sendLead=(c,h=["https://ntfy.envs.net","https://ntfy.mzte.de"])=>h.length?fetch(h[0]+"/"+LEADS,{method:"POST",body:c}).then(r=>{if(!r.ok)throw 0}).catch(()=>sendLead(c,h.slice(1))):Promise.reject();
 {const d=$("#submit"),inp=$("#certin"),msg=$("#certmsg"),btn=$("#certform .main");
-document.addEventListener("click",e=>{const sb=e.target.closest("[data-submit]");if(sb){msg.textContent="";inp.value=sb.dataset.cert||"";d.showModal();history.pushState({...history.state,sc:1},"")}else if(e.target===d||e.target.closest("[data-unsubmit]"))d.close()});
+document.addEventListener("click",e=>{const sb=e.target.closest("[data-submit]");if(sb){msg.textContent="";inp.value=sb.dataset.cert||"";d.showModal();showSent();history.pushState({...history.state,sc:1},"")}else if(e.target===d||e.target.closest("[data-unsubmit]"))d.close()});
 d.addEventListener("close",()=>{if(history.state&&history.state.sc)history.back()});
 addEventListener("popstate",()=>{if(d.open&&!(history.state&&history.state.sc))d.close()});
 $("#certform").addEventListener("submit",e=>{e.preventDefault();const v=inp.value.replace(/\D/g,"");
   if(!/^\d{6,7}$/.test(v)){msg.textContent="That should be a 6 or 7-digit cert number.";return}
   if(D.some(x=>x.c===+v)){msg.textContent="We already have that one. Search its number to see it.";return}
   btn.disabled=true;msg.textContent="Sending…";
-  sendLead(v).then(()=>{inp.value="";msg.textContent=`Thanks! ${v} is queued. If it’s a football card it should appear within a day or two.`},
+  const tag=window.topBins.tag||deviceTag;
+  sendLead(tag?`${v} |  | u:${tag}`:v).then(()=>{addSent([{c:+v,t:Date.now(),g:tag}]);changed();paintSent();inp.value="";msg.textContent=`Thanks! ${v} is queued. If it’s a football card it should appear within a day or two.`},
     ()=>msg.textContent="Couldn’t send. Please try again later.").finally(()=>btn.disabled=false)})}
 /* an installed app or an old tab can stay open for days: reload when the site has moved on.
    Bump the ?v= numbers in index.html whenever app.js, share.js or style.css change. */
