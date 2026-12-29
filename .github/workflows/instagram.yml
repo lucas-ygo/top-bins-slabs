@@ -1,11 +1,17 @@
-# One Instagram post a day. Posts nothing unless the IG_TOKEN secret exists AND the
+# Three Instagram posts a day, starting with an intro post. Posts nothing unless the IG_TOKEN secret exists AND the
 # IG_LIVE repository variable is "1". Without both, it only makes a preview to download.
 # The picture and the list of what has been posted live on the social-posts branch,
 # so this never commits to main.
 name: instagram
 on:
   schedule:
-    - cron: "37 17 * * *"   # UTC: early evening in the UK. GitHub can start it late.
+    # UK time, summer and winter. A few minutes early because GitHub often starts late.
+    - cron: "52 11 * * *"
+      timezone: "Europe/London"
+    - cron: "22 16 * * *"
+      timezone: "Europe/London"
+    - cron: "52 20 * * *"
+      timezone: "Europe/London"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -17,6 +23,7 @@ jobs:
     timeout-minutes: 15
     env:
       LIVE: ${{ vars.IG_LIVE == '1' && secrets.IG_TOKEN != '' }}
+      HAS_TOKEN: ${{ secrets.IG_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet Pillow==12.0.0
@@ -31,7 +38,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: preview
-          path: social/out/post.*
+          path: |
+            social/out/slide*.jpg
+            social/out/post.json
+      - name: Check the token (posts nothing)
+        if: env.LIVE != 'true' && env.HAS_TOKEN == 'true'
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          python social/post.py check
+          python social/post.py music
       - name: Put the picture where Instagram can fetch it
         if: env.LIVE == 'true'
         run: |
@@ -45,16 +61,19 @@ jobs:
             git -C ../sp rm -rfq --ignore-unmatch .
             echo "[]" > ../sp/posted.json
           fi
-          cp social/out/post.jpg "../sp/$GITHUB_RUN_ID.jpg"
+          for f in social/out/slide*.jpg; do cp "$f" "../sp/$GITHUB_RUN_ID-$(basename "$f")"; done
           git -C ../sp add -A
           git -C ../sp commit --quiet -m "Picture for today's post"
           git -C ../sp push --quiet origin social-posts
-          echo "IMAGE_URL=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git -C ../sp rev-parse HEAD)/$GITHUB_RUN_ID.jpg" >> "$GITHUB_ENV"
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git -C ../sp rev-parse HEAD)"
+          urls=""
+          for f in social/out/slide*.jpg; do urls="$urls $base/$GITHUB_RUN_ID-$(basename "$f")"; done
+          echo "IMAGE_URLS=$urls" >> "$GITHUB_ENV"
       - name: Post it
         if: env.LIVE == 'true'
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-        run: python social/post.py publish "$IMAGE_URL"
+        run: python social/post.py publish $IMAGE_URLS
       - name: Remember what was posted
         if: env.LIVE == 'true'
         run: |

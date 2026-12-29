@@ -1,0 +1,29 @@
+{
+ "note": "Accounts found by web search or the organisation's own website, 29 Dec 2026. Never guessed: add only after checking.",
+ "ace": "ace.grading",
+ "players": {
+  "Lamine Yamal": "lamineyamal",
+  "Jude Bellingham": "judebellingham",
+  "Wayne Rooney": "waynerooney",
+  "Lionel Messi": "leomessi"
+ },
+ "clubs": {
+  "Liverpool": "liverpoolfc",
+  "Arsenal": "arsenal",
+  "Tottenham Hotspur": "spursofficial",
+  "Manchester United": "manchesterunited",
+  "Manchester City": "mancity",
+  "Barcelona": "fcbarcelona",
+  "Chelsea": "chelseafc",
+  "Real Madrid": "realmadrid",
+  "Bayern Munich": "fcbayern",
+  "Aston Villa": "astonvilla",
+  "Leeds United": "leedsunited",
+  "Newcastle United": "nufc",
+  "Crystal Palace": "cpfc",
+  "Everton": "everton"
+ },
+ "other": {
+  "Premier League": "premierleague"
+ }
+}
