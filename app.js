@@ -384,7 +384,7 @@ window.topBins={
     $("#fav").textContent=favs.size?"♥ "+favs.size:"♡";paintPicks()}};
 const BARS={sticker:"#1746a2",programme:"#b3202e",floodlights:"#090b10",clean:"#ffffff"};
 const openLooks=on=>{$("#looks").hidden=!on;$("#lookbtn").setAttribute("aria-expanded",on)};
-function setLook(k){document.documentElement.dataset.theme=k;const src=k==="programme"?"icon.svg":`icon-${k}.svg`;
+function setLook(k){document.documentElement.dataset.theme=k;const src=k==="programme"?"icon.svg":`icon-${k}.svg${k==="sticker"?"?v=2":""}`;
   $(".brand img").src=src;$('link[rel="icon"]').href=src;$('meta[name="theme-color"]').content=BARS[k];
   document.querySelectorAll("[data-look]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.look===k))}
 setLook(document.documentElement.dataset.theme);
