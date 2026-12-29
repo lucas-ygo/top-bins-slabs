@@ -355,7 +355,7 @@ function sentState(x,have){
   const r=(mine[x.g]||[]).find(r=>+r[0]===x.c),s=r&&r[1];
   if(s==="s")return["","It’s a Yu-Gi-Oh! slab, not football"];
   if(s==="x")return["","No slab at that number"];
-  if(s==="o")return Date.now()-x.t<36*36e5?["","Checked. Football cards are added at the next midday update"]:["","Checked, but not added. It may not be a football card"];
+  if(s==="o")return Date.now()-x.t<3*36e5?["","Checked. If it’s football it appears shortly"]:["","Checked, but not added. It may not be a football card"];
   return["","Waiting to be checked"]}
 function paintSent(){const have=BYCERT();
   const rows=sent.slice(0,30).map(x=>{const it=have.get(x.c),[k,label]=sentState(x,have);
@@ -456,7 +456,7 @@ $("#certform").addEventListener("submit",e=>{e.preventDefault();const v=inp.valu
   if(D.some(x=>x.c===+v)){msg.textContent="We already have that one. Search its number to see it.";return}
   btn.disabled=true;msg.textContent="Sending…";
   const tag=window.topBins.tag||deviceTag;
-  sendLead(tag?`${v} |  | u:${tag}`:v).then(()=>{addSent([{c:+v,t:Date.now(),g:tag}]);changed();paintSent();inp.value="";msg.textContent=`Thanks! ${v} is queued. If it’s a football card it should appear within a day or two.`},
+  sendLead(tag?`${v} |  | u:${tag}`:v).then(()=>{addSent([{c:+v,t:Date.now(),g:tag}]);changed();paintSent();inp.value="";msg.textContent=`Thanks! ${v} is queued. If it’s a football card it usually appears within 15 minutes, when our scanner is awake.`},
     ()=>msg.textContent="Couldn’t send. Please try again later.").finally(()=>btn.disabled=false)})}
 /* an installed app or an old tab can stay open for days: reload when the site has moved on.
    Bump the ?v= numbers in index.html whenever app.js, share.js or style.css change. */

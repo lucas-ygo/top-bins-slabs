@@ -6,6 +6,10 @@ ACE's photo (linked.txt). No eBay. The API limit (120 a minute) is shared with t
 most 60 a minute, only from spare allowance, slows down and waits on any 429 (its own or the scanner's), and stops for good if ACE refuses the
 token. Progress is kept in ../history/, so a crash or restart carries on where it left off.
 
+Certs sent in on the site jump the queue: the topic they are posted to is read once a minute, the cert is checked
+next and, if it is football, so are the certs around it (a customer's cards are numbered in a row), then published
+straight away. After the history scan ends the script stays running for these.
+
   stop:  launchctl bootout gui/$(id -u)/com.topbins.history
   look:  tail ~/top-bins-daily/history/overnight.log"""
 import fcntl, json, os, re, sys, time, urllib.error, urllib.request
@@ -64,6 +68,42 @@ def row_for(c, d):
             "grade": str(d.get("grade")), "sport_guess": "soccer"}
 
 
+LEADS = "ygo-slab-leads-de80f655be"          # where the site sends submitted certs (shared with the Yu-Gi-Oh! site)
+NEAR, FAR = 10, 30                           # certs checked each side of a football one; never further than FAR
+
+
+def read_leads(st):
+    """Put newly submitted certs at the back of the priority queue. Each entry is [cert, the submitted cert]."""
+    seen = st.setdefault("leads_seen", [])
+    for host in ("https://ntfy.envs.net", "https://ntfy.mzte.de"):
+        try:
+            with urllib.request.urlopen(f"{host}/{LEADS}/json?poll=1&since=12h", timeout=20, context=D.CTX) as res:
+                lines = res.read().decode("utf-8", "replace").splitlines()
+        except Exception as e:
+            continue
+        for line in lines:
+            try:
+                m = json.loads(line)
+                hit = re.match(r"\s*(\d{6,7})(?!\d)", m.get("message") or "")
+            except ValueError:
+                continue
+            if m.get("event") != "message" or not hit or m["id"] in seen:
+                continue
+            seen.append(m["id"])
+            st.setdefault("queue", []).append([int(hit[1]), int(hit[1])])
+            D.log(f"submitted: {hit[1]}, checking it next")
+    del seen[:-1000]
+
+
+def around(st, c, origin, known):
+    """c is a football card: queue the certs beside it that we don't have."""
+    queued = {q[0] for q in st["queue"]}
+    for n in (c + d * side for d in range(1, NEAR + 1) for side in (1, -1)):
+        if abs(n - origin) <= FAR and n not in queued and str(n) not in known:
+            st["queue"].append([n, origin])
+            queued.add(n)
+
+
 def publish_found():
     """Publish everything found so far that the site doesn't have. Safe to repeat."""
     have = D.site_rows()
@@ -99,8 +139,20 @@ def main():
     last_pub = last_log = last_check = last_trouble = time.time()
     seen429, asked_at_log = scanner_429s(), st["asked"]
     D.log(f"scanning from {c:,} down to {LO:,}")
-    while c >= LO:
+    st.setdefault("queue", [])
+    known, last_leads, urgent = set(), 0, False      # urgent: a submitted or nearby find is waiting to go up
+    while True:
         now = time.time()
+        if now - last_leads > 60:
+            last_leads, before = now, len(st["queue"])
+            read_leads(st)
+            if len(st["queue"]) > before:
+                known = set(D.site_rows())
+                save()
+        if urgent and not st["queue"]:
+            save()
+            publish_found()
+            last_pub, urgent = time.time(), False
         if now - last_check > 20:
             last_check, latest = now, scanner_429s()
             if latest != seen429:
@@ -117,12 +169,22 @@ def main():
             save()
             publish_found()
             last_pub = time.time()
-        if str(c) in skip:
-            c -= 1
+        ask, origin = st["queue"][0] if st["queue"] else (None, None)
+        if ask is None:
+            if c < LO:
+                time.sleep(20)                                   # history done: only submitted certs from now on
+                continue
+            if str(c) in skip:
+                c -= 1
+                continue
+            ask = c
+        elif str(ask) in known:                                  # already on the site
+            st["queue"].pop(0)
+            around(st, ask, origin, known) if ask == origin else None
             continue
         start = time.time()
         try:
-            d, left = fetch(c)
+            d, left = fetch(ask)
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
                 D.log(f"ACE refused (HTTP {e.code}): stopping for good, nothing is worked around")
@@ -137,29 +199,32 @@ def main():
         except Exception as e:
             d, left, errors = e, 120, errors + 1
         if isinstance(d, Exception):
-            D.log(f"cert {c}: {type(d).__name__}")
+            D.log(f"cert {ask}: {type(d).__name__}")
             time.sleep(600 if errors >= 10 else 10)       # offline or ACE down: wait, then try the same cert again
             continue
         errors = 0
         st["asked"] += 1
         if d:
             st["exist"] += 1
-            row = row_for(c, d)
+            row = row_for(ask, d)
             if row:
                 st["football"] += 1
                 with open(FOUND, "a", encoding="utf-8") as f:
-                    f.write(json.dumps({"row": row, "det": D.details(c, d), "photo": D.photo(str(c))}, ensure_ascii=False) + "\n")
-        c -= 1
-        st["next"] = c
+                    f.write(json.dumps({"row": row, "det": D.details(ask, d), "photo": D.photo(str(ask))}, ensure_ascii=False) + "\n")
+        if origin is None:
+            c -= 1
+            st["next"] = c
+        else:
+            st["queue"].pop(0)
+            if d and row_for(ask, d):
+                known.add(str(ask))
+                around(st, ask, origin, known)
+                urgent = True
         if st["asked"] % 50 == 0:
             save()
         if left < SPARE:
             time.sleep(20)                       # the scanner is busy: let it go first
         time.sleep(max(0, 60 / rate - (time.time() - start)))
-    st["next"] = c
-    save()
-    publish_found()
-    D.log(f"finished at {c:,}: {st['asked']:,} checked, {st['football']:,} football")
 
 
 if __name__ == "__main__":
