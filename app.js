@@ -17,7 +17,7 @@ function scanBar(sc){const b=$("#scanbar");if(!b||!sc.next||!D.length)return;
   const done=Math.max(0,Math.min(1,(hi-sc.next)/(hi-lo))),pc=done>=1?"100":(done*100).toFixed(done<.995?0:1);
   b.hidden=false;b.title="Share of cert numbers checked between the first and newest football certs we know";
   b.innerHTML=`<div class="track" role="progressbar" aria-label="Certs checked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><span style="width:${(done*100).toFixed(1)}%"></span></div><p><span>First #${lo}</span><b>${pc}% of certs checked</b><span>Newest #${hi}</span></p>`}
-let HEADS={},BADGES={},FACES={},SALE=new Map,SALEAT=0,LAST={};
+let HEADS={},BADGES={},FACES={},SALE=new Map,SALEAT=0,LAST={},SOLD=new Map,SOLDAT=0;
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 /* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
 const face=name=>HEADS[name]?`<img class="face" src="heads/${HEADS[name][0]}.webp" alt="" loading="lazy" width="48" height="48">`
@@ -62,6 +62,21 @@ const EPNOTE="As an eBay Partner, I may be compensated if you make a purchase.";
 function lastListed(it){const h=LAST[it.c],ask=h&&h[1].filter(x=>!isBundle(it,x[1])).map(x=>x[0]);if(!ask||!ask.length)return "";
   return `Last seen listed at ${gbp(Math.min(...ask))} on ${new Date(h[0]*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}<small class="epn">An asking price, not a sale.</small>`}
 const seenNote=l=>l.u?" (seen earlier, may have sold)":"";
+/* recorded eBay UK sales. Plain links: no partner tag on sold listings. */
+const soldURL=s=>`https://www.ebay.co.uk/itm/${encodeURIComponent(s.id)}`;
+const day=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const soldHow=s=>s.ty==="auction"?"Auction":s.ty==="offer"?"Best Offer listing, may have gone for less":"Buy It Now";
+function soldRows(it){const a=SOLD.get(it.c);return a?`<dt>Sold</dt><dd>${a.map(s=>`${s.n?"Bundle of cards: ":""}${gbp(s.p)} on ${day(s.d)}<small class="epn">${soldHow(s)}. <a href="${esc(soldURL(s))}" target="_blank" rel="noopener noreferrer">View sold listing</a></small>`).join("")}</dd>`:""}
+function soldTab(){
+  const w=fold($("#soldq").value).split(/\s+/).filter(Boolean),all=[];
+  for(const it of D)for(const s of SOLD.get(it.c)||[])all.push([it,s]);
+  const by={new:(a,b)=>b[1].d.localeCompare(a[1].d)||b[0].c-a[0].c,hi:(a,b)=>b[1].p-a[1].p,lo:(a,b)=>a[1].p-b[1].p};
+  const rows=all.filter(([it])=>w.every(t=>it.h.includes(t))).sort(by[$("#soldsort").value]);
+  $("#soldcount").textContent=all.length?(rows.length===all.length?fmt(all.length)+" sales":fmt(rows.length)+" of "+fmt(all.length)+" sales"):"";
+  $("#xgrid").innerHTML=rows.map(([it,s])=>`<div class="slab"${ball(it.c)}><button class="open" data-s="${it.c}"><span class="pic">${pic(it)}</span><span class="price">${gbp(s.p)}<small>sold ${day(s.d)}</small>${s.n?"<small>for the whole bundle</small>":""}<small>${soldHow(s)}</small></span><span class="nm">${esc(it.n)}</span><span class="st">ACE ${it.g==="A"?"Authentic":it.g} · ${esc(it.set[0])}</span></button><a class="buy" href="${esc(soldURL(s))}" target="_blank" rel="noopener noreferrer">View sale</a></div>`).join("")||`<p>${all.length?"No sales match.":"No sales recorded yet."}</p>`;
+  $("#xgrid").className="cols"+cols;watchBg($("#xgrid"));
+  $("#soldwhen").textContent=SOLDAT?`Checked ${new Date(SOLDAT*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}.`:""}
+$("#soldq").addEventListener("input",soldTab);$("#soldsort").addEventListener("change",soldTab);
 const saleText=l=>(l.n?"Bundle of cards: ":"")+(l.a?`${gbp(l.p)} current bid${l.b?`, or ${gbp(l.b)} Buy It Now`:""}${l.e?`, ends ${when(l.e)}`:""}`:`${gbp(l.p)} Buy It Now`);
 /* Sticker album's ball: a spot along the top half of the card's edge, random-looking but the same every visit.
    It hangs at most 3px over the sides, so balls on neighbouring cards never touch, and stays clear of the label. */
@@ -161,7 +176,7 @@ function detail(i){
   <div class="lb"><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><div>
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
-  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||lastListed(it)||"Not listed that we know of"}</dd></dl>
+  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||lastListed(it)||"Not listed that we know of"}</dd>${soldRows(it)}</dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
   <p class="note">Grading your own card? ACE code <button type="button" class="afcode">LUCAS5</button> gives 5% off (affiliate code, I earn a commission).</p>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
@@ -294,7 +309,7 @@ function go(v,push){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
   document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(v==="stats"||v==="about"?"sets":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
-const VIEWS=["gallery","sale","clubs","players","sets","stats","about"];
+const VIEWS=["gallery","sale","sales","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
@@ -370,12 +385,13 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("badges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("heads.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("scan.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
-  fetch("lastlisted.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b,h,sc,ll])=>{LAST=ll;HEADS=h;BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
+  fetch("lastlisted.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
+  fetch("sales.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b,h,sc,ll,so])=>{LAST=ll;SOLDAT=so.t||0;for(const x of so.a||[])if(x.c&&x.p&&x.d)SOLD.set(x.c,[...SOLD.get(x.c)||[],x]);HEADS=h;BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
-  for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");
+  for(const it of D)for(const l of[...SALE.get(it.c)||[],...SOLD.get(it.c)||[]])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
-  setCols();lists();scanBar(sc);saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;apply();route();
+  setCols();lists();scanBar(sc);saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;soldTab();$('nav [data-v="sales"]').hidden=!SOLD.size;apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
 /* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it
