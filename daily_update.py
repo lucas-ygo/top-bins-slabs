@@ -134,9 +134,12 @@ def publish(rows, det, photos):
             f.write("".join(json.dumps(det[r["cert"]], ensure_ascii=False) + "\n" for r in new if r["cert"] in det))
         with open(REPO / "linked.txt", "a", encoding="utf-8") as f:
             f.write("".join(f"{c}\n" for c in photos))
+        state = REPO.parent / "history" / "scan_state.json"   # how far the older-cert scan has got, for the site's bar
+        if state.exists():
+            (REPO / "scan.json").write_text(json.dumps({"next": json.loads(state.read_text())["next"], "t": int(time.time())}))
         out = subprocess.run([sys.executable, "build.py", "certs.csv", "thumbs", "details.jsonl"], cwd=REPO, check=True, capture_output=True, text=True, timeout=600).stdout
         log(out.strip()[:400])
-        git("add", "certs.csv", "details.jsonl", "data.json", "club", "linked.txt")
+        git("add", "certs.csv", "details.jsonl", "data.json", "club", "linked.txt", "scan.json")
         if not git("status", "--porcelain", "--untracked-files=no").strip():
             return log("nothing to publish")
         git("commit", "-q", "-m", f"Daily update: {len(new)} new football slabs\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>")

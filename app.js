@@ -10,6 +10,13 @@ const ACE="https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/col
 /* Photo sources. "files": thumbs/<cert>.webp. "sheets": 5x5 contact sheets, s/<n>.webp (set with <html data-photos="sheets">). */
 const SHEETS=document.documentElement.dataset.photos==="sheets";
 const SHIRT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>';
+/* the thin bar: how much of the range from the first football cert we know to the newest has been checked.
+   scan.json says how far down the older-cert scan has got; everything above that has been looked at. */
+function scanBar(sc){const b=$("#scanbar");if(!b||!sc.next||!D.length)return;
+  let lo=189812,hi=0;  /* the earliest football cert found, even before it is in the gallery */for(const it of D){if(it.c<lo)lo=it.c;if(it.c>hi)hi=it.c}
+  const done=Math.max(0,Math.min(1,(hi-sc.next)/(hi-lo))),pc=done>=1?"100":(done*100).toFixed(done<.995?0:1);
+  b.hidden=false;b.title="Share of cert numbers checked between the first and newest football certs we know";
+  b.innerHTML=`<div class="track" role="progressbar" aria-label="Certs checked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><span style="width:${(done*100).toFixed(1)}%"></span></div><p><span>First #${lo}</span><b>${pc}% of certs checked</b><span>Newest #${hi}</span></p>`}
 let HEADS={},BADGES={},FACES={},SALE=new Map,SALEAT=0;
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 /* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
@@ -351,12 +358,13 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("faces.json").then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("badges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
-  fetch("heads.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b,h])=>{HEADS=h;BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
+  fetch("heads.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
+  fetch("scan.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b,h,sc])=>{HEADS=h;BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
-  setCols();lists();saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;apply();route();
+  setCols();lists();scanBar(sc);saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
 /* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it

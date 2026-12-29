@@ -66,13 +66,9 @@ def row_for(c, d):
 
 def publish_found():
     """Publish everything found so far that the site doesn't have. Safe to repeat."""
-    if not FOUND.exists():
-        return
     have = D.site_rows()
-    items = [json.loads(x) for x in FOUND.read_text(encoding="utf-8").splitlines() if x.strip()]
+    items = [json.loads(x) for x in FOUND.read_text(encoding="utf-8").splitlines() if x.strip()] if FOUND.exists() else []
     new = {i["row"]["cert"]: i for i in items if i["row"]["cert"] not in have}
-    if not new:
-        return
     try:
         D.publish({c: i["row"] for c, i in new.items()}, {c: i["det"] for c, i in new.items()},
                   [c for c, i in new.items() if i["photo"]])
