@@ -120,13 +120,14 @@ def save(state):
     STATE.write_text(json.dumps(state, indent=1))
 
 
-def alert_club(certs, club="Leeds United"):
-    """Phone alert through ntfy when new slabs of this club go up. The topic name is private, so it lives in a
-    file beside the clone and not in this public repo; no file, no alert. Never stops a publish."""
+def alert_club(certs, club="Leeds United", topic_file="ntfy_topic"):
+    """Phone alert through ntfy when new slabs go up: one summary per publish, for one club or (club=None) all of
+    them. The topic name lives in a file beside the clone, not in this public repo; no file, no alert. Never stops
+    a publish."""
     try:
-        topic = (REPO.parent / "ntfy_topic").read_text().strip()
+        topic = (REPO.parent / topic_file).read_text().strip()
         d = json.loads((REPO / "data.json").read_text(encoding="utf-8"))
-        hits = [i for i in d["items"] if str(i[0]) in certs and club in i[8]]
+        hits = [i for i in d["items"] if str(i[0]) in certs and (club is None or club in i[8])]
         if not topic or not hits:
             return
         lines = [f"{' / '.join(d['players'][p] for p in i[6])}, ACE {i[5]} (#{i[0]})" for i in hits[:8]]
@@ -134,10 +135,10 @@ def alert_club(certs, club="Leeds United"):
             lines.append(f"and {len(hits) - 8} more")
         site = "https://lucas-ygo.github.io/top-bins-slabs/"
         req = urllib.request.Request("https://ntfy.sh/" + topic, data="\n".join(lines).encode(), headers={
-            "Title": f"{len(hits)} new {club} slab{'s' if len(hits) > 1 else ''}",
-            "Click": site + (f"#cert-{hits[0][0]}" if len(hits) == 1 else "#club-leeds-united")})
+            "Title": f"{len(hits)} new {club + ' ' if club else ''}slab{'s' if len(hits) > 1 else ''}",
+            "Click": site + (f"#cert-{hits[0][0]}" if len(hits) == 1 else "#club-leeds-united" if club else "")})
         urllib.request.urlopen(req, timeout=20, context=CTX).read()
-        log(f"alert sent: {len(hits)} {club}")
+        log(f"alert sent: {len(hits)} {club or 'new'}")
     except FileNotFoundError:
         pass
     except Exception as e:
@@ -170,6 +171,7 @@ def publish(rows, det, photos):
         try:
             git("push", "-q", "origin", "HEAD:main")
             alert_club({r["cert"] for r in new})
+            alert_club({r["cert"] for r in new}, None, "ntfy_topic_all")
             return log(f"pushed {len(new)} new football slabs, {len(photos)} photos")
         except subprocess.CalledProcessError as e:
             log(f"push failed (try {attempt + 1}): {(e.stderr or '').strip()[-200:]}")
