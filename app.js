@@ -161,17 +161,23 @@ function detail(i){
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
   <p class="note">Grading your own card? ACE code <button type="button" class="afcode">LUCAS5</button> gives 5% off (affiliate code, I earn a commission).</p>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
-  const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button>');ph.onclick=()=>openZoom(it)}
+  const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button><button type="button" class="zbtn flip" aria-pressed="false">Show back</button>');ph.onclick=()=>openZoom(it,ph.dataset.side);
+    /* the back photo is linked straight from ACE too; only fetched when asked for */
+    const img=ph.querySelector("img"),flip=ph.querySelector(".flip");
+    if(!img)flip.remove();else flip.onclick=e=>{e.stopPropagation();
+      if(ph.dataset.side){delete ph.dataset.side;img.onerror=()=>slabFallback(img,it.c);img.src=`${ACE}${it.c}/${it.c}_front.webp`;img.alt=`${it.n} slab`;flip.textContent="Show back"}
+      else{ph.dataset.side="back";img.onerror=()=>{flip.click();flip.textContent="No back photo";flip.disabled=true};img.src=`${ACE}${it.c}/${it.c}_back.webp`;img.alt=`${it.n} slab, back`;flip.textContent="Show front"}
+      flip.setAttribute("aria-pressed",!!ph.dataset.side)}}
   watchBg(d);d.querySelectorAll("[data-bg]").forEach(x=>x.style.backgroundImage=`url(${x.dataset.bg})`);
   if(!d.open){d.showModal();history.pushState({lb:1},"")}d.scrollTop=0}
 /* the phone's Back button closes the slab or the filters instead of leaving the site */
 $("#lb").addEventListener("close",()=>{if(history.state&&history.state.lb)history.back()});
 addEventListener("popstate",()=>{if($("#zoom").open&&!(history.state&&history.state.z))$("#zoom").close();if($("#lb").open&&!(history.state&&history.state.lb))$("#lb").close();if(!(history.state&&history.state.f))$("#filters").classList.remove("on")});
 /* full-screen photo: pinch or double-tap to zoom, drag to move */
-function openZoom(it){
+function openZoom(it,side){
   const z=$("#zoom");if(z.open)return;
-  z.innerHTML=`<img src="${ACE}${it.c}/${it.c}_front.webp" alt="${esc(it.n)} slab, zoomed" draggable="false"><button type="button" class="zclose">Close</button><div class="zpm"><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>`;
-  const img=z.firstChild;img.onerror=()=>{img.onerror=null;img.src=`thumbs/${it.c}.webp`};
+  z.innerHTML=`<img src="${ACE}${it.c}/${it.c}_${side||"front"}.webp" alt="${esc(it.n)} slab${side?", back":""}, zoomed" draggable="false"><button type="button" class="zclose">Close</button><div class="zpm"><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>`;
+  const img=z.firstChild;img.onerror=()=>{img.onerror=null;if(!side)img.src=`thumbs/${it.c}.webp`};
   let s=1,x=0,y=0,moved=false,last=0;const pts=new Map;
   const paint=()=>{const mx=(s-1)*img.clientWidth/2,my=(s-1)*img.clientHeight/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));img.style.transform=`translate(${x}px,${y}px) scale(${s})`};
   /* zoom to k keeping the screen point px,py still */

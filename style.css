@@ -302,3 +302,4 @@ img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:
 #scanbar{margin:6px 0 2px}#scanbar .track{display:flex;justify-content:flex-end;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 #scanbar .track span{display:block;height:100%;background:var(--card)}
 #scanbar p{display:flex;justify-content:space-between;gap:6px;margin:2px 0 0;font-size:11px;line-height:1.3;color:var(--soft)}#scanbar b{font-weight:600}
+.zbtn.flip{right:auto;left:8px}.zbtn.flip:disabled{opacity:.7}
