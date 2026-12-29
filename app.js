@@ -333,7 +333,7 @@ addEventListener("pagehide",keepView);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")keepView()});
 const VIEWS=["gallery","sale","sales","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
-  if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
+  if(m){history.replaceState(null,"",location.pathname);go("gallery");let i=view.findIndex(x=>x.c===+m[1]);if(i<0){reset();apply();i=view.findIndex(x=>x.c===+m[1])}if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
 function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
@@ -344,7 +344,7 @@ function paintOwned(c){document.querySelectorAll(`#grid .open[data-c="${c}"] .pi
 /* certs sent in from here, and what became of them. Each is {c: cert, t: when, g: tag}. The tag is the same
    scrambled account id the Yu-Gi-Oh! gallery uses (or a random one for this device); the scanner publishes
    the result under it in mine.json. */
-let sent=[],mine={},deviceTag="";
+let sent=[],mine={},deviceTag="",fresh=new Set();   /* fresh: added to the site since this page was opened */
 try{sent=JSON.parse(localStorage.getItem("topBinsSent")||"[]");deviceTag=localStorage.getItem("topBinsTag")||"";
   if(!deviceTag){deviceTag=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("topBinsTag",deviceTag)}}catch(e){}
 function addSent(list){const m=new Map(sent.map(x=>[x.c,x]));for(const x of list)if(!m.has(x.c)||m.get(x.c).t<x.t)m.set(x.c,x);
@@ -352,6 +352,7 @@ function addSent(list){const m=new Map(sent.map(x=>[x.c,x]));for(const x of list
 const BYCERT=()=>new Map(D.map(x=>[x.c,x]));
 function sentState(x,have){
   if(have.has(x.c))return["ok","Slab found"];
+  if(fresh.has(x.c))return["ok","Slab found"];
   const r=(mine[x.g]||[]).find(r=>+r[0]===x.c),s=r&&r[1];
   if(s==="s")return["","It’s a Yu-Gi-Oh! slab, not football"];
   if(s==="x")return["","No slab at that number"];
@@ -359,10 +360,12 @@ function sentState(x,have){
   return["","Waiting to be checked"]}
 function paintSent(){const have=BYCERT();
   const rows=sent.slice(0,30).map(x=>{const it=have.get(x.c),[k,label]=sentState(x,have);
-    return `<li>${it?`<button type="button" class="lnk" data-sentc="${x.c}">${esc(it.n)} (${x.c})</button>`:`<b>#${x.c}</b>`}<small${k?' class="ok"':""}>${label}</small></li>`}).join("");
-  const n=sent.filter(x=>have.has(x.c)).length;
+    return `<li>${it?`<button type="button" class="lnk" data-sentc="${x.c}">${esc(it.n)} (${x.c})</button>`:fresh.has(x.c)?`<button type="button" class="lnk" data-fresh="${x.c}">#${x.c}: tap to see it</button>`:`<b>#${x.c}</b>`}<small${k?' class="ok"':""}>${label}</small></li>`}).join("");
+  const n=sent.filter(x=>have.has(x.c)||fresh.has(x.c)).length;
   document.querySelectorAll("[data-sent]").forEach(el=>el.innerHTML=sent.length?`<h4>Certs you sent in</h4><p class="note">${sent.length} sent, ${n} in the gallery. Results can take a while.</p><ul>${rows}</ul>`:"")}
 function showSent(){paintSent();if(!sent.length)return;
+  const have=BYCERT();
+  if(sent.some(x=>!have.has(x.c)))fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const all=new Set(j.items.map(i=>i[0]));fresh=new Set(sent.filter(x=>all.has(x.c)&&!have.has(x.c)).map(x=>x.c));paintSent()}).catch(()=>{});
   fetch("https://lucas-ygo.github.io/ace-ygo-gallery/mine.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(j=>{mine=j;paintSent()}).catch(()=>{})}
 window.topBins={
   showSent,
@@ -397,6 +400,7 @@ document.addEventListener("click",e=>{
   else if("owned" in d){F.own=!F.own;apply()}
   else if(d.c){detail(view.findIndex(x=>x.c===+d.c))}
   else if(d.s){reset();apply();detail(view.findIndex(x=>x.c===+d.s))}
+  else if(d.fresh){location.hash="cert-"+d.fresh;location.reload()}
   else if(d.sentc){const c=+d.sentc,was=$("#submit").open;$("#submit").close();$("#acctd").close();
     setTimeout(()=>{reset();apply();detail(view.findIndex(x=>x.c===c))},was?150:0)}
   else if(d.go)detail(cur+ +d.go);
