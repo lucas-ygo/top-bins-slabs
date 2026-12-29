@@ -148,6 +148,10 @@ for club_, certs in [
     for c in certs.split():
         CERT_CLUB[c] = [club_] if club_ else []
 
+# The four the photo check was unsure of, named by Lucas (29 Dec 2026).
+CERT_CLUB.update({"1566913": ["Aston Villa"], "1701175": [], "897594": [], "1707710": []})
+
+
 def club_of(name, st):
     """Likely club on the card: the player's club in the set's season. National-team sets are never matched."""
     comp, y = st[3], st[1]
