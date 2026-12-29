@@ -390,7 +390,7 @@ function restoreView(){let v;try{v=JSON.parse(sessionStorage.getItem("topBinsVie
   for(const k of["g","m","k","sg","r","lb"])F[k]=new Set(f[k]);
   F.y=f.y;F.t=f.t;F.fav=f.fav;F.own=f.own;F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);
   Object.assign(S,s,{r:new Set(s.r)});
-  BOXES.forEach((b,i)=>{const el=$(b),old=el.value;el.value=box[i];if(el.tagName==="SELECT"&&!el.value)el.value=old});
+  BOXES.forEach((b,i)=>{const el=$(b),old=el.value;if(b==="#soldg"&&box[i])el.add(new Option(box[i],box[i]));el.value=box[i];if(el.tagName==="SELECT"&&!el.value)el.value=old});
   F.q=$("#q").value}
 addEventListener("pagehide",keepView);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")keepView()});
