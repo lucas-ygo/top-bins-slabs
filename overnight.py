@@ -22,6 +22,7 @@ SPARE = 45                                     # leave this much of each minute'
 PUBLISH_EVERY, BAR_EVERY = 600, 3600          # finds go up every 10 minutes; with none, the progress bar hourly
 H = D.REPO.parent / "history"
 STATE, FOUND = H / "scan_state.json", H / "found.jsonl"
+ALL = H / "all"       # ACE's whole answer for every cert asked, football or not, so none ever needs asking again
 
 
 def token():
@@ -114,6 +115,13 @@ def publish_found():
                   [c for c, i in new.items() if i["photo"]])
     except BaseException as e:                 # a failed push is tried again next hour; the finds are on disk
         D.log(f"publish failed: {type(e).__name__}: {str(e)[:200]}")
+
+
+def record(c, d):
+    """One line per cert: {"c": number, "t": when, "d": ACE's answer, or null if there is no such cert}."""
+    ALL.mkdir(exist_ok=True)
+    with open(ALL / f"{c // 100000}.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"c": c, "t": int(time.time()), "d": d}, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
 def waiting():
@@ -215,6 +223,7 @@ def main():
             continue
         errors = 0
         st["asked"] += 1
+        record(ask, d)
         if d:
             st["exist"] += 1
             row = row_for(ask, d)
