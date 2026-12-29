@@ -329,3 +329,11 @@ img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:
 #grid.rows .nm{margin:0!important;align-self:auto!important;justify-self:stretch!important;font-size:18px!important}#grid.rows .st{display:block;font-size:14px}#grid.rows .g{font-size:30px!important;margin:4px 0!important}#grid.rows .g small{display:inline!important;margin-left:6px}
 #grid.rows .cb{left:auto;right:44px;top:auto;bottom:0}#grid.rows .hb{top:auto;bottom:0}
 #grid.rows .new{right:auto;left:8px;top:auto;bottom:8px}
+
+/* phones: Gallery sits in the middle of the bottom bar, raised and bigger, like the Yu-Gi-Oh! gallery */
+@media(max-width:860px){
+nav button[data-v="gallery"]{justify-content:flex-end;gap:3px;padding-bottom:5px;font-weight:700}
+nav button[data-v="gallery"] svg{box-sizing:border-box;width:56px;height:56px;margin-top:-26px;padding:13px;border-radius:50%;background:#ffcc1a;color:#17244a;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+nav button[data-v="gallery"][aria-current] svg{background:#d8232a;color:#fff}
+}
+@media(max-width:860px){#cmpbar{bottom:calc(96px + env(safe-area-inset-bottom))}}
