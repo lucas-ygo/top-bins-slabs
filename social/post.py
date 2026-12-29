@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Instagram posts for Top Bins Slabs.
 
+  post.py due      write out/skip unless a post is due now
   post.py make     the intro post first, then a slab from data.json; write out/slide*.jpg, out/post.json
   post.py check    test IG_TOKEN without posting
   post.py publish  IMAGE_URL...   publish out/post.json with those public images
@@ -9,6 +10,7 @@ publish needs the IG_TOKEN environment variable. The token is never printed.
 """
 import datetime, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "social" / "out"
@@ -43,11 +45,40 @@ def score(it, popular):
     if x and x[0] and all(v == "10" for v in x[0]): s += 10
     return s
 
+def ace_label(it):
+    """ACE's own artwork label, rather than the Colour Match or Standard one."""
+    return len(it) > 10 and bool(it[10]) and len(it[10]) > 4 and it[10][4] == "Ace"
+
+DETECTOR = None
+
+def vertical(slab):
+    """Is the card's artwork the right way up in the slab? Told by the faces on it: on a sideways card
+    they only turn up once the picture is turned a quarter. No clear face counts as no. If the face
+    finder itself cannot run, say yes: a sideways card is better than a missed post."""
+    global DETECTOR
+    try:
+        import numpy as np
+        from uniface import RetinaFace
+        DETECTOR = DETECTOR or RetinaFace()
+        card = np.array(slab.convert("RGB"))[slab.height // 5:, :, ::-1]       # under ACE's label, as BGR
+        best = []
+        for turns in (0, 1, 3):
+            sure = 0
+            for f in DETECTOR.detect(np.rot90(card, turns).copy()):
+                (lx, ly), (rx, ry) = f.landmarks[0], f.landmarks[1]
+                if abs(np.degrees(np.arctan2(ry - ly, rx - lx))) < 40: sure = max(sure, float(f.confidence))
+            best.append(sure)
+        return best[0] >= 0.7 and best[0] >= max(best[1:]) - 0.05
+    except Exception as e:
+        print(f"::warning::Could not check which way up the card is: {e}")
+        return True
+
 def pick(data, posted, now):
     """Slabs best first, never one already posted, nor a player from the last five days."""
     done = {p["cert"] for p in posted}
     recent = {p["player"] for p in posted[-15:]}
-    ok = [i for i in data["items"] if i[5] == "10" and i[7] and i[0] not in done and i[1] not in recent]
+    ok = [i for i in data["items"] if i[5] == "10" and i[7] and ace_label(i)
+          and i[0] not in done and i[1] not in recent]
     counts = {}
     for i in data["items"]: counts[i[1]] = counts.get(i[1], 0) + 1
     most = sorted(counts, key=counts.get, reverse=True)[:60]      # also popular: graded most often here
@@ -277,12 +308,13 @@ def make_milestone(data, n):
     order = found_order(data)
     at = next(k for k in range(n - 1, -1, -1) if order[k][7])
     main = order[at]
-    near = [k for k in (at - 2, at + 2, at - 1, at + 1, at - 3, at - 4, at - 5, at - 6)
-            if 0 <= k < len(order) and order[k][7]]
+    near = [at + step for step in sorted(range(-60, 61), key=abs)
+            if step and 0 <= at + step < len(order) and order[at + step][7] and ace_label(order[at + step])]
     slabs, others = photo(main[0]), []
     for k in near:
-        try: others.append(photo(order[k][0]))
-        except OSError as e: print(f"cert {order[k][0]}: no photo ({e})")
+        try: slab = photo(order[k][0])
+        except OSError as e: print(f"cert {order[k][0]}: no photo ({e})"); continue
+        if vertical(slab): others.append(slab)
         if len(others) == 4: break
     cert, player, si, number, _, grade = main[:6]
     set_name, competition = data["sets"][si][0], data["sets"][si][3]
@@ -321,29 +353,57 @@ def make_intro(data):
     slabs, players = [], set()
     for it in pick(data, [], time.time())[0]:     # three of the rarest, one per player
         if it[1] in players: continue
-        try: slabs.append(photo(it[0])); players.add(it[1])
-        except OSError as e: print(f"cert {it[0]}: no photo ({e})")
+        try: slab = photo(it[0])
+        except OSError as e: print(f"cert {it[0]}: no photo ({e})"); continue
+        if vertical(slab): slabs.append(slab); players.add(it[1])
         if len(slabs) == 3: break
     st = stats(data)
     save(intro_slides(slabs, st), {"cert": 0, "player": "intro", "caption": intro_caption(st)})
+
+SLOTS = ((12, 0), (16, 30), (21, 0))      # UK time
+
+def slot(now):
+    """The posting time that is open at `now` (from 8 minutes before it to 3 hours after), or None."""
+    uk = datetime.datetime.fromtimestamp(now, ZoneInfo("Europe/London"))
+    for day in (uk.date(), uk.date() - datetime.timedelta(1)):
+        for h, m in SLOTS:
+            t = datetime.datetime(day.year, day.month, day.day, h, m, tzinfo=uk.tzinfo).timestamp()
+            if t - 8 * 60 <= now <= t + 3 * 3600: return t
+
+def last_on_instagram():
+    """When the newest post on the account went up, so a lost history file cannot cause a repeat."""
+    token = os.environ["IG_TOKEN"].strip()
+    media = api(f"{account(token)}/media", token, {"fields": "timestamp", "limit": 1})["data"]
+    return datetime.datetime.strptime(media[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z").timestamp() if media else 0
+
+def due(now=None):
+    """Writes out/skip unless a posting time is open and nothing has gone up for it yet. The timer runs
+    every 15 minutes (GitHub drops and delays runs), so this is what keeps it to three posts a day."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "skip").unlink(missing_ok=True)
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch": return print("Run by hand: posting")
+    t = slot(now or time.time())
+    done = lambda at: at >= t - 3600      # a post up to an hour early, by hand, counts for this time
+    if t and not done(max((p.get("at", 0) for p in history()), default=0)):
+        if not os.environ.get("IG_TOKEN") or not done(last_on_instagram()): return print("A post is due")
+    (OUT / "skip").touch()
+    print("Nothing due")
 
 def make():
     data = json.loads((ROOT / "data.json").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     posted = history()
-    if (os.environ.get("GITHUB_EVENT_NAME") == "schedule" and posted
-            and time.time() - posted[-1].get("at", 0) < 3 * 3600):
-        (OUT / "skip").touch()       # this slot's post already went up by hand, and GitHub ran the timer late
-        return print("Posted in the last 3 hours: nothing to do")
     if not posted: return make_intro(data)
     n = milestone_due(data, posted)
     if n:
         try: return make_milestone(data, n)
         except OSError as e: print(f"Milestone {n} photo not available ({e}); normal post instead")
     ranked, new = pick(data, posted, time.time())
-    for it in ranked[:20]:            # a few have no photo on ACE; try the next one
-        try: slab = photo(it[0]); break
-        except OSError as e: print(f"cert {it[0]}: no photo ({e})")
+    for it in ranked[:60]:            # skip sideways cards, and the few with no photo on ACE
+        try: slab = photo(it[0])
+        except OSError as e: print(f"cert {it[0]}: no photo ({e})"); continue
+        if vertical(slab): break
+        print(f"cert {it[0]}: sideways or no clear face, trying the next")
     else: sys.exit("No slab with a photo to post")
     cert, player, si, number, _, grade = it[:6]
     set_name, competition = data["sets"][si][0], data["sets"][si][3]
@@ -476,4 +536,4 @@ def refresh():
         print("::warning::Instagram returned a new token. Replace the IG_TOKEN secret within 60 days of first making it.")
 
 if __name__ == "__main__":
-    {"make": make, "check": check, "music": music, "publish": publish, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])
+    {"due": due, "make": make, "check": check, "music": music, "publish": publish, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])

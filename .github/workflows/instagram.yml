@@ -4,15 +4,19 @@
 # so this never commits to main.
 name: instagram
 on:
+  # GitHub's timer is often late and sometimes skips a run altogether, so nothing relies on one run.
+  # It looks every 15 minutes, and also whenever main changes (the card updates), and posts only
+  # when one of the three UK posting times is open and nothing has gone up for it (post.py due).
   schedule:
-    # UK time, summer and winter. A few minutes early because GitHub often starts late.
-    - cron: "52 11 * * *"
-      timezone: "Europe/London"
-    - cron: "22 16 * * *"
-      timezone: "Europe/London"
-    - cron: "52 20 * * *"
-      timezone: "Europe/London"
-  workflow_dispatch: {}
+    - cron: "7,22,37,52 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "Only make the picture to download; post nothing"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -22,11 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      LIVE: ${{ vars.IG_LIVE == '1' && secrets.IG_TOKEN != '' }}
+      LIVE: ${{ vars.IG_LIVE == '1' && secrets.IG_TOKEN != '' && !inputs.preview }}
       HAS_TOKEN: ${{ secrets.IG_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet Pillow==12.0.0
       - name: Get the list of earlier posts
         run: |
           mkdir -p social/out
@@ -34,12 +37,18 @@ jobs:
             git fetch --quiet --depth 1 origin social-posts
             git show FETCH_HEAD:posted.json > social/out/posted.json
           fi
-      - run: python social/post.py make
-      - name: Nothing to do if this slot was already posted
-        run: if [ -f social/out/skip ]; then echo "SKIP=true" >> "$GITHUB_ENV"; fi
+      - name: Is a post due?
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          python social/post.py due
+          if [ -f social/out/skip ]; then echo "SKIP=true" >> "$GITHUB_ENV"; fi
+      - if: env.SKIP != 'true'
+        run: pip install --quiet Pillow==12.0.0 uniface==4.7.0 onnxruntime==1.32.0   # uniface finds faces
+      - if: env.SKIP != 'true'
+        run: python social/post.py make
       - uses: actions/upload-artifact@v4
-        if: hashFiles('social/out/post.json') != ''
-
+        if: env.SKIP != 'true'
         with:
           name: preview
           path: |
@@ -81,11 +90,13 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python social/post.py publish $IMAGE_URLS
       - name: Remember what was posted
-        if: env.LIVE == 'true' && env.SKIP != 'true'
+        if: ${{ !cancelled() && env.LIVE == 'true' && env.SKIP != 'true' }}
         run: |
-          cp social/out/posted.json ../sp/posted.json
-          git -C ../sp commit --quiet -am "Posted"
-          git -C ../sp push --quiet origin social-posts
+          if [ -d ../sp ] && ! cmp -s social/out/posted.json ../sp/posted.json; then
+            cp social/out/posted.json ../sp/posted.json
+            git -C ../sp commit --quiet -am "Posted"
+            git -C ../sp push --quiet origin social-posts
+          fi
       - name: Keep the token fresh
         if: env.LIVE == 'true' && env.SKIP != 'true'
         env:

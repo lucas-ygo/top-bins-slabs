@@ -1,7 +1,9 @@
 # Instagram posts
 
 The first post is an intro. After that `post.py` picks one slab (a rare recent find, never the same cert twice) and draws a 1080x1350 post.
-`.github/workflows/instagram.yml` runs it around 12:00, 16:30 and 21:00 UK time.
+`.github/workflows/instagram.yml` posts at 12:00, 16:30 and 21:00 UK time. GitHub's timer is late and drops runs, so it
+looks every 15 minutes and on every push to main, and `post.py due` only lets a post through if that time has none yet
+(checked against `posted.json` and the account itself). Running it by hand always posts.
 Every picture and caption carries affiliate code LUCAS5 with its disclosure.
 
 It only previews until both of these exist in the repository's Actions settings:
@@ -16,7 +18,7 @@ What has been posted is in `posted.json` on the `social-posts` branch.
 
 ## Which slabs go first
 
-ACE 10s only. A chased player, then a low serial number, autograph, patch or rookie card and four perfect subgrades,
+ACE 10s with ACE's own artwork label and an upright card (found from the faces) only. A chased player, then a low serial number, autograph, patch or rookie card and four perfect subgrades,
 with a small lift for new finds. No player twice in five days. Sources for the list of chased players:
 [Yahoo Sports on the 2026 World Cup card market](https://sports.yahoo.com/articles/world-cup-soccer-card-frenzy-194903333.html),
 [SI on the most graded soccer players](https://www.si.com/collectibles/psa-grading-report-top-10-graded-athletes-each-sport-july).
