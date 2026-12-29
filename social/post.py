@@ -22,28 +22,46 @@ def history():
     try: return json.loads((OUT / "posted.json").read_text())
     except FileNotFoundError: return []
 
-def score(it):
-    cert, grade, x = it[0], it[5], it[10]
+# Players collectors chase hardest right now (market and grading reports, see social/README.md)
+CHASED = {"Lamine Yamal": 60, "Lionel Messi": 60, "Cristiano Ronaldo": 55, "Erling Haaland": 50, "Jude Bellingham": 50,
+          "Kylian Mbappe": 50, "Max Dowman": 45, "Estevao Willian": 40, "Estevao": 40, "Endrick": 35, "Lennart Karl": 35,
+          "Rio Ngumoha": 35, "Bukayo Saka": 35, "Wayne Rooney": 35, "Cole Palmer": 35}
+
+def score(it, popular):
+    """Higher goes first: a chased player, then a low serial number, an autograph and a perfect grade."""
+    cert, player, grade, x = it[0], it[1], it[5], it[10]
     version = (x[1] if x and len(x) > 1 else "") or ""
-    s = 0
+    s = max(CHASED.get(player, 0), popular.get(player, 0))
     m = re.search(r"(?:^|\s)\d*/(\d+)\b", version)
     if m:
         run = int(m.group(1))
-        s += 60 if run == 1 else 40 if run <= 10 else 25 if run <= 50 else 10
-    if re.search(r"auto", version, re.I): s += 30
-    if re.search(r"patch|relic|jersey", version, re.I): s += 15
-    if x and x[0] and all(v == "10" for v in x[0]): s += 20
-    s += {"10": 20, "9": 5}.get(grade, 0)
-    return (s, cert)
+        s += 50 if run == 1 else 40 if run <= 5 else 32 if run <= 10 else 22 if run <= 25 else 12 if run <= 50 else 5
+    if re.search(r"auto", version, re.I): s += 25
+    if re.search(r"patch|relic|jersey", version, re.I): s += 10
+    if re.search(r"rookie", version, re.I): s += 10
+    if grade == "10": s += 20
+    if x and x[0] and all(v == "10" for v in x[0]): s += 10
+    return s
 
 def pick(data, posted, now):
+    """Slabs best first, never one already posted, nor a player from the last five days."""
     done = {p["cert"] for p in posted}
-    recent = {p["player"] for p in posted[-14:]}
-    ok = [i for i in data["items"] if i[7] and i[0] not in done and i[1] not in recent]
-    fresh = [i for i in ok if len(i) > 11 and i[11] > now - 7 * 86400]
-    # "new in the gallery" only when there is a real choice of recent finds
-    if len(fresh) >= 5: return sorted(fresh, key=score, reverse=True), True
-    return sorted(ok, key=score, reverse=True), False
+    recent = {p["player"] for p in posted[-15:]}
+    ok = [i for i in data["items"] if i[5] == "10" and i[7] and i[0] not in done and i[1] not in recent]
+    counts = {}
+    for i in data["items"]: counts[i[1]] = counts.get(i[1], 0) + 1
+    most = sorted(counts, key=counts.get, reverse=True)[:60]      # also popular: graded most often here
+    popular = {p: 30 - n // 3 for n, p in enumerate(most)}
+    new = lambda i: len(i) > 11 and i[11] > now - 7 * 86400
+    return sorted(ok, key=lambda i: (score(i, popular) + (10 if new(i) else 0), i[0]), reverse=True), new
+
+def tag_line(player=None, clubs=(), competition=None):
+    """@ mentions, only for accounts listed in handles.json."""
+    h = json.loads((ROOT / "social" / "handles.json").read_text())
+    names = [h["ace"], h["players"].get(player)]
+    if len(clubs) <= 2: names += [h["clubs"].get(c) for c in clubs]
+    names.append(h["other"].get(competition))
+    return " ".join("@" + n for n in names if n)
 
 def photo(cert):
     from PIL import Image
@@ -137,7 +155,7 @@ def stats(data):
 def words(n):
     return f"{n / 1e6:.1f} million" if n >= 1e6 else f"{n:,}"
 
-def screen(im, name, top, height):
+def screen(im, name, top, height, cx=W // 2):
     """A screenshot of the site, framed like a phone."""
     from PIL import Image, ImageDraw
     shot = Image.open(ROOT / "social" / "intro" / f"{name}.jpg").convert("RGBA")
@@ -148,7 +166,7 @@ def screen(im, name, top, height):
     mask = Image.new("L", shot.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, shot.width - 1, height - 1), 24, fill=255)
     phone.paste(shot, (m, m), mask)
-    im.paste(phone, ((W - phone.width) // 2, top), phone)
+    im.paste(phone, (cx - phone.width // 2, top), phone)
 
 def slide(title, lines, shot=None):
     im, d = canvas()
@@ -157,7 +175,9 @@ def slide(title, lines, shot=None):
     for line in lines:
         centre(d, y, line, 36, NAVY, weight=600, width=90)
         y += 48
-    if shot: screen(im, shot, y, 1130 - y)
+    names = [shot] if isinstance(shot, str) else list(shot or ())
+    for n, name in enumerate(names):
+        screen(im, name, y, 1130 - y, W * (2 * n + 1) // (2 * len(names)))
     footer(d)
     return im, d
 
@@ -181,9 +201,21 @@ def intro_slides(slabs, st):
     centre(d, 930, "The older certs should take a few more weeks.", 34, NAVY, weight=600, width=90)
     centre(d, 980, "That is an estimate. New certs are added as ACE issues them.", 34, NAVY, weight=600, width=90)
     out.append(im)
-    out.append(slide("MISSING YOUR SLAB?",
-        ["Search by player, club, set or cert number.", "Not there yet? Tap Submit a cert",
-         "and it jumps the queue."], "tb-slab")[0])
+    out.append(slide("FOR SALE",
+        ["Slabs listed on eBay UK, with the asking price", "or current bid when last checked.",
+         "Filter by price, player, club or set."], "f-sale")[0])
+    out.append(slide("SOLD",
+        ["Sales matched to a slab by its cert number.", "Just started, and not every sale.",
+         "More go up as we find them."], "f-sold")[0])
+    out.append(slide("FIND ANY CARD",
+        ["Filter by grade, subgrades, autographs,", "relics, serial numbers, 1 of 1s,",
+         "competition and more."], "f-filters")[0])
+    out.append(slide("CLUBS, PLAYERS, SETS",
+        ["Browse by club or country, player or set,", "with stats for the whole gallery.",
+         "Some clubs are worked out, so a few are wrong."], ("f-clubs", "f-players"))[0])
+    out.append(slide("MAKE IT YOURS",
+        ["Both sides and zoom. Save it, mark it owned, share it.", "Make an image to post.",
+         "Missing a slab? Submit its cert number."], "tb-slab")[0])
     return out
 
 def intro_caption(st):
@@ -197,11 +229,13 @@ def intro_caption(st):
         f"The earliest football cert found is #{FIRST_FOUND}.", "",
         f"Still to look at: about {words(st['left'])} older cert numbers. About {st['pc']}% of the range is done. "
         "The rest should take a few more weeks (an estimate).", "",
+        "On the site: for sale and sold prices from eBay UK, clubs, players, sets and stats, filters for autographs, "
+        "serial numbers and subgrades, save and mark slabs you own, and make your own images.", "",
         "Swipe for a look, then search for your player (link in bio). Missing your slab? Submit the cert on the site.", "",
         CODE_LINE, "Not run or endorsed by ACE Grading.", "",
-        TAGS])
+        tag_line(), "", TAGS])
 
-def caption(player, set_name, number, grade, version, is_new):
+def caption(player, set_name, number, grade, version, is_new, tags):
     label = "Authentic" if grade == "A" else f"ACE {grade}"
     lines = [f"{'New in the gallery' if is_new else 'From the gallery'}: {player}, {label}",
              set_name + (f" #{number}" if number else "")]
@@ -209,7 +243,7 @@ def caption(player, set_name, number, grade, version, is_new):
     lines += ["", "Search the gallery on Top Bins Slabs (link in bio).", "",
               CODE_LINE,
               "Unofficial fan archive, not run or endorsed by ACE Grading.", "",
-              TAGS]
+              tags, "", TAGS]
     return "\n".join(lines)
 
 def save(pictures, post):
@@ -222,7 +256,7 @@ def save(pictures, post):
 
 def make_intro(data):
     slabs, players = [], set()
-    for it in pick(data, [], 0)[0]:     # three of the rarest, one per player
+    for it in pick(data, [], time.time())[0]:     # three of the rarest, one per player
         if it[1] in players: continue
         try: slabs.append(photo(it[0])); players.add(it[1])
         except OSError as e: print(f"cert {it[0]}: no photo ({e})")
@@ -235,16 +269,18 @@ def make():
     OUT.mkdir(parents=True, exist_ok=True)
     posted = history()
     if not posted: return make_intro(data)
-    ranked, is_new = pick(data, posted, time.time())
+    ranked, new = pick(data, posted, time.time())
     for it in ranked[:20]:            # a few have no photo on ACE; try the next one
         try: slab = photo(it[0]); break
         except OSError as e: print(f"cert {it[0]}: no photo ({e})")
     else: sys.exit("No slab with a photo to post")
     cert, player, si, number, _, grade = it[:6]
-    set_name = data["sets"][si][0]
+    set_name, competition = data["sets"][si][0], data["sets"][si][3]
+    is_new = new(it)
+    tags = tag_line(player, [c for c in it[8]], competition)
     version = (it[10][1] if it[10] and len(it[10]) > 1 else "") or ""
     save([draw_post(slab, player, set_name, grade, version, is_new)],
-         {"cert": cert, "player": player, "caption": caption(player, set_name, number, grade, version, is_new)})
+         {"cert": cert, "player": player, "caption": caption(player, set_name, number, grade, version, is_new, tags)})
 
 def host(token):
     """Meta hands out two kinds of token; each has its own address."""

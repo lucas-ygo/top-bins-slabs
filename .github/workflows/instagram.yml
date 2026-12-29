@@ -5,10 +5,13 @@
 name: instagram
 on:
   schedule:
-    # UTC (UK time in winter): morning, lunchtime, early evening. GitHub can start these late.
-    - cron: "17 8 * * *"
-    - cron: "37 12 * * *"
-    - cron: "37 17 * * *"
+    # UK time, summer and winter. A few minutes early because GitHub often starts late.
+    - cron: "52 11 * * *"
+      timezone: "Europe/London"
+    - cron: "22 16 * * *"
+      timezone: "Europe/London"
+    - cron: "52 20 * * *"
+      timezone: "Europe/London"
   workflow_dispatch: {}
 permissions:
   contents: write
