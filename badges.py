@@ -5,8 +5,8 @@ import io, json, os, re, shutil, unicodedata, urllib.request
 from PIL import Image
 
 REMOVED = set()
-LEAGUES = "eng.1 eng.2 eng.3 eng.4 esp.1 ger.1 fra.1 ita.1 por.1 ned.1 fifa.world uefa.nations".split()
-NAMES = {"Ajax": "Ajax Amsterdam", "Bournemouth": "AFC Bournemouth"}  # our name -> ESPN's
+LEAGUES = "eng.1 eng.2 eng.3 eng.4 esp.1 ger.1 fra.1 ita.1 por.1 ned.1 fifa.world uefa.nations sco.1 usa.1 eng.5 esp.2 ger.2 ita.2".split()
+NAMES = {"Ajax": "Ajax Amsterdam", "Bournemouth": "AFC Bournemouth", "Inter Milan": "Internazionale"}  # our name -> ESPN's
 
 def fold(s):
     return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()

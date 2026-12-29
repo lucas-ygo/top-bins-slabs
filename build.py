@@ -143,6 +143,39 @@ def club_of(name, st):
     return ""
 
 
+# Squads outside the Premier League (squads.py, from ESPN's rosters): used only where nothing above places the card.
+SQ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "squads.json")
+SQUADS = json.load(open(SQ, encoding="utf-8")) if os.path.exists(SQ) else {}
+LEAGUES = {"EFL": "eng.2 eng.3 eng.4", "La Liga": "esp.1", "Bundesliga": "ger.1", "Serie A": "ita.1", "Ligue 1": "fra.1", "MLS": "usa.1",
+           "Scottish football": "sco.1", "UEFA club football": "esp.1 ger.1 ita.1 fra.1 por.1 ned.1 sco.1"}
+SQUAD_CLUBS = {}
+for v in SQUADS.values():
+    for rows in v.values():
+        for r in rows:
+            SQUAD_CLUBS[" ".join(words(re.sub(r" (FC|AFC)$", "", r[2])))] = r[2]
+WHO = {}      # (season, league) -> {name words: clubs}
+for year, v in SQUADS.items():
+    for lg, rows in v.items():
+        m = WHO.setdefault((year, lg), {})
+        for shown, full, club in rows:
+            for n in (shown, full):
+                m.setdefault(frozenset(words(n)), set()).add(club)
+
+
+def squad_club(name, st):
+    """The club for a player outside the Premier League data: only a whole-name match (two words or more) at one club."""
+    comp, y = st[3], st[1]
+    team = SQUAD_CLUBS.get(" ".join(words(re.sub(r" (FC|F\.C\.|AFC|A\.F\.C\.)$", "", name, flags=re.I))))
+    if team:
+        return team                  # a club crest or team card
+    w = frozenset(words(name))
+    if comp not in LEAGUES or not y or len(w) < 2 or name in SKIP or re.search(r"LOST ROOKIES|SELECAO|LEGEND|HERITAGE", st[0], re.I):
+        return ""
+    ys = [y[:4]] if "-" in y else [str(int(y) - 1), y]
+    hits = {c for yr in ys for lg in LEAGUES[comp].split() for c in WHO.get((yr, lg), {}).get(w, ())}
+    return hits.pop() if len(hits) == 1 else ""
+
+
 def maker(s):
     if "PANINI" in s: return "Panini"
     if "TOPPS" in s or "MERLIN" in s or "BOWMAN" in s: return "Topps"
@@ -189,7 +222,7 @@ for r in csv.DictReader(open(SRC, encoding="utf-8")):
     ids = [players.setdefault(k, len(players)) for k in ks]
     st = sets[s]
     # club: 1 = named in the set, 2 = worked out from player and season
-    cl = [st[4]] if st[4] else sorted({x for x in (club_of(k, st) for k in ks) if x})
+    cl = [st[4]] if st[4] else sorted({x for x in (club_of(k, st) or squad_club(k, st) for k in ks) if x})
     if c in CERT_CLUB:
         cl = CERT_CLUB[c] if isinstance(CERT_CLUB[c], list) else [CERT_CLUB[c]]
     src = 0 if not cl else 1 if st[4] else 2
