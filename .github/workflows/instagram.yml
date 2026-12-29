@@ -40,6 +40,7 @@ jobs:
           name: preview
           path: |
             social/out/slide*.jpg
+            social/out/story.jpg
             social/out/post.json
       - name: Check the token (posts nothing)
         if: env.LIVE != 'true' && env.HAS_TOKEN == 'true'
@@ -61,13 +62,14 @@ jobs:
             git -C ../sp rm -rfq --ignore-unmatch .
             echo "[]" > ../sp/posted.json
           fi
-          for f in social/out/slide*.jpg; do cp "$f" "../sp/$GITHUB_RUN_ID-$(basename "$f")"; done
+          for f in social/out/*.jpg; do cp "$f" "../sp/$GITHUB_RUN_ID-$(basename "$f")"; done
           git -C ../sp add -A
           git -C ../sp commit --quiet -m "Picture for today's post"
           git -C ../sp push --quiet origin social-posts
           base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git -C ../sp rev-parse HEAD)"
           urls=""
           for f in social/out/slide*.jpg; do urls="$urls $base/$GITHUB_RUN_ID-$(basename "$f")"; done
+          if [ -f social/out/story.jpg ]; then urls="$urls $base/$GITHUB_RUN_ID-story.jpg"; fi
           echo "IMAGE_URLS=$urls" >> "$GITHUB_ENV"
       - name: Post it
         if: env.LIVE == 'true'
