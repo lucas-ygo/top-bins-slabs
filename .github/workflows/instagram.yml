@@ -35,7 +35,11 @@ jobs:
             git show FETCH_HEAD:posted.json > social/out/posted.json
           fi
       - run: python social/post.py make
+      - name: Nothing to do if this slot was already posted
+        run: if [ -f social/out/skip ]; then echo "SKIP=true" >> "$GITHUB_ENV"; fi
       - uses: actions/upload-artifact@v4
+        if: hashFiles('social/out/post.json') != ''
+
         with:
           name: preview
           path: |
@@ -43,14 +47,14 @@ jobs:
             social/out/story.jpg
             social/out/post.json
       - name: Check the token (posts nothing)
-        if: env.LIVE != 'true' && env.HAS_TOKEN == 'true'
+        if: env.LIVE != 'true' && env.HAS_TOKEN == 'true' && env.SKIP != 'true'
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: |
           python social/post.py check
           python social/post.py music
       - name: Put the picture where Instagram can fetch it
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.SKIP != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -72,18 +76,18 @@ jobs:
           if [ -f social/out/story.jpg ]; then urls="$urls $base/$GITHUB_RUN_ID-story.jpg"; fi
           echo "IMAGE_URLS=$urls" >> "$GITHUB_ENV"
       - name: Post it
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.SKIP != 'true'
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python social/post.py publish $IMAGE_URLS
       - name: Remember what was posted
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.SKIP != 'true'
         run: |
           cp social/out/posted.json ../sp/posted.json
           git -C ../sp commit --quiet -am "Posted"
           git -C ../sp push --quiet origin social-posts
       - name: Keep the token fresh
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.SKIP != 'true'
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python social/post.py refresh
