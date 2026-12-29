@@ -103,14 +103,16 @@ SKIP = {"RONALDO", "RAUL"}  # the Brazilian and the Real Madrid striker, not Cri
 # Same words, different person: the season data's full names matched a legend or another player.
 NOT_AT = {("JOAO NEVES", "Everton"), ("ROBERTO CARLOS", "Wolverhampton Wanderers"), ("XAVI", "Tottenham Hotspur")}
 # Checked by eye on the slab photo.
-CERT_CLUB = {"1734069": "Real Madrid", "1562299": "Manchester United", "1516839": "Manchester United",
+CERT_CLUB = {"1734062": "Real Madrid", "1739225": "Newcastle United", "1218919": "Liverpool", "1488008": "Tottenham Hotspur",
+             "1561643": "Tottenham Hotspur", "1696224": "Manchester United", "1746428": "Manchester United",
+             "1734069": "Real Madrid", "1562299": "Manchester United", "1516839": "Manchester United",
              "1562479": "Benfica", "1509801": "Benfica","1610518": "Leeds United", "1702365": "Leeds United", "1723102": "Leeds United", "1549156": "Leeds United",
              "1498236": "Barcelona", "1613606": "Liverpool", "1438669": "Liverpool", "1577936": "Liverpool", "1487770": "Liverpool"}
 # Throwback kits, national-team pairs and other cards the season data gets wrong, checked by eye (28 Dec 2026).
 for clubs_, certs in [
     (["Leeds United"], "1733380 1461869 1461864 1439653 1459262 1685984 1702359 1511295 1511294 1511293 1511292 1511291 1723117 1456627 1439652"),
     (["Coventry City"], "1740129"), (["Southampton"], "1753504 1714213 1682173 1659180 1653822 1653814 1652315 1523983 1486615"),
-    (["Liverpool"], "1801151 1548842"), (["Marseille"], "1550291 1464897"), (["Tottenham Hotspur"], "1706873 1424668"),
+    (["Liverpool"], "1801151 1548842"), (["Marseille"], "1550291 1464897"), (["Tottenham Hotspur"], "1706873 1424668"), ([], "1410982"),
     (["Sevilla"], "1524222"), (["Borussia Dortmund"], "1459204"), (["Liverpool", "Manchester City", "Real Madrid"], "1661617"),
     ([], "1416228 1733831 1731897 1731896 1726266 1701150 1676315 1664907 1658044 1651104 1585319 1554579 1460565")]:
     for c in certs.split():
