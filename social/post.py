@@ -280,7 +280,8 @@ def make():
     tags = tag_line(player, [c for c in it[8]], competition)
     version = (it[10][1] if it[10] and len(it[10]) > 1 else "") or ""
     save([draw_post(slab, player, set_name, grade, version, is_new)],
-         {"cert": cert, "player": player, "caption": caption(player, set_name, number, grade, version, is_new, tags)})
+         {"cert": cert, "player": player, "caption": caption(player, set_name, number, grade, version, is_new, tags),
+          "tags": [t.lstrip("@") for t in tags.split()]})
 
 def host(token):
     """Meta hands out two kinds of token; each has its own address."""
@@ -327,6 +328,26 @@ def music():
         except SystemExit as e:
             print(f"Music {song or '(trending)'}: {e}")
 
+# where each tag sits on the picture (across, down): player and club on the card, the rest near it
+SPOTS = [(0.50, 0.28), (0.50, 0.66), (0.36, 0.52), (0.64, 0.52), (0.50, 0.44)]
+
+def photo_tags(names):
+    return json.dumps([{"username": n, "x": x, "y": y} for n, (x, y) in zip(names, SPOTS)])
+
+def with_tags(make_container, params, names):
+    """Tag the picture itself. Instagram refuses the lot if one account cannot be tagged, so fall
+    back to ACE alone, then to no tags, rather than miss the post."""
+    for some in (names, names[:1]):
+        if not some: break
+        try:
+            box = make_container({**params, "user_tags": photo_tags(some)})
+            print("Photo tags: " + " ".join("@" + n for n in some))
+            return box
+        except SystemExit as e:
+            print(f"::warning::Could not tag {' '.join(some)}: {e}")
+    print("::warning::Posting without photo tags")
+    return make_container(params)
+
 def api(path, token, params=None, post=False):
     q = urllib.parse.urlencode({**(params or {}), "access_token": token})
     req = urllib.request.Request(f"{host(token)}/{path}", data=q.encode()) if post else f"{host(token)}/{path}?{q}"
@@ -350,11 +371,13 @@ def publish(*image_urls):
             time.sleep(5)
         sys.exit("Instagram was still processing the image after 150 seconds")
     if len(image_urls) == 1:
-        box = container({"image_url": image_urls[0], "caption": post["caption"]})
+        box = with_tags(container, {"image_url": image_urls[0], "caption": post["caption"]}, post.get("tags", []))
     else:       # a swipeable carousel
         parts = [container({"image_url": u, "is_carousel_item": "true"}) for u in image_urls]
         box = container({"media_type": "CAROUSEL", "children": ",".join(parts), "caption": post["caption"]})
-    api(f"{uid}/media_publish", token, {"creation_id": box}, post=True)
+    media = api(f"{uid}/media_publish", token, {"creation_id": box}, post=True)["id"]
+    try: print("Instagram shows: " + json.dumps(api(media, token, {"fields": "permalink,user_tags"})))
+    except SystemExit as e: print(f"Could not read the tags back: {e}")
     posted = history() + [{"cert": post["cert"], "player": post["player"],
                            "date": datetime.date.today().isoformat()}]
     (OUT / "posted.json").write_text(json.dumps(posted, ensure_ascii=False, indent=1))
