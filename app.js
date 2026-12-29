@@ -188,6 +188,8 @@ const phone=matchMedia("(max-width:860px)");
 function place(){const t=$("#tools"),bar=$(".bar .wrap");
   if(phone.matches)t.prepend($("#sort"),$("#size"));else{bar.insertBefore($("#sort"),$("#fbtn"));bar.insertBefore($("#size"),$("#fav"))}}
 phone.addEventListener("change",place);place();
+/* easter eggs: little notes on particular slabs, only seen when the slab is opened */
+const EGGS={1659564:"The first football card the creator of this site ever owned."};
 function detail(i){
   const it=typeof i==="number"&&i>=0?view[i]:null;if(!it)return;cur=i;
   const S=it.set,same=D.filter(x=>x.s===it.s&&it.no&&x.no===it.no&&x.p.join()===it.p.join());
@@ -196,7 +198,7 @@ function detail(i){
   const d=$("#lb");
   d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i<view.length-1?"":" disabled"}>›</button><span>${fmt(i+1)} of ${fmt(view.length)}</span><button data-x>Close</button></div>
   <div class="lb"><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><div>
-  <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
+  <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}${EGGS[it.c]?`<p class="egg">🥚 ${EGGS[it.c]}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||lastListed(it)||"Not listed that we know of"}</dd>${soldRows(it)}${histRows(it)}</dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>

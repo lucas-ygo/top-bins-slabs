@@ -70,6 +70,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:7px 10px;margin:14
 .lnk{padding:0;border:0;background:none;color:var(--card);text-decoration:underline;text-align:left}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts>*{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--chalk);font-weight:600;text-decoration:none}.acts .main{background:var(--card);border-color:var(--card);color:var(--ink)}
 .note{margin:12px 0 0;font-size:14px;color:var(--soft)}
+.egg{margin:8px 0 0;padding:8px 12px;border:2px dashed currentColor;border-radius:10px;font-size:14px;font-weight:600}
 .ctl{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:8px 12px;background:var(--deep)}.ctl button{min-width:48px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;padding:0 14px}.ctl :last-child{margin-left:auto}
 @media(min-width:861px){#fbtn,#size{display:none}}
 @media(max-width:860px){
