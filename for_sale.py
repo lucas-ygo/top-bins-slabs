@@ -35,21 +35,28 @@ def read_certs(rows):
     if not exe.exists():
         subprocess.run(["swiftc", "-O", str(D.REPO / "ocr.swift"), "-o", str(exe)], check=True)
 
+    refused = []                                # eBay said no: ask for nothing more this run
+
     def fetch(r):
         p = img / f"{r['id']}.jpg"
         if not p.exists():
+            if refused:
+                return None
             try:
                 u = r["img"].rsplit("/", 1)[0] + "/s-l1600.jpg"
                 p.write_bytes(urllib.request.urlopen(u, timeout=30, context=D.CTX).read())
+                time.sleep(2)
             except Exception as e:
                 D.log(f"photo {r['id']}: {type(e).__name__}")
+                if getattr(e, "code", None) in (403, 429, 503):
+                    refused.append(e.code)
+                    D.log(f"eBay refused (HTTP {e.code}): no more photos this run")
                 return None
         return p
 
     for n in range(0, len(todo), 100):
         batch = todo[n:n + 100]
-        with ThreadPoolExecutor(4) as ex:
-            paths = [p for p in ex.map(fetch, batch) if p]
+        paths = [p for p in map(fetch, batch) if p]     # one at a time
         outs = ThreadPoolExecutor(4).map(lambda ps: subprocess.run([str(exe), *map(str, ps)], capture_output=True, text=True).stdout,
                                          [paths[i::4] for i in range(4) if paths[i::4]])
         for line in "".join(outs).splitlines():
