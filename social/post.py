@@ -392,7 +392,9 @@ def publish(*image_urls):
     if len(image_urls) == 1:
         box = with_tags(container, {"image_url": image_urls[0], "caption": post["caption"]}, post.get("tags", []))
     else:       # a swipeable carousel
-        parts = [container({"image_url": u, "is_carousel_item": "true"}) for u in image_urls]
+        item = lambda u: {"image_url": u, "is_carousel_item": "true"}
+        parts = [with_tags(container, item(image_urls[0]), post.get("tags", []))]      # tags go on the first picture
+        parts += [container(item(u)) for u in image_urls[1:]]
         box = container({"media_type": "CAROUSEL", "children": ",".join(parts), "caption": post["caption"]})
     media = api(f"{uid}/media_publish", token, {"creation_id": box}, post=True)["id"]
     try: print("Instagram shows: " + json.dumps(api(media, token, {"fields": "permalink,user_tags"})))

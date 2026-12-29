@@ -14,6 +14,10 @@ To stop posting, change `IG_LIVE` to anything else. The token lasts 60 days; eac
 to extend it, and a failed run means GitHub emails the owner.
 What has been posted is in `posted.json` on the `social-posts` branch.
 
+## One-off posts
+
+Put `slide1.jpg`... and `post.json` in `social/custom/<name>/`, then run the workflow with `custom` set to `<name>`.
+
 ## Which slabs go first
 
 ACE 10s only. A chased player, then a low serial number, autograph, patch or rookie card and four perfect subgrades,

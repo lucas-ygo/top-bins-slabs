@@ -12,7 +12,11 @@ on:
       timezone: "Europe/London"
     - cron: "52 20 * * *"
       timezone: "Europe/London"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      custom:
+        description: "Folder in social/custom to post once, instead of the next slab"
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -34,7 +38,15 @@ jobs:
             git fetch --quiet --depth 1 origin social-posts
             git show FETCH_HEAD:posted.json > social/out/posted.json
           fi
-      - run: python social/post.py make
+      - name: Make the post
+        env:
+          CUSTOM: ${{ inputs.custom }}
+        run: |
+          if [ -n "$CUSTOM" ]; then
+            cp "social/custom/$CUSTOM"/slide*.jpg "social/custom/$CUSTOM/post.json" social/out/
+          else
+            python social/post.py make
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: preview
