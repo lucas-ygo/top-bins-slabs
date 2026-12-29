@@ -135,8 +135,13 @@ def host(token):
 def account(token):
     """The id of the Top Bins account. Stops if the token is for any other account."""
     if token.startswith("EAA"):
-        pages = api("me/accounts", token, {"fields": "instagram_business_account{id,username}", "limit": 100})
-        found = [p["instagram_business_account"] for p in pages["data"] if "instagram_business_account" in p]
+        try:     # Meta's newer "unified login" lists the accounts it was given here
+            found = api("me/assigned_instagram_accounts", token, {"fields": "id,username"})["data"]
+        except SystemExit:
+            found = []
+        if not found:          # older style: accounts hang off Facebook Pages
+            pages = api("me/accounts", token, {"fields": "instagram_business_account{id,username}", "limit": 100})
+            found = [p["instagram_business_account"] for p in pages["data"] if "instagram_business_account" in p]
     else:
         me = api("me", token, {"fields": "user_id,username"})
         found = [{"id": me["user_id"], "username": me["username"]}]
