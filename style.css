@@ -336,3 +336,8 @@ nav button[data-v="gallery"]{justify-content:flex-end;gap:3px;padding-bottom:5px
 nav button[data-v="gallery"] svg{box-sizing:border-box;width:56px;height:56px;margin-top:-26px;padding:13px;border-radius:50%;background:#ffcc1a;color:#17244a;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 }
 @media(max-width:860px){#cmpbar{bottom:calc(96px + env(safe-area-inset-bottom))}}
+
+/* "Get the app", next to Submit a cert */
+.totrow .sub-btn[hidden]{display:none}.totrow .tot{flex:1 1 100%}.totrow{justify-content:flex-start}
+@media(min-width:861px){.totrow .tot{flex:1 1 auto}}
+#ioshow{width:min(92vw,360px);height:auto;margin:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--deep);color:var(--chalk)}

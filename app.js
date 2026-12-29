@@ -523,6 +523,16 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   NEWEST=D.reduce((m,x)=>Math.max(m,x.ad),0);setCols();lists();scanBar(sc);restoreView();saleTab();soldTab();$('nav [data-v="sale"]').hidden=!SALE.size&&!SOLD.size;document.querySelectorAll('.market [data-v="sales"]').forEach(b=>b.hidden=!SOLD.size);apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
+/* "Get the app": only for people who haven't installed it. Android browsers say when they can install it;
+   iPhones have no such prompt, so they get the two steps instead. */
+{const btn=$("#install"),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  let offer=null;
+  if(!app){if(ios)btn.hidden=false;
+    addEventListener("beforeinstallprompt",e=>{e.preventDefault();offer=e;btn.hidden=false});
+    addEventListener("appinstalled",()=>btn.hidden=true)}
+  btn.addEventListener("click",async()=>{if(!offer){$("#ioshow").showModal();return}
+    offer.prompt();await offer.userChoice;offer=null;btn.hidden=true})}   /* the browser only lets us ask once per visit */
 /* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it
    and the daily update adds it if it turns out to be football. */
 const LEADS="ygo-slab-leads-de80f655be";
