@@ -63,9 +63,9 @@ function lastListed(it){const h=LAST[it.c],ask=h&&h[1].filter(x=>!isBundle(it,x[
   return `Last seen listed at ${gbp(Math.min(...ask))} on ${new Date(h[0]*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}<small class="epn">An asking price, not a sale.</small>`}
 const seenNote=l=>l.u?" (seen earlier, may have sold)":"";
 /* recorded eBay UK sales. Plain links: no partner tag on sold listings. */
-const soldURL=s=>`https://www.ebay.co.uk/itm/${encodeURIComponent(s.id)}`;
+const soldURL=s=>s.u||`https://www.ebay.co.uk/itm/${encodeURIComponent(s.id)}`;
 const day=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-const soldHow=s=>s.ty==="auction"?"Auction":s.ty==="offer"?"Best Offer listing, may have gone for less":s.ty==="paid"?"Best Offer accepted":"Buy It Now";
+const soldHow=s=>s.ty==="buyer"?"Accepted offer, reported by the buyer. Includes buyer protection, not postage":s.ty==="auction"?"Auction":s.ty==="offer"?"Best Offer listing, may have gone for less":s.ty==="paid"?"Best Offer accepted":"Buy It Now";
 function soldRows(it){const a=SOLD.get(it.c);return a?`<dt>Sold</dt><dd>${a.map(s=>`${s.n?"Bundle of cards: ":""}${gbp(s.p)} on ${day(s.d)}<small class="epn">${soldHow(s)}. <a href="${esc(soldURL(s))}" target="_blank" rel="noopener noreferrer">View sold listing</a></small>`).join("")}</dd>`:""}
 function soldTab(){
   const w=fold($("#soldq").value).split(/\s+/).filter(Boolean),all=[];

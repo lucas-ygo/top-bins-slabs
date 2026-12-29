@@ -6,7 +6,7 @@ title, the same checks as for_sale.py. Sales add up over time, because eBay remo
 
   python3 sold.py raw.json [--known-only]
 raw.json: [{"id", "t" (title), "p" (GBP), "d" (YYYY-MM-DD sold), "ty" ("auction", "offer" or "fixed"), "img", "paid" (1 = accepted Best Offer price read off the item page)}]"""
-import fcntl, json, pathlib, subprocess, sys, time
+import datetime, fcntl, json, pathlib, subprocess, sys, time
 
 import daily_update as D
 import for_sale as F
@@ -37,6 +37,11 @@ def publish(found):
             D.sync()
             sales = {x["id"]: x for x in read("sales.json")["a"]}
             sales.update({x["id"]: x for x in found})
+            # a sale a buyer told us about (id "buyer-<cert>") gives way to the same sale read from eBay
+            for x in found:
+                b = sales.get(f"buyer-{x['c']}")
+                if b and abs((datetime.date.fromisoformat(x["d"]) - datetime.date.fromisoformat(b["d"])).days) <= 3:
+                    del sales[b["id"]]
             write("sales.json", {"t": int(time.time()), "a": sorted(sales.values(), key=lambda x: x["d"], reverse=True)})
             # a listing we only remember from an earlier check, now known sold, leaves For sale
             live = read("listings.json")
