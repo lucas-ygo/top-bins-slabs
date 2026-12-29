@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://collectible-images.ams3.cdn.digitaloceanspaces.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2913d">
+<link rel="stylesheet" href="style.css?v=2913e">
 </head>
 <body>
 <header class="top">
@@ -24,6 +24,7 @@
     <nav id="nav" aria-label="Main">
       <button data-v="gallery"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M8 12h8v5H8z"/></svg>Gallery</button>
       <button data-v="sale"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.500" cy="8.500" r="1"/></svg>For sale</button>
+      <button data-v="sales" hidden><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg>Sold</button>
       <button data-v="clubs"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/></svg>Clubs</button>
       <button data-v="players"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>Players</button>
       <button data-v="sets"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3.5"/></svg>More</button>
@@ -58,6 +59,7 @@
   </div>
 </section>
 <section id="v-sale" class="view" hidden><div class="wrap page"><h2>For sale</h2><p class="sub">Football slabs listed on eBay UK. <b>Buy It Now</b> shows the asking price and <b>Auction</b> shows the current bid when we checked. Neither is a sold price, and a listing may have gone since we checked. <span id="swhen"></span></p><div class="srow"><input id="saleq" type="search" placeholder="Player, club, set or cert" aria-label="Search listings" autocomplete="off"></div><div id="spicks" role="group" aria-label="Quick filters"></div><div class="srow"><button type="button" id="srefbtn" aria-expanded="false" aria-controls="sref">Refine</button><select id="ssort" aria-label="Sort listings"><option value="add">Recently added</option><option value="new">Newest cert first</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="gh">Grade, high to low</option><option value="name">Name A to Z</option></select></div><div id="sref" hidden></div><div id="sact"></div><p id="scount" class="sub" aria-live="polite"></p><p class="epn epbar">As an eBay Partner, I may be compensated if you make a purchase.</p><div id="sgrid"></div></div></section>
+<section id="v-sales" class="view" hidden><div class="wrap page"><h2>Sold</h2><p class="sub">ACE football slabs sold on eBay UK, matched by the cert number in the photo. This is not every sale, and a Best Offer sale may have gone for less than shown. <span id="soldwhen"></span></p><div class="srow"><input id="soldq" type="search" placeholder="Player, club, set or cert" aria-label="Search sales" autocomplete="off"><select id="soldsort" aria-label="Sort sales"><option value="new">Newest first</option><option value="hi">Price, high to low</option><option value="lo">Price, low to high</option></select></div><p id="soldcount" class="sub" aria-live="polite"></p><div id="xgrid"></div></div></section>
 <section id="v-clubs" class="view" hidden><div class="wrap page"><h2>Clubs</h2><p class="sub">Clubs and countries. Some are worked out from the player and season, so a few will be wrong. Tap one to see its slabs.</p><input id="cq" type="search" placeholder="Find a club or country" aria-label="Find a club or country" autocomplete="off"><div id="clist" class="list"></div></div></section>
 <section id="v-players" class="view" hidden><div class="wrap page"><h2>Players</h2><p class="sub">Counted from the slabs in this gallery. Cards with two or more players count for each one.</p><input id="pq" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"><div id="plist" class="list"></div></div></section>
 <section id="v-sets" class="view" hidden><div class="wrap page"><div class="subnav" role="group" aria-label="More"><button type="button" data-v="sets" aria-current="page">Sets</button><button type="button" data-v="stats">Stats</button><button type="button" data-v="about">About</button></div><h2>Sets</h2><p class="sub">Tap a set to see its slabs.</p><input id="sq" type="search" placeholder="Find a set" aria-label="Find a set" autocomplete="off"><div id="slist" class="list"></div></div></section>
@@ -68,7 +70,7 @@
   <h3>eBay links</h3><p>As an eBay Partner, I may be compensated if you make a purchase. This covers the links to live eBay UK listings, and is separate from the ACE code.</p>
   <h3>What is in it</h3><p id="scope"></p>
   <h3>What is missing</h3>
-  <ul><li><b>Sold prices.</b> None. The For sale tab shows asking prices for live eBay UK listings we have found, and each slab links to sold listings so you can check for yourself.</li>
+  <ul><li><b>Sold prices.</b> Only the eBay UK sales our checks have found. A Best Offer sale may have gone for less than shown. The For sale tab shows asking prices, not sales.</li>
   <li><b>Subgrades and versions.</b> These are added a few at a time from ACE’s cert pages. If a slab has none yet, its cert page does.</li>
   <li><b>Clubs and competitions.</b> ACE’s data does not give a club. Where a set is not for one club, we work out the likely club from the player and the season, so some will be wrong, mainly after January transfers. <span id="nclub"></span> slabs have a club so far. Most EFL cards and many older players do not.</li>
   <li><b>Player pictures.</b> Headshots are freely licensed photos from Wikimedia Commons (<a href="credits.html">photo credits</a>). Where there is none, a face cut from the card photos is used, or initials. A few could be wrong. Club crests come from ESPN’s public team lists. They are trademarks of the clubs, shown only to help you find a club.</li>
@@ -84,8 +86,8 @@
 <dialog id="submit" aria-labelledby="subh"><form id="certform" autocomplete="off" novalidate><h3 id="subh">Submit a cert</h3><p>Know an ACE football card we’re missing? Send its cert number and our scanner will check it.</p><input id="certin" inputmode="numeric" maxlength="7" placeholder="e.g. 1819322" aria-label="ACE cert number"><p id="certmsg" role="status"></p><div class="acts"><button type="submit" class="main">Send</button><button type="button" data-unsubmit>Close</button></div></form></dialog>
 <dialog id="acctd" aria-label="Your account"></dialog>
 <dialog id="zoom" aria-label="Zoomed photo"></dialog>
-<script src="share.js?v=2913d"></script>
-<script src="app.js?v=2913d"></script>
-<script src="account.js?v=2913d"></script>
+<script src="share.js?v=2913e"></script>
+<script src="app.js?v=2913e"></script>
+<script src="account.js?v=2913e"></script>
 </body>
 </html>
