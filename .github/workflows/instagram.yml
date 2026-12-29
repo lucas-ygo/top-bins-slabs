@@ -11,7 +11,12 @@ on:
     - cron: "7,22,37,52 * * * *"
   push:
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "Only make the picture to download; post nothing"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -21,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      LIVE: ${{ vars.IG_LIVE == '1' && secrets.IG_TOKEN != '' }}
+      LIVE: ${{ vars.IG_LIVE == '1' && secrets.IG_TOKEN != '' && !inputs.preview }}
       HAS_TOKEN: ${{ secrets.IG_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
