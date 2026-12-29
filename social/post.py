@@ -154,6 +154,12 @@ def check():
     token = os.environ["IG_TOKEN"].strip()
     account(token)
     print(f"Token OK for @{ACCOUNT} ({'Facebook' if token.startswith('EAA') else 'Instagram'} type)")
+    if not token.startswith("EAA"): return print("Expiry: normally 60 days (Instagram does not report it for a new token)")
+    try:
+        end = api("debug_token", token, {"input_token": token})["data"].get("expires_at")
+        print("Expiry: " + ("never" if end == 0 else str(datetime.datetime.fromtimestamp(end, datetime.timezone.utc)) if end else "not reported"))
+    except SystemExit as e:
+        print(f"Expiry could not be read: {e}")
 
 def api(path, token, params=None, post=False):
     q = urllib.parse.urlencode({**(params or {}), "access_token": token})
