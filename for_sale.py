@@ -8,13 +8,15 @@ the player's name agrees with the listing, checks unknown certs with ACE's API, 
 
   python3 for_sale.py raw.json [--known-only]
 raw.json: [{"id", "t" (title), "p" (GBP, current bid for auctions), "a" (1 = auction), "e" (end, unix), "b" (Buy It Now), "img"}]. --known-only skips the unknown certs.
-Every run replaces listings.json with what is in raw.json, so ended and sold listings drop out."""
+A check only reads a few pages, so a listing it did not see is kept for 2 days, marked "u" (not confirmed: the site
+says so and gives a plain link without the partner tag, because it may have sold). Ended auctions drop out at once."""
 import collections, csv, fcntl, json, pathlib, re, subprocess, sys, time, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import daily_update as D
 
 WORK = D.REPO.parent / "forsale"
+KEEP = 2 * 86400
 CACHE = WORK / "certs_by_listing.json"      # listing id -> cert read off its photo (0 = none found)
 # ACE cert numbers are 6 digits on older slabs, 7 (starting 1) on newer ones
 CERT = re.compile(r"(?<![\d/#])(1\d{6}|[1-9]\d{5})(?![\d/])")
@@ -98,12 +100,26 @@ def add_unknown(rows, certs, have):
         D.publish(new, det, photos)
 
 
+def carried(seen_now):
+    """Listings from earlier checks that this one did not come across."""
+    try:
+        old = json.loads((D.REPO / "listings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    now, keep = time.time(), []
+    for x in old.get("a", []):
+        x.setdefault("s", old.get("t", 0))              # when it was last seen on eBay
+        if x["id"] not in seen_now and now - x["s"] < KEEP and not (x.get("a") and x.get("e", now + 1) < now):
+            keep.append({**x, "u": 1})
+    return keep
+
+
 def write_listings(rows, certs):
     have, out = gallery(), []
     for r in rows:
         c = next((c for c in certs.get(r["id"], []) if c in have and agrees(have[c], r["t"])), 0)
         if c and r.get("p", 0) > 0:
-            row = {"id": r["id"], "t": " ".join(r["t"].split())[:140], "p": round(r["p"], 2), "c": c}
+            row = {"id": r["id"], "t": " ".join(r["t"].split())[:140], "p": round(r["p"], 2), "c": c, "s": int(time.time())}
             if r.get("a"):
                 row["a"] = 1
                 if r.get("e"):
@@ -120,17 +136,18 @@ def write_listings(rows, certs):
                 "cert not a football slab ACE confirms (or number misread)" if not any(c in have for c in found) else
                 "name on the slab does not match the title"] += 1
     D.log(f"left out: {dict(why)}")
-    body = json.dumps({"t": int(time.time()), "a": out}, ensure_ascii=False, separators=(",", ":")) + "\n"
     with open(D.REPO.parent / "git.lock", "w") as gl:
         fcntl.flock(gl, fcntl.LOCK_EX)
         for attempt in range(4):
             D.sync()
+            old = carried({r["id"] for r in rows})      # read after the sync, so it is the latest
+            body = json.dumps({"t": int(time.time()), "a": out + old}, ensure_ascii=False, separators=(",", ":")) + "\n"
             (D.REPO / "listings.json").write_text(body, encoding="utf-8")
             D.git("add", "listings.json")
             D.git("commit", "-q", "-m", f"For sale: {len(out)} eBay UK listings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>")
             try:
                 D.git("push", "-q", "origin", "HEAD:main")
-                return D.log(f"pushed listings.json with {len(out)} listings")
+                return D.log(f"pushed listings.json with {len(out)} listings seen now and {len(old)} kept from earlier")
             except subprocess.CalledProcessError as e:
                 D.log(f"push failed: {(e.stderr or '').strip()[-200:]}")
                 time.sleep(15)
