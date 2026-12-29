@@ -42,7 +42,9 @@ jobs:
         if: env.LIVE != 'true' && env.HAS_TOKEN == 'true'
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-        run: python social/post.py check
+        run: |
+          python social/post.py check
+          python social/post.py music
       - name: Put the picture where Instagram can fetch it
         if: env.LIVE == 'true'
         run: |

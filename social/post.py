@@ -279,6 +279,18 @@ def check():
     except SystemExit as e:
         print(f"Expiry could not be read: {e}")
 
+def music():
+    """Can this key search Instagram's licensed music (needed for songs on Reels)? Posts nothing."""
+    token = os.environ["IG_TOKEN"].strip()
+    uid = account(token)
+    for song in ("Song 2 Blur", "Club Foot Kasabian", "Waka Waka", ""):
+        try:
+            r = api("ig_audio", token, {"audio_type": "music", "user_id": uid, **({"search_query": song} if song else {})})
+            found = r.get("data", r.get("audio", []))
+            print(f"Music {song or '(trending)'}: {len(found)} found. {json.dumps(found[:3])[:600]}")
+        except SystemExit as e:
+            print(f"Music {song or '(trending)'}: {e}")
+
 def api(path, token, params=None, post=False):
     q = urllib.parse.urlencode({**(params or {}), "access_token": token})
     req = urllib.request.Request(f"{host(token)}/{path}", data=q.encode()) if post else f"{host(token)}/{path}?{q}"
@@ -322,4 +334,4 @@ def refresh():
         print("::warning::Instagram returned a new token. Replace the IG_TOKEN secret within 60 days of first making it.")
 
 if __name__ == "__main__":
-    {"make": make, "check": check, "publish": publish, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])
+    {"make": make, "check": check, "music": music, "publish": publish, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])
