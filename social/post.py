@@ -235,6 +235,20 @@ def intro_caption(st):
         CODE_LINE, "Not run or endorsed by ACE Grading.", "",
         tag_line(), "", TAGS])
 
+def draw_story(post_picture):
+    """1080x1920 for the story: the day's post, framed. A story cannot carry a link or reshare the post."""
+    from PIL import Image
+    story = Image.new("RGB", (1080, 1920), BLUE)
+    d = __import__("PIL.ImageDraw", fromlist=["Draw"]).Draw(story)
+    centre(d, 170, "NEW POST", 110, YELLOW, italic=True)
+    d.rectangle((0, 270, 1080, 282), fill=YELLOW)
+    d.rectangle((0, 282, 1080, 290), fill=RED)
+    small = post_picture.resize((1000, 1250), Image.LANCZOS)
+    story.paste(small, (40, 360))
+    centre(d, 1700, "See it on our profile", 56, "#ffffff", weight=800, width=85)
+    centre(d, 1765, "Gallery link in bio", 40, YELLOW, weight=600, width=90)
+    return story
+
 def caption(player, set_name, number, grade, version, is_new, tags):
     label = "Authentic" if grade == "A" else f"ACE {grade}"
     lines = [f"{'New in the gallery' if is_new else 'From the gallery'}: {player}, {label}",
@@ -251,6 +265,8 @@ def save(pictures, post):
     for n, picture in enumerate(pictures, 1):
         picture.save(OUT / f"slide{n}.jpg", quality=92)
     post["slides"] = len(pictures)
+    (OUT / "story.jpg").unlink(missing_ok=True)
+    if len(pictures) == 1: draw_story(pictures[0]).save(OUT / "story.jpg", quality=92)
     (OUT / "post.json").write_text(json.dumps(post, ensure_ascii=False, indent=1))
     print(post["caption"])
 
@@ -357,10 +373,13 @@ def api(path, token, params=None, post=False):
         sys.exit(f"Instagram said no ({e.code}) on {path}: {e.read().decode()[:500].replace(token, '***')}")
 
 def publish(*image_urls):
+    """The pictures for the post, then (if there is one) the story picture."""
     token = os.environ["IG_TOKEN"].strip()
     post = json.loads((OUT / "post.json").read_text())
     uid = account(token)
     print("Posting to @" + ACCOUNT)
+    story_url = image_urls[post["slides"]] if len(image_urls) == post["slides"] + 1 else None
+    image_urls = image_urls[:post["slides"]]
     if len(image_urls) != post["slides"]: sys.exit("Wrong number of pictures")
     def container(params):
         box = api(f"{uid}/media", token, params, post=True)["id"]
@@ -382,6 +401,14 @@ def publish(*image_urls):
                            "date": datetime.date.today().isoformat()}]
     (OUT / "posted.json").write_text(json.dumps(posted, ensure_ascii=False, indent=1))
     print("Posted cert", post["cert"])
+    if story_url:      # the post is already up: a story problem must not fail the run
+        try:
+            params = {"media_type": "STORIES", "image_url": story_url}
+            box = with_tags(container, params, post.get("tags", []))
+            api(f"{uid}/media_publish", token, {"creation_id": box}, post=True)
+            print("Added to the story")
+        except SystemExit as e:
+            print(f"::warning::Posted, but not added to the story: {e}")
 
 def refresh():
     """Extends the 60 day token. A failure here fails the run, so GitHub emails the owner."""
