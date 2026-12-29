@@ -25,7 +25,7 @@ const face=name=>HEADS[name]?`<img class="face" src="heads/${HEADS[name][0]}.web
   :`<span class="face" aria-hidden="true">${esc(name.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>!i||i===a.length-1).join(""))}</span>`;
 let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),owned=new Set(),cols=3;
 try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));owned=new Set(JSON.parse(localStorage.getItem("topBinsOwned")||"[]"));cols=Math.min(4,Math.max(1,+localStorage.getItem("topBinsCols")||3))}catch(e){}
-const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,own:false,q:"",sg:new Set(),r:new Set(),sale:false,sold:false,nw:false};
+const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,own:false,q:"",sg:new Set(),r:new Set(),lb:new Set(),sale:false,sold:false,nw:false};
 /* rare-card filters, read from the version text on ACE's cert page, e.g. "Gold /50 · Pristine Autograph" */
 const RARE=[["auto","Autograph",t=>/\bauto|signature/i.test(t)],["relic","Relic or patch",t=>/relic|memorabilia|patch|jersey|swatch/i.test(t)],
   ["num","Numbered",t=>/\/\d+/.test(t)],["low","/25 or rarer",t=>{const m=/(\d*)\/(\d+)/.exec(t);return !!m&&+m[2]<=25}],
@@ -109,7 +109,7 @@ const tile=it=>`<div class="slab"${ball(it.c)}><button class="open" data-c="${it
 
 function pass(it,skip){
   return (skip==="g"||!F.g.size||F.g.has(it.g))&&(skip==="y"||!F.y||it.set[1]===F.y||(F.y==="none"&&!it.set[1]))&&(skip==="m"||!F.m.size||F.m.has(it.set[2]))
-    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&(!F.own||owned.has(it.c))&&(!F.nw||forYou(it))&&(skip==="mk"||(!F.sale||SALE.has(it.c))&&(!F.sold||SOLD.has(it.c)))&&[...F.sg].every(k=>it.sf.has(k))&&[...F.r].every(k=>it.rf.has(k))&&F.w.every(w=>it.h.includes(w))}
+    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&(!F.own||owned.has(it.c))&&(skip==="lb"||!F.lb.size||F.lb.has(lbOf(it)))&&(!F.nw||forYou(it))&&(skip==="mk"||(!F.sale||SALE.has(it.c))&&(!F.sold||SOLD.has(it.c)))&&[...F.sg].every(k=>it.sf.has(k))&&[...F.r].every(k=>it.rf.has(k))&&F.w.every(w=>it.h.includes(w))}
 /* subgrade and rare-card filters. Both only know slabs whose cert details are in data.json. */
 const SGF=[["all10","All four 10s",s=>s.every(v=>+v===10)],["all9","All 9 or higher",s=>s.every(v=>+v>=9)],
   ...["Surface","Centering","Edges","Corners"].map((n,k)=>["p"+k,n+" 10",s=>+s[k]===10])];
@@ -132,7 +132,7 @@ const PICKS=[["Perfect 10s",()=>F.sg.add("all10"),()=>F.sg.has("all10")],["Gem M
   ["Autographs",()=>F.r.add("auto"),()=>F.r.has("auto")],["1 of 1s",()=>F.r.add("one"),()=>F.r.has("one")],["/25 or rarer",()=>F.r.add("low"),()=>F.r.has("low")],
   ["Relics",()=>F.r.add("relic"),()=>F.r.has("relic")],["World Cup",()=>F.k.add("World Cup"),()=>F.k.has("World Cup")],
   ["New since your last visit",()=>F.nw=true,()=>F.nw,()=>F.nw||D.some(forYou)]];
-const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+F.own+F.sale+F.sold+F.nw+!!F.q.trim();
+const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.lb.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+F.own+F.sale+F.sold+F.nw+!!F.q.trim();
 const pickOn=i=>nFilters()===1&&PICKS[i][2]();
 function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+(owned.size||F.own?`<button type="button" data-owned aria-pressed="${F.own}">✓ Owned (${owned.size})</button>`:"")+(nFilters()||$("#sort").value!=="add"?'<button type="button" data-viewlink>Copy link to this view</button>':"")+PICKS.map((k,i)=>k[3]&&!k[3]()?"":`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
 /* up to nine of what is on screen, named after the filters in use */
@@ -159,7 +159,7 @@ function apply(){
   if(F.p>=0)a.push(["p",P[F.p]]);if(F.s>=0)a.push(["s",SETS[F.s][0]]);
   F.sg.forEach(k=>a.push(["sg:"+k,SGF.find(f=>f[0]===k)[1]]));
   F.r.forEach(k=>a.push(["r:"+k,RARE.find(f=>f[0]===k)[1]]));
-  F.g.forEach(g=>a.push(["g:"+g,"ACE "+g]));F.k.forEach(k=>a.push(["k:"+k,k||"Other"]));F.m.forEach(k=>a.push(["m:"+k,k]));
+  F.g.forEach(g=>a.push(["g:"+g,"ACE "+g]));F.lb.forEach(k=>a.push(["lb:"+k,"Label: "+lbName(k)]));F.k.forEach(k=>a.push(["k:"+k,k||"Other"]));F.m.forEach(k=>a.push(["m:"+k,k]));
   if(F.nw)a.push(["nw","New since your last visit"]);if(F.sale)a.push(["sale","For sale"]);if(F.sold)a.push(["sold","Sold before"]);if(F.own)a.push(["own","Owned"]);if(F.t)a.push(["t",F.t]);if(F.y)a.push(["y",F.y==="none"?"No season":F.y]);
   $("#act").innerHTML=a.map(([k,l])=>`<button type="button" data-off="${esc(k)}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-clear>Clear all</button>':"");
   $("#fbtn").textContent="Filters"+(a.length?" ("+a.length+")":"");
@@ -182,13 +182,16 @@ function filters(){
   $("#filters").innerHTML=`${$("#act").innerHTML?'<button type="button" class="fclear" data-clear>Clear all filters</button>':""}<section><h3>Grade</h3>${chips("g",i=>i.g,uniq(i=>i.g).sort((a,b)=>gnum(b)-gnum(a)),k=>k==="A"?"Authentic":"ACE "+k)}</section>
   ${market()}<section><h3>Rare cards</h3>${some("r",RARE,"rf")}${partial}</section>
   <section><h3>Subgrades</h3>${some("sg",SGF,"sf")}${partial}</section>
+  <section><h3>ACE label type</h3>${chips("lb",lbOf,[...cnt("",lbOf)].sort((a,b)=>(a[0]==="?")-(b[0]==="?")||b[1]-a[1]).map(x=>x[0]),lbName)}</section>
   <section><h3>Competition</h3>${chips("k",i=>i.set[3],[...cnt("",i=>i.set[3])].sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(x=>x[0]),k=>k||"Other")}</section>
   <section><h3>Card maker</h3>${chips("m",i=>i.set[2],["Topps","Panini","Futera","Leaf","Upper Deck","Other"],k=>k)}</section>
   <section><h3>Season</h3>${drop("fy","y",i=>i.set[1],"Any season",(a,b)=>b.localeCompare(a))}</section>
   <section><h3>Club or country</h3>${drop("ft","t",i=>i.cl,"Any club",(a,b)=>a.localeCompare(b))}</section>
   <button type="button" class="fdone">Show ${fmt(view.length)} slabs</button>`;$("#filters").scrollTop=top}
-function reset(){F.g.clear();F.sg.clear();F.r.clear();F.m.clear();F.k.clear();F.y=F.t="";F.s=F.p=-1;F.fav=F.own=F.sale=F.sold=F.nw=false;F.q=$("#q").value=""}
+function reset(){F.g.clear();F.sg.clear();F.r.clear();F.m.clear();F.k.clear();F.lb.clear();F.y=F.t="";F.s=F.p=-1;F.fav=F.own=F.sale=F.sold=F.nw=false;F.q=$("#q").value=""}
 
+/* the label on the slab, as ACE records it */
+const LB={Ace:"ACE label","?":"Not known"},lbName=k=>LB[k]||k,lbOf=it=>it.x&&it.x[4]||"?";
 const PARTS=["Surface","Centering","Edges","Corners"];
 const subs=it=>it.x&&it.x[0].length?`<div class="subs">${it.x[0].map((v,k)=>`<div${v==="10"?' class="ten"':""}><b>${esc(v)}</b>${PARTS[k]}</div>`).join("")}</div>`
   :`<p class="note nosub">${it.x?"ACE’s cert page shows no subgrades for this slab.":`Subgrades: not added here yet. They are on the <a href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a>.`}</p>`;
@@ -215,7 +218,7 @@ function detail(i,off){
   d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i>0?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i>=0&&i<view.length-1?"":" disabled"}>›</button><span>${i<0?"":fmt(i+1)+" of "+fmt(view.length)}</span><button data-x>Close</button></div>
   <div class="lb"><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><div>
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}${EGGS[it.c]?`<p class="egg">🥚 ${EGGS[it.c]}</p>`:""}${it.c===189812?'<p class="egg">The earliest ACE football cert we have found. There may be earlier ones.</p>':""}
-  ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
+  ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${lbOf(it)!=="?"?`<dt>Label</dt><dd>${esc(lbName(lbOf(it)))}</dd>`:""}${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||lastListed(it)||"Not listed that we know of"}</dd>${soldRows(it)}${histRows(it)}</dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button><button data-cmp="${it.c}" aria-pressed="${cmp.includes(it.c)}">${cmp.includes(it.c)?"✓ Comparing":"+ Compare"}</button></div>
   <label class="mynote">Private note<textarea data-note="${it.c}" rows="2" maxlength="500" placeholder="Only you see this. Kept on this device.">${esc(notes[it.c]||"")}</textarea></label>
@@ -360,11 +363,11 @@ function go(v,push){
 /* a refresh keeps the searches, filters and sorting (for this tab only) */
 const BOXES=["#q","#sort","#saleq","#ssort","#soldq","#soldsort","#soldg","#soldty","#soldwin"];
 function keepView(){if(!D.length)return;   /* players and sets are saved by name: their numbers move when the data is rebuilt */
-  const f={g:[...F.g],m:[...F.m],k:[...F.k],sg:[...F.sg],r:[...F.r],y:F.y,t:F.t,fav:F.fav,own:F.own,sale:F.sale,sold:F.sold,set:F.s>=0?SETS[F.s][0]:"",player:F.p>=0?P[F.p]:""};
+  const f={lb:[...F.lb],g:[...F.g],m:[...F.m],k:[...F.k],sg:[...F.sg],r:[...F.r],y:F.y,t:F.t,fav:F.fav,own:F.own,sale:F.sale,sold:F.sold,set:F.s>=0?SETS[F.s][0]:"",player:F.p>=0?P[F.p]:""};
   try{sessionStorage.setItem("topBinsView",JSON.stringify({f,s:{...S,r:[...S.r]},box:BOXES.map(b=>$(b).value)}))}catch(e){}}
 function restoreView(){let v;try{v=JSON.parse(sessionStorage.getItem("topBinsView"))}catch(e){}if(!v)return;
   const{f,s,box}=v;
-  for(const k of["g","m","k","sg","r"])F[k]=new Set(f[k]);
+  for(const k of["g","m","k","sg","r","lb"])F[k]=new Set(f[k]);
   F.y=f.y;F.t=f.t;F.fav=f.fav;F.own=f.own;F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);
   Object.assign(S,s,{r:new Set(s.r)});
   BOXES.forEach((b,i)=>{const el=$(b),old=el.value;el.value=box[i];if(el.tagName==="SELECT"&&!el.value)el.value=old});
@@ -391,14 +394,14 @@ addEventListener("popstate",()=>{if($("#cmp").open&&!(history.state&&history.sta
 document.addEventListener("input",e=>{const c=e.target.dataset&&e.target.dataset.note;if(!c)return;
   if(e.target.value.trim())notes[c]=e.target.value;else delete notes[c];try{localStorage.setItem("topBinsNotes",JSON.stringify(notes))}catch(x){}});
 /* a link that reopens the gallery with the same search, filters and order */
-async function copyView(btn){const f={};for(const k of["g","m","k","sg","r"])if(F[k].size)f[k]=[...F[k]];
+async function copyView(btn){const f={};for(const k of["g","m","k","sg","r","lb"])if(F[k].size)f[k]=[...F[k]];
   for(const k of["y","t","fav","own","sale","sold"])if(F[k]&&k!=="fav"&&k!=="own")f[k]=F[k];
   if(F.s>=0)f.set=SETS[F.s][0];if(F.p>=0)f.player=P[F.p];if(F.q.trim())f.q=F.q.trim();if($("#sort").value!=="add")f.sort=$("#sort").value;
   const url=location.origin+location.pathname+"#view="+encodeURIComponent(JSON.stringify(f));
   try{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}catch(e){prompt("Copy this link",url)}}
 function openView(text){let f;try{f=JSON.parse(decodeURIComponent(text))}catch(e){return}if(!f)return;reset();
   const list=k=>Array.isArray(f[k])?f[k].map(String):[],str=k=>typeof f[k]==="string"?f[k]:"";
-  F.g=new Set(list("g"));F.m=new Set(list("m"));F.k=new Set(list("k"));F.sg=new Set(list("sg").filter(k=>SGF.some(x=>x[0]===k)));F.r=new Set(list("r").filter(k=>RARE.some(x=>x[0]===k)));
+  F.g=new Set(list("g"));F.lb=new Set(list("lb"));F.m=new Set(list("m"));F.k=new Set(list("k"));F.sg=new Set(list("sg").filter(k=>SGF.some(x=>x[0]===k)));F.r=new Set(list("r").filter(k=>RARE.some(x=>x[0]===k)));
   F.y=str("y");F.t=str("t");F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);F.q=$("#q").value=str("q");
   const el=$("#sort"),old=el.value;el.value=str("sort")||"add";if(!el.value)el.value=old;apply()}
 

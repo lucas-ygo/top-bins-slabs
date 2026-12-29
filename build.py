@@ -237,7 +237,7 @@ for r in csv.DictReader(open(SRC, encoding="utf-8")):
     items.append([int(c), title(raw, True), s, r["card_number"].strip(), r["language"].strip().title(),
                   GRADE_FIX.get(c, r["grade"].strip()), ids, 1 if c in have else 0, cl, src])
     r = DET.get(c)
-    items[-1].append(r and [r.get("sg", []), " · ".join(x for x in (r.get("v"), r.get("x")) if x), r.get("pop"), r.get("hi")])
+    items[-1].append(r and [r.get("sg", []), " · ".join(x for x in (r.get("v"), r.get("x")) if x), r.get("pop"), r.get("hi"), r.get("lb", "")])
     items[-1].append(ADDED.get(c, NOW))
 items.sort(key=lambda x: -x[0])
 order = {s: i for i, s in enumerate(sets)}
