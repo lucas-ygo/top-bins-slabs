@@ -162,6 +162,14 @@ for year, v in SQUADS.items():
                 m.setdefault(frozenset(words(n)), set()).add(club)
 
 
+# Mid-season movers: the squad list has their later club, these sets show the earlier one (checked on the photos, 29 Dec 2026).
+SET_CLUB = {("BARRY BANNAN", "2025-26 PANINI EFL STICKER COLLECTION"): "Sheffield Wednesday",
+            ("KESHI ANDERSON", "2025-26 PANINI EFL STICKER COLLECTION"): "Birmingham City",
+            ("ZAK VYNER", "2025-26 PANINI ETERNITY EFL SOCCER"): "Bristol City",
+            ("BEN WILES", "2025-26 PANINI ETERNITY EFL SOCCER"): "Huddersfield Town",
+            ("ANDY COOK", "2025-26 PANINI ETERNITY EFL SOCCER"): "Bradford City"}
+
+
 def squad_club(name, st):
     """The club for a player outside the Premier League data: only a whole-name match (two words or more) at one club."""
     comp, y = st[3], st[1]
@@ -222,7 +230,7 @@ for r in csv.DictReader(open(SRC, encoding="utf-8")):
     ids = [players.setdefault(k, len(players)) for k in ks]
     st = sets[s]
     # club: 1 = named in the set, 2 = worked out from player and season
-    cl = [st[4]] if st[4] else sorted({x for x in (club_of(k, st) or squad_club(k, st) for k in ks) if x})
+    cl = [st[4]] if st[4] else sorted({x for x in (SET_CLUB.get((k, st[0].upper())) or club_of(k, st) or squad_club(k, st) for k in ks) if x})
     if c in CERT_CLUB:
         cl = CERT_CLUB[c] if isinstance(CERT_CLUB[c], list) else [CERT_CLUB[c]]
     src = 0 if not cl else 1 if st[4] else 2
