@@ -182,7 +182,7 @@ function filters(){
   $("#filters").innerHTML=`${$("#act").innerHTML?'<button type="button" class="fclear" data-clear>Clear all filters</button>':""}<section><h3>Grade</h3>${chips("g",i=>i.g,uniq(i=>i.g).sort((a,b)=>gnum(b)-gnum(a)),k=>k==="A"?"Authentic":"ACE "+k)}</section>
   ${market()}<section><h3>Rare cards</h3>${some("r",RARE,"rf")}${partial}</section>
   <section><h3>Subgrades</h3>${some("sg",SGF,"sf")}${partial}</section>
-  <section><h3>ACE label type</h3>${chips("lb",lbOf,[...cnt("",lbOf)].sort((a,b)=>(a[0]==="?")-(b[0]==="?")||b[1]-a[1]).map(x=>x[0]),lbName)}</section>
+  <section><h3>ACE label type</h3>${chips("lb",lbOf,uniq(lbOf).sort((a,b)=>(a==="?")-(b==="?")||a.localeCompare(b)),lbName)}</section>
   <section><h3>Competition</h3>${chips("k",i=>i.set[3],[...cnt("",i=>i.set[3])].sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(x=>x[0]),k=>k||"Other")}</section>
   <section><h3>Card maker</h3>${chips("m",i=>i.set[2],["Topps","Panini","Futera","Leaf","Upper Deck","Other"],k=>k)}</section>
   <section><h3>Season</h3>${drop("fy","y",i=>i.set[1],"Any season",(a,b)=>b.localeCompare(a))}</section>
