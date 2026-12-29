@@ -119,6 +119,35 @@ for clubs_, certs in [
         CERT_CLUB[c] = clubs_
 
 
+# Club check of the Leeds slabs and the most graded players, read off the card photos (30 Dec 2026).
+# An empty club means the card shows a national-team kit.
+for club_, certs in [
+    ("", "1118487 1410085 1410983 1416031 1429719 1431221 1443609 1451097 1459238 1462880 1467588 1467591 1467593 1489617 1497684 1507882 1529121 1543166 1550467 1556640 1562212 1598020 1612178 1614749 1641950 1641956 1660202 1668227 1703317 1703424 1706888 1728999 1731892 1749596 1771678 1771693 612187 655725 677257 783971 797433"),
+    ("Arsenal", "1463650 1597940 1598012 1598063 1632645 1688380 1697197 1727171 1732989"),
+    ("Aston Villa", "1328781 1518110 1555447 1571353 1573271 1703415"),
+    ("Atletico Madrid", "1222081 1444360 634879"),
+    ("Barcelona", "1488959 1491364 1491380 1527026 1540087 1548049 1645166 1732944 1745124"),
+    ("Bayern Munich", "1277383 1710013 1729504 204286"),
+    ("Brentford", "1439687 1467589 896911"),
+    ("Brighton & Hove Albion", "1550970 1589516 1623567"),
+    ("Borussia Dortmund", "1101990"),
+    ("Cardiff City", "1393084"),
+    ("Chelsea", "1408479 1455508 1618827"),
+    ("Crystal Palace", "1352651 1461901 880810"),
+    ("Everton", "1439166 1771813"),
+    ("Juventus", "1406885 1460561 1540032 1540033 1747468 1784718"),
+    ("Liverpool", "1501694 1544530"),
+    ("Manchester City", "1374081 1451939 1697825 880828"),
+    ("Manchester United", "1487783 1535148 1585321 1739892"),
+    ("Marseille", "1460568 222630"),
+    ("Newcastle United", "1083248 1516224 1575078 1679269"),
+    ("Paris Saint-Germain", "1398482 1584629 1749600"),
+    ("Real Madrid", "1394558 1415769 1415770 1422728 1422729 1422730 1444418 1450502 1475719 1573265 1573266 1623401 1661599 1661600 1734070 1745639 1745640 1745652"),
+    ("Tottenham Hotspur", "1270840 1394363 1396892 1446167 1472560 1495471 1516646 1561644 1806422"),
+]:
+    for c in certs.split():
+        CERT_CLUB[c] = [club_] if club_ else []
+
 def club_of(name, st):
     """Likely club on the card: the player's club in the set's season. National-team sets are never matched."""
     comp, y = st[3], st[1]
