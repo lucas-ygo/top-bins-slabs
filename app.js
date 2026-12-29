@@ -314,6 +314,20 @@ function go(v,push){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
   document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(v==="stats"||v==="about"?"sets":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0)}
+/* a refresh keeps the searches, filters and sorting (for this tab only) */
+const BOXES=["#q","#sort","#saleq","#ssort","#soldq","#soldsort"];
+function keepView(){if(!D.length)return;   /* players and sets are saved by name: their numbers move when the data is rebuilt */
+  const f={g:[...F.g],m:[...F.m],k:[...F.k],sg:[...F.sg],r:[...F.r],y:F.y,t:F.t,fav:F.fav,own:F.own,set:F.s>=0?SETS[F.s][0]:"",player:F.p>=0?P[F.p]:""};
+  try{sessionStorage.setItem("topBinsView",JSON.stringify({f,s:{...S,r:[...S.r]},box:BOXES.map(b=>$(b).value)}))}catch(e){}}
+function restoreView(){let v;try{v=JSON.parse(sessionStorage.getItem("topBinsView"))}catch(e){}if(!v)return;
+  const{f,s,box}=v;
+  for(const k of["g","m","k","sg","r"])F[k]=new Set(f[k]);
+  F.y=f.y;F.t=f.t;F.fav=f.fav;F.own=f.own;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);
+  Object.assign(S,s,{r:new Set(s.r)});
+  BOXES.forEach((b,i)=>{const el=$(b),old=el.value;el.value=box[i];if(el.tagName==="SELECT"&&!el.value)el.value=old});
+  F.q=$("#q").value}
+addEventListener("pagehide",keepView);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")keepView()});
 const VIEWS=["gallery","sale","sales","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(m){history.replaceState(null,"",location.pathname);go("gallery");const i=view.findIndex(x=>x.c===+m[1]);if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
@@ -396,7 +410,7 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of[...SALE.get(it.c)||[],...SOLD.get(it.c)||[]])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
-  setCols();lists();scanBar(sc);saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;soldTab();$('nav [data-v="sales"]').hidden=!SOLD.size;apply();route();
+  setCols();lists();scanBar(sc);restoreView();saleTab();$('nav [data-v="sale"]').hidden=!SALE.size;soldTab();$('nav [data-v="sales"]').hidden=!SOLD.size;apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
 /* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it
