@@ -19,7 +19,7 @@ import daily_update as D
 HI, LO = 1_411_800, 189_000
 TOP_RATE, LOW_RATE = 60, 15                    # calls a minute
 SPARE = 45                                     # leave this much of each minute's allowance for the scanner
-PUBLISH_EVERY = 3600
+PUBLISH_EVERY, BAR_EVERY = 600, 3600          # finds go up every 10 minutes; with none, the progress bar hourly
 H = D.REPO.parent / "history"
 STATE, FOUND = H / "scan_state.json", H / "found.jsonl"
 
@@ -116,6 +116,14 @@ def publish_found():
         D.log(f"publish failed: {type(e).__name__}: {str(e)[:200]}")
 
 
+def waiting():
+    """Is there a find the site doesn't have yet?"""
+    if not FOUND.exists():
+        return False
+    have = D.site_rows()
+    return any(json.loads(x)["row"]["cert"] not in have for x in FOUND.read_text(encoding="utf-8").splitlines() if x.strip())
+
+
 def main():
     H.mkdir(exist_ok=True)
     lock = open(H / "lock", "w")
@@ -136,7 +144,7 @@ def main():
     except OSError as e:
         D.log(f"scanner file not readable: {e}")
     rate, errors, c = 40, 0, st["next"]
-    last_pub = last_log = last_check = last_trouble = time.time()
+    last_pub = last_full = last_log = last_check = last_trouble = time.time()
     seen429, asked_at_log = scanner_429s(), st["asked"]
     D.log(f"scanning from {c:,} down to {LO:,}")
     st.setdefault("queue", [])
@@ -152,7 +160,8 @@ def main():
         if urgent and not st["queue"]:
             save()
             publish_found()
-            last_pub, urgent = time.time(), False
+            last_pub = last_full = time.time()
+            urgent = False
         if now - last_check > 20:
             last_check, latest = now, scanner_429s()
             if latest != seen429:
@@ -167,7 +176,9 @@ def main():
             last_log, asked_at_log = now, st["asked"]
         if now - last_pub > PUBLISH_EVERY:
             save()
-            publish_found()
+            if waiting() or now - last_full > BAR_EVERY:
+                publish_found()
+                last_full = time.time()
             last_pub = time.time()
         ask, origin = st["queue"][0] if st["queue"] else (None, None)
         if ask is None:
