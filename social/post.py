@@ -331,6 +331,10 @@ def make():
     data = json.loads((ROOT / "data.json").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     posted = history()
+    if (os.environ.get("GITHUB_EVENT_NAME") == "schedule" and posted
+            and time.time() - posted[-1].get("at", 0) < 3 * 3600):
+        (OUT / "skip").touch()       # this slot's post already went up by hand, and GitHub ran the timer late
+        return print("Posted in the last 3 hours: nothing to do")
     if not posted: return make_intro(data)
     n = milestone_due(data, posted)
     if n:
@@ -449,7 +453,7 @@ def publish(*image_urls):
     try: print("Instagram shows: " + json.dumps(api(media, token, {"fields": "permalink,user_tags"})))
     except SystemExit as e: print(f"Could not read the tags back: {e}")
     posted = history() + [{"cert": post["cert"], "player": post["player"],
-                           "date": datetime.date.today().isoformat(),
+                           "date": datetime.date.today().isoformat(), "at": int(time.time()),
                            **({"milestone": post["milestone"]} if "milestone" in post else {})}]
     (OUT / "posted.json").write_text(json.dumps(posted, ensure_ascii=False, indent=1))
     print("Posted cert", post["cert"])
