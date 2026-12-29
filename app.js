@@ -25,7 +25,7 @@ const face=name=>HEADS[name]?`<img class="face" src="heads/${HEADS[name][0]}.web
   :`<span class="face" aria-hidden="true">${esc(name.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>!i||i===a.length-1).join(""))}</span>`;
 let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),owned=new Set(),cols=3;
 try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));owned=new Set(JSON.parse(localStorage.getItem("topBinsOwned")||"[]"));cols=Math.min(4,Math.max(1,+localStorage.getItem("topBinsCols")||3))}catch(e){}
-const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,own:false,q:"",sg:new Set(),r:new Set(),sale:false,sold:false};
+const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,own:false,q:"",sg:new Set(),r:new Set(),sale:false,sold:false,nw:false};
 /* rare-card filters, read from the version text on ACE's cert page, e.g. "Gold /50 · Pristine Autograph" */
 const RARE=[["auto","Autograph",t=>/\bauto|signature/i.test(t)],["relic","Relic or patch",t=>/relic|memorabilia|patch|jersey|swatch/i.test(t)],
   ["num","Numbered",t=>/\/\d+/.test(t)],["low","/25 or rarer",t=>{const m=/(\d*)\/(\d+)/.exec(t);return !!m&&+m[2]<=25}],
@@ -98,11 +98,18 @@ const ball=c=>{const h=Math.imul(c,2654435761)>>>0,z=h>>>30,t=(h>>>8&1023)/1023;
   const[x,y]=z<2?[`calc(${t.toFixed(3)} * (100% - 12px) - 3px)`,"-10px"]:[z===2?"-3px":"calc(100% - 15px)",`${(4+t*36).toFixed(1)}%`];
   return ` style="--bx:${x};--by:${y}"`};
 const OWNTAG='<span class="own">✓ Owned</span>';
-const tile=it=>`<div class="slab"${ball(it.c)}><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}${saleTag(it)}${owned.has(it.c)?OWNTAG:""}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span>${runTag(it,"#sort")}<span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button></div>`;
+/* "since your last visit": the visit time is fixed for the life of the tab, so a refresh doesn't clear the badges */
+let SINCE=0,NEWEST=0,cmp=[],notes={},list=false,curIt=null;
+try{const now=Math.floor(Date.now()/1000);let v=sessionStorage.getItem("topBinsSince");
+  if(v===null){v=localStorage.getItem("topBinsVisit")||"0";sessionStorage.setItem("topBinsSince",v);localStorage.setItem("topBinsVisit",now)}SINCE=+v;
+  notes=JSON.parse(localStorage.getItem("topBinsNotes")||"{}");list=localStorage.getItem("topBinsList")==="1"}catch(e){}
+const forYou=it=>SINCE>0&&it.ad>SINCE;
+const newTag=it=>forYou(it)?'<span class="new">New for you</span>':it.ad>NEWEST-3*3600?'<span class="new">New</span>':"";
+const tile=it=>`<div class="slab"${ball(it.c)}><button class="open" data-c="${it.c}"><span class="pic">${pic(it)}${saleTag(it)}${newTag(it)}${owned.has(it.c)?OWNTAG:""}</span><span class="g${it.g==="10"?" ten":""}">${it.g}<small>${it.g==="A"?"Authentic":esc(gname(it.g))}</small></span>${runTag(it,"#sort")}<span class="nm">${esc(it.n)}</span><span class="st">${esc(it.set[0])}${it.no?" · "+esc(it.no):""}</span></button><button class="hb${favs.has(it.c)?" on":""}" data-fav="${it.c}" aria-label="Save ${esc(it.n)}" aria-pressed="${favs.has(it.c)}">${favs.has(it.c)?"♥":"♡"}</button><button class="cb" data-cmp="${it.c}" aria-label="Compare ${esc(it.n)}" aria-pressed="${cmp.includes(it.c)}">${cmp.includes(it.c)?"✓":"+"}</button></div>`;
 
 function pass(it,skip){
   return (skip==="g"||!F.g.size||F.g.has(it.g))&&(skip==="y"||!F.y||it.set[1]===F.y||(F.y==="none"&&!it.set[1]))&&(skip==="m"||!F.m.size||F.m.has(it.set[2]))
-    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&(!F.own||owned.has(it.c))&&(skip==="mk"||(!F.sale||SALE.has(it.c))&&(!F.sold||SOLD.has(it.c)))&&[...F.sg].every(k=>it.sf.has(k))&&[...F.r].every(k=>it.rf.has(k))&&F.w.every(w=>it.h.includes(w))}
+    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&(!F.own||owned.has(it.c))&&(!F.nw||forYou(it))&&(skip==="mk"||(!F.sale||SALE.has(it.c))&&(!F.sold||SOLD.has(it.c)))&&[...F.sg].every(k=>it.sf.has(k))&&[...F.r].every(k=>it.rf.has(k))&&F.w.every(w=>it.h.includes(w))}
 /* subgrade and rare-card filters. Both only know slabs whose cert details are in data.json. */
 const SGF=[["all10","All four 10s",s=>s.every(v=>+v===10)],["all9","All 9 or higher",s=>s.every(v=>+v>=9)],
   ...["Surface","Centering","Edges","Corners"].map((n,k)=>["p"+k,n+" 10",s=>+s[k]===10])];
@@ -123,16 +130,19 @@ async function shareClub(btn){const n=F.t,s=slug(n),base=location.origin+locatio
 /* one-tap picks: each replaces the current filters with one set; tap again to clear */
 const PICKS=[["Perfect 10s",()=>F.sg.add("all10"),()=>F.sg.has("all10")],["Gem Mint 10s",()=>F.g.add("10"),()=>F.g.has("10")],
   ["Autographs",()=>F.r.add("auto"),()=>F.r.has("auto")],["1 of 1s",()=>F.r.add("one"),()=>F.r.has("one")],["/25 or rarer",()=>F.r.add("low"),()=>F.r.has("low")],
-  ["Relics",()=>F.r.add("relic"),()=>F.r.has("relic")],["World Cup",()=>F.k.add("World Cup"),()=>F.k.has("World Cup")]];
-const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+F.own+F.sale+F.sold+!!F.q.trim();
+  ["Relics",()=>F.r.add("relic"),()=>F.r.has("relic")],["World Cup",()=>F.k.add("World Cup"),()=>F.k.has("World Cup")],
+  ["New since your last visit",()=>F.nw=true,()=>F.nw,()=>F.nw||D.some(forYou)]];
+const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+F.own+F.sale+F.sold+F.nw+!!F.q.trim();
 const pickOn=i=>nFilters()===1&&PICKS[i][2]();
-function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+(owned.size||F.own?`<button type="button" data-owned aria-pressed="${F.own}">✓ Owned (${owned.size})</button>`:"")+PICKS.map((k,i)=>`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
+function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+(owned.size||F.own?`<button type="button" data-owned aria-pressed="${F.own}">✓ Owned (${owned.size})</button>`:"")+(nFilters()||$("#sort").value!=="add"?'<button type="button" data-viewlink>Copy link to this view</button>':"")+PICKS.map((k,i)=>k[3]&&!k[3]()?"":`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
 /* up to nine of what is on screen, named after the filters in use */
 function gridImage(){const items=view.filter(i=>i.ph).slice(0,60),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
   if(items.length)shareImage.grid(items,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:["add","new"].includes($("#sort").value)?"Latest slabs":"Football slabs"))}
 const yr=it=>parseInt(it.set[1])||0;
+const popAt=it=>it.x&&+it.x[2]||1e9;
 const SORT={low:(a,b)=>a.pr-b.pr||gnum(b.g)-gnum(a.g)||b.c-a.c,add:(a,b)=>b.ad-a.ad||b.c-a.c,new:(a,b)=>b.c-a.c,old:(a,b)=>a.c-b.c,gh:(a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c,gl:(a,b)=>(gnum(a.g)||99)-(gnum(b.g)||99)||b.c-a.c,
   yn:(a,b)=>yr(b)-yr(a)||b.c-a.c,yo:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||b.c-a.c,name:(a,b)=>a.n.localeCompare(b.n)||b.c-a.c,
+  pop:(a,b)=>popAt(a)-popAt(b)||gnum(b.g)-gnum(a.g)||b.c-a.c,
   sub:(a,b)=>sgSum(b)-sgSum(a)||gnum(b.g)-gnum(a.g)||b.c-a.c};
 function apply(){
   F.w=fold(F.q).split(/\s+/).filter(Boolean);
@@ -150,7 +160,7 @@ function apply(){
   F.sg.forEach(k=>a.push(["sg:"+k,SGF.find(f=>f[0]===k)[1]]));
   F.r.forEach(k=>a.push(["r:"+k,RARE.find(f=>f[0]===k)[1]]));
   F.g.forEach(g=>a.push(["g:"+g,"ACE "+g]));F.k.forEach(k=>a.push(["k:"+k,k||"Other"]));F.m.forEach(k=>a.push(["m:"+k,k]));
-  if(F.sale)a.push(["sale","For sale"]);if(F.sold)a.push(["sold","Sold before"]);if(F.own)a.push(["own","Owned"]);if(F.t)a.push(["t",F.t]);if(F.y)a.push(["y",F.y==="none"?"No season":F.y]);
+  if(F.nw)a.push(["nw","New since your last visit"]);if(F.sale)a.push(["sale","For sale"]);if(F.sold)a.push(["sold","Sold before"]);if(F.own)a.push(["own","Owned"]);if(F.t)a.push(["t",F.t]);if(F.y)a.push(["y",F.y==="none"?"No season":F.y]);
   $("#act").innerHTML=a.map(([k,l])=>`<button type="button" data-off="${esc(k)}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-clear>Clear all</button>':"");
   $("#fbtn").textContent="Filters"+(a.length?" ("+a.length+")":"");
   $("#fav").setAttribute("aria-pressed",F.fav);$("#fav").textContent=favs.size?"♥ "+favs.size:"♡";
@@ -177,7 +187,7 @@ function filters(){
   <section><h3>Season</h3>${drop("fy","y",i=>i.set[1],"Any season",(a,b)=>b.localeCompare(a))}</section>
   <section><h3>Club or country</h3>${drop("ft","t",i=>i.cl,"Any club",(a,b)=>a.localeCompare(b))}</section>
   <button type="button" class="fdone">Show ${fmt(view.length)} slabs</button>`;$("#filters").scrollTop=top}
-function reset(){F.g.clear();F.sg.clear();F.r.clear();F.m.clear();F.k.clear();F.y=F.t="";F.s=F.p=-1;F.fav=F.own=F.sale=F.sold=false;F.q=$("#q").value=""}
+function reset(){F.g.clear();F.sg.clear();F.r.clear();F.m.clear();F.k.clear();F.y=F.t="";F.s=F.p=-1;F.fav=F.own=F.sale=F.sold=F.nw=false;F.q=$("#q").value=""}
 
 const PARTS=["Surface","Centering","Edges","Corners"];
 const subs=it=>it.x&&it.x[0].length?`<div class="subs">${it.x[0].map((v,k)=>`<div${v==="10"?' class="ten"':""}><b>${esc(v)}</b>${PARTS[k]}</div>`).join("")}</div>`
@@ -190,18 +200,26 @@ function place(){const t=$("#tools"),bar=$(".bar .wrap");
 phone.addEventListener("change",place);place();
 /* easter eggs: little notes on particular slabs, only seen when the slab is opened */
 const EGGS={1659564:"The first football card the creator of this site ever owned."};
-function detail(i){
-  const it=typeof i==="number"&&i>=0?view[i]:null;if(!it)return;cur=i;
+const thumbs=(title,note,rows)=>rows.length?`<div class="more-slabs"><h4>${title}</h4>${note?`<p class="note">${note}</p>`:""}<div class="strip">${rows.map(x=>`<button type="button" data-peek="${x.c}"><span class="pic">${pic(x)}</span><b>${x.g==="A"?"Auth":x.g}</b><small>${esc(title[0]==="O"?(x.x&&x.x[1]||"#"+x.c):x.n)}</small></button>`).join("")}</div></div>`:"";
+/* cert numbers either side of this one with hardly a gap were probably sent to ACE together */
+function sameSubmission(it){const by=new Map(D.map(x=>[x.c,x])),out=[];
+  for(const step of[-1,1]){let gap=0;for(let c=it.c+step;gap<3&&out.length<(step<0?6:12);c+=step){const x=by.get(c);if(x){out.push(x);gap=0}else gap++}}
+  return out.sort((a,b)=>a.c-b.c)}
+function peek(c){const i=view.findIndex(x=>x.c===c);if(i>=0)detail(i);else detail(-1,D.find(x=>x.c===c))}
+function detail(i,off){
+  const it=off||(typeof i==="number"&&i>=0?view[i]:null);if(!it)return;cur=off?-1:i;curIt=it;
   const S=it.set,same=D.filter(x=>x.s===it.s&&it.no&&x.no===it.no&&x.p.join()===it.p.join());
   const by={};same.forEach(x=>by[x.g]=(by[x.g]||0)+1);
   const q=encodeURIComponent([it.n.replace(/[\/&]/g," "),S[0],it.no,"ACE",it.g==="A"?"":it.g].filter(Boolean).join(" ").replace(/\s+/g," "));
   const d=$("#lb");
-  d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i<view.length-1?"":" disabled"}>›</button><span>${fmt(i+1)} of ${fmt(view.length)}</span><button data-x>Close</button></div>
+  d.innerHTML=`<div class="ctl"><button data-go="-1" aria-label="Previous slab"${i>0?"":" disabled"}>‹</button><button data-go="1" aria-label="Next slab"${i>=0&&i<view.length-1?"":" disabled"}>›</button><span>${i<0?"":fmt(i+1)+" of "+fmt(view.length)}</span><button data-x>Close</button></div>
   <div class="lb"><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><div>
-  <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}${EGGS[it.c]?`<p class="egg">🥚 ${EGGS[it.c]}</p>`:""}
+  <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}${EGGS[it.c]?`<p class="egg">🥚 ${EGGS[it.c]}</p>`:""}${it.c===189812?'<p class="egg">The earliest ACE football cert we have found. There may be earlier ones.</p>':""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||lastListed(it)||"Not listed that we know of"}</dd>${soldRows(it)}${histRows(it)}</dl>
-  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
+  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button><button data-cmp="${it.c}" aria-pressed="${cmp.includes(it.c)}">${cmp.includes(it.c)?"✓ Comparing":"+ Compare"}</button></div>
+  <label class="mynote">Private note<textarea data-note="${it.c}" rows="2" maxlength="500" placeholder="Only you see this. Kept on this device.">${esc(notes[it.c]||"")}</textarea></label>
+  ${thumbs("Other slabs of this card","Same set, card number and player. Parallels can differ.",same.filter(x=>x!==it).sort((a,b)=>gnum(b.g)-gnum(a.g)).slice(0,12))}${thumbs("Likely same submission","A guess from neighbouring cert numbers, not a fact.",sameSubmission(it))}
   <p class="note">Grading your own card? ACE code <button type="button" class="afcode">LUCAS5</button> gives 5% off (affiliate code, I earn a commission).</p>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
   const ph=d.querySelector(".lb .pic");if(it.ph){ph.classList.add("can");ph.insertAdjacentHTML("beforeend",'<button type="button" class="zbtn" data-zoom aria-label="Zoom photo">⤢ Zoom</button><button type="button" class="zbtn flip" aria-pressed="false">Show back</button>');ph.onclick=()=>openZoom(it,ph.dataset.side);
@@ -237,12 +255,12 @@ function openZoom(it,side){
   z.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>to(b.dataset.z>0?s*1.5:s/1.5,z.clientWidth/2,z.clientHeight/2));
   z.showModal();history.pushState({lb:1,z:1},"")}
 $("#zoom").addEventListener("close",()=>{if(history.state&&history.state.z)history.back()});
-/* swipe the photo left or right to move between slabs */
+/* swipe left or right anywhere on the slab page to move between slabs */
 {let x=null,y=0;const d=$("#lb");
-d.addEventListener("touchstart",e=>{x=e.touches.length===1&&e.target.closest(".pic")&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null;if(x!==null)y=e.touches[0].clientY},{passive:true});
+d.addEventListener("touchstart",e=>{x=e.touches.length===1&&!e.target.closest(".strip,textarea,input,select")&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null;if(x!==null)y=e.touches[0].clientY},{passive:true});
 d.addEventListener("touchmove",e=>{if(e.touches.length>1)x=null},{passive:true});
 d.addEventListener("touchend",e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){const b=d.querySelector(`[data-go="${dx<0?1:-1}"]`);if(b&&!b.disabled)b.click()}},{passive:true})}
+  if(Math.abs(dx)>70&&Math.abs(dx)>1.8*Math.abs(dy)){const b=d.querySelector(`[data-go="${dx<0?1:-1}"]`);if(b&&!b.disabled)b.click()}},{passive:true})}
 async function share(c,btn){const it=D.find(x=>x.c===c),url=location.origin+location.pathname+"#cert-"+c,title=`${it.n}, ACE ${it.g}`;
   try{if(navigator.share)await navigator.share({title,url});else{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}}
   catch(e){if(e.name!=="AbortError")prompt("Copy this link",url)}}
@@ -355,10 +373,34 @@ addEventListener("pagehide",keepView);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")keepView()});
 const VIEWS=["gallery","sale","sales","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
-  if(m){history.replaceState(null,"",location.pathname);go("gallery");let i=view.findIndex(x=>x.c===+m[1]);if(i<0){reset();apply();i=view.findIndex(x=>x.c===+m[1])}if(i>=0)detail(i)}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
+  if(m){history.replaceState(null,"",location.pathname);go("gallery");let i=view.findIndex(x=>x.c===+m[1]);if(i<0){reset();apply();i=view.findIndex(x=>x.c===+m[1])}if(i>=0)detail(i)}else if(h.startsWith("view=")){history.replaceState(null,"",location.pathname);go("gallery");openView(h.slice(5))}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
-function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols;$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
+function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols+(list?" rows":"");$("#listbtn").setAttribute("aria-pressed",list);$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
+
+/* compare up to four slabs side by side */
+function compare(c){const at=cmp.indexOf(c);if(at>=0)cmp.splice(at,1);else if(cmp.length<4)cmp.push(c);else{alert("You can compare four at once. Take one off first.");return}paintCmp()}
+function paintCmp(){document.querySelectorAll("[data-cmp]").forEach(b=>{const on=cmp.includes(+b.dataset.cmp);b.setAttribute("aria-pressed",on);b.textContent=b.classList.contains("cb")?(on?"✓":"+"):(on?"✓ Comparing":"+ Compare")});
+  const bar=$("#cmpbar");bar.hidden=!cmp.length;bar.innerHTML=`<button type="button" data-cmpgo${cmp.length<2?" disabled":""}>${cmp.length<2?"Pick one more to compare":`Compare ${cmp.length} slabs`}</button><button type="button" data-cmpclear>Clear</button>`}
+function showCompare(){const rows=cmp.map(c=>D.find(x=>x.c===c)).filter(Boolean);if(rows.length<2)return;
+  const line=(k,v)=>`<p><small>${k}</small>${v||"–"}</p>`,d=$("#cmp");
+  d.innerHTML=`<div class="ctl"><button type="button" data-cmpclear>Clear</button><button type="button" data-cmpx>Close</button></div><div class="cmpgrid" style="--n:${rows.length}">${rows.map(it=>`<div><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><h3>${esc(it.n)}</h3>${line("Grade",it.g==="A"?"Authentic":"ACE "+it.g)}${line("Subgrades",it.x&&it.x[0].length?it.x[0].map((v,k)=>PARTS[k]+" "+esc(v)).join("<br>"):"")}${line("Version",it.x&&esc(it.x[1]))}${line("Set",esc(it.set[0]))}${line("Card no.",esc(it.no))}${line("At this grade",it.x&&+it.x[2]?esc(it.x[2]):"")}${line("Graded higher",it.x&&+it.x[2]?esc(it.x[3]):"")}${line("Cert",it.c)}</div>`).join("")}</div>`;
+  watchBg(d);d.showModal();history.pushState({...history.state,cm:1},"")}
+$("#cmp").addEventListener("close",()=>{if(history.state&&history.state.cm)history.back()});
+addEventListener("popstate",()=>{if($("#cmp").open&&!(history.state&&history.state.cm))$("#cmp").close()});
+document.addEventListener("input",e=>{const c=e.target.dataset&&e.target.dataset.note;if(!c)return;
+  if(e.target.value.trim())notes[c]=e.target.value;else delete notes[c];try{localStorage.setItem("topBinsNotes",JSON.stringify(notes))}catch(x){}});
+/* a link that reopens the gallery with the same search, filters and order */
+async function copyView(btn){const f={};for(const k of["g","m","k","sg","r"])if(F[k].size)f[k]=[...F[k]];
+  for(const k of["y","t","fav","own","sale","sold"])if(F[k]&&k!=="fav"&&k!=="own")f[k]=F[k];
+  if(F.s>=0)f.set=SETS[F.s][0];if(F.p>=0)f.player=P[F.p];if(F.q.trim())f.q=F.q.trim();if($("#sort").value!=="add")f.sort=$("#sort").value;
+  const url=location.origin+location.pathname+"#view="+encodeURIComponent(JSON.stringify(f));
+  try{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}catch(e){prompt("Copy this link",url)}}
+function openView(text){let f;try{f=JSON.parse(decodeURIComponent(text))}catch(e){return}if(!f)return;reset();
+  const list=k=>Array.isArray(f[k])?f[k].map(String):[],str=k=>typeof f[k]==="string"?f[k]:"";
+  F.g=new Set(list("g"));F.m=new Set(list("m"));F.k=new Set(list("k"));F.sg=new Set(list("sg").filter(k=>SGF.some(x=>x[0]===k)));F.r=new Set(list("r").filter(k=>RARE.some(x=>x[0]===k)));
+  F.y=str("y");F.t=str("t");F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);F.q=$("#q").value=str("q");
+  const el=$("#sort"),old=el.value;el.value=str("sort")||"add";if(!el.value)el.value=old;apply()}
 
 /* what account.js syncs when someone is signed in */
 const changed=()=>window.topBins.changed&&window.topBins.changed();
@@ -429,7 +471,14 @@ document.addEventListener("click",e=>{
   else if(d.go)detail(cur+ +d.go);
   else if(d.share)share(+d.share,t);
   else if("grid" in d)gridImage();
-  else if("img" in d){const it=view[cur];if(it)shareImage.slab(it)}
+  else if("img" in d){if(curIt)shareImage.slab(curIt)}
+  else if(d.peek)peek(+d.peek);
+  else if(d.cmp)compare(+d.cmp);
+  else if("cmpgo" in d)showCompare();
+  else if("cmpclear" in d){cmp=[];paintCmp();$("#cmp").close()}
+  else if("cmpx" in d)$("#cmp").close();
+  else if("viewlink" in d)copyView(t);
+  else if(t.id==="listbtn"){list=!list;try{localStorage.setItem("topBinsList",list?"1":"0")}catch(x){}setCols()}
   else if(d.pick){const on=pickOn(+d.pick);reset();if(!on)PICKS[+d.pick][1]();apply()}
   else if("shareclub" in d)shareClub(t);
   else if(t.id==="rand"){if(view.length)detail(Math.floor(Math.random()*view.length))}
@@ -440,7 +489,7 @@ document.addEventListener("click",e=>{
   else if(d.p)pick(()=>F.p=+d.p);
   else if(d.j)pick(()=>d.j==="y"?F.y=d.k:F[d.j].add(d.k));
   else if(d.t){F[d.t].has(d.k)?F[d.t].delete(d.k):F[d.t].add(d.k);apply()}
-  else if(d.off){const[k,...r]=d.off.split(":"),v=r.join(":");if(k==="p"||k==="s")F[k]=-1;else if(k==="t"||k==="y")F[k]="";else if(k==="own")F.own=false;else if(k==="sale"||k==="sold")F[k]=false;else F[k].delete(v);apply()}
+  else if(d.off){const[k,...r]=d.off.split(":"),v=r.join(":");if(k==="p"||k==="s")F[k]=-1;else if(k==="t"||k==="y")F[k]="";else if(k==="own")F.own=false;else if(k==="sale"||k==="sold"||k==="nw")F[k]=false;else F[k].delete(v);apply()}
   else if("clear" in d){reset();apply()}
   else if(t.id==="fbtn"){$("#filters").classList.add("on");history.pushState({f:1},"")}
   else if(t.classList.contains("fdone")){$("#filters").classList.remove("on");if(history.state&&history.state.f)history.back();$(".bar").scrollIntoView()}
@@ -468,7 +517,7 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),pr:printRun(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of[...SALE.get(it.c)||[],...SOLD.get(it.c)||[]])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
-  setCols();lists();scanBar(sc);restoreView();saleTab();soldTab();$('nav [data-v="sale"]').hidden=!SALE.size&&!SOLD.size;document.querySelectorAll('.market [data-v="sales"]').forEach(b=>b.hidden=!SOLD.size);apply();route();
+  NEWEST=D.reduce((m,x)=>Math.max(m,x.ad),0);setCols();lists();scanBar(sc);restoreView();saleTab();soldTab();$('nav [data-v="sale"]').hidden=!SALE.size&&!SOLD.size;document.querySelectorAll('.market [data-v="sales"]').forEach(b=>b.hidden=!SOLD.size);apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));
 }).catch(()=>{$("#tot").textContent="The slab list did not load. Refresh the page to try again."});
 /* Submit a cert: the number goes to the same ntfy inbox the Yu-Gi-Oh! gallery uses, so the scanner reads it

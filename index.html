@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://collectible-images.ams3.cdn.digitaloceanspaces.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2913o">
+<link rel="stylesheet" href="style.css?v=2913p">
 </head>
 <body>
 <header class="top">
@@ -43,10 +43,10 @@
       <option value="add">Recently added</option><option value="new">Newest cert first</option><option value="old">Oldest cert first</option>
       <option value="gh">Grade, high to low</option><option value="gl">Grade, low to high</option>
       <option value="yn">Season, newest</option><option value="yo">Season, oldest</option>
-      <option value="low">Lowest numbered (/1, /10…)</option><option value="sub">Subgrades, best first</option><option value="name">Name A to Z</option>
+      <option value="low">Lowest numbered (/1, /10…)</option><option value="sub">Subgrades, best first</option><option value="pop">Fewest graded at that grade</option><option value="name">Name A to Z</option>
     </select>
     <button id="fbtn" type="button" aria-expanded="false">Filters</button>
-    <div id="size" role="group" aria-label="Slab size"><button type="button" data-size="-1" aria-label="Smaller slabs">−</button><button type="button" data-size="1" aria-label="Bigger slabs">+</button></div>
+    <div id="size" role="group" aria-label="Slab size"><button type="button" data-size="-1" aria-label="Smaller slabs">−</button><button type="button" data-size="1" aria-label="Bigger slabs">+</button><button type="button" id="listbtn" aria-label="List view" aria-pressed="false">☰</button></div>
     <button id="fav" type="button" aria-pressed="false" aria-label="Show only saved slabs" title="Saved slabs">♡</button>
     <span id="count" aria-live="polite"></span>
   </div></div>
@@ -84,9 +84,11 @@
 <dialog id="lb" aria-label="Slab details"></dialog>
 <dialog id="submit" aria-labelledby="subh"><form id="certform" autocomplete="off" novalidate><h3 id="subh">Submit a cert</h3><p>Know an ACE football card we’re missing? Send its cert number and our scanner will check it.</p><input id="certin" inputmode="numeric" maxlength="7" placeholder="e.g. 1819322" aria-label="ACE cert number"><p id="certmsg" role="status"></p><div class="acts"><button type="submit" class="main">Send</button><button type="button" data-unsubmit>Close</button></div><div data-sent class="sentlist"></div></form></dialog>
 <dialog id="acctd" aria-label="Your account"></dialog>
+<dialog id="cmp" aria-label="Compare slabs"></dialog>
+<div id="cmpbar" hidden></div>
 <dialog id="zoom" aria-label="Zoomed photo"></dialog>
-<script src="share.js?v=2913o"></script>
-<script src="app.js?v=2913o"></script>
-<script src="account.js?v=2913o"></script>
+<script src="share.js?v=2913p"></script>
+<script src="app.js?v=2913p"></script>
+<script src="account.js?v=2913p"></script>
 </body>
 </html>
