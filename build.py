@@ -100,8 +100,11 @@ for club, comps, first, names in [
 SEASONS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clubs.json"))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clubs.json")) else {}
 CLUBS = sorted({x[2] for v in SEASONS.values() for x in v})
 SKIP = {"RONALDO", "RAUL"}  # the Brazilian and the Real Madrid striker, not Cristiano or Raul Jimenez
+# Same words, different person: the season data's full names matched a legend or another player.
+NOT_AT = {("JOAO NEVES", "Everton"), ("ROBERTO CARLOS", "Wolverhampton Wanderers"), ("XAVI", "Tottenham Hotspur")}
 # Checked by eye on the slab photo.
-CERT_CLUB = {"1610518": "Leeds United", "1702365": "Leeds United", "1723102": "Leeds United", "1549156": "Leeds United",
+CERT_CLUB = {"1734069": "Real Madrid", "1562299": "Manchester United", "1516839": "Manchester United",
+             "1562479": "Benfica", "1509801": "Benfica","1610518": "Leeds United", "1702365": "Leeds United", "1723102": "Leeds United", "1549156": "Leeds United",
              "1498236": "Barcelona", "1613606": "Liverpool", "1438669": "Liverpool", "1577936": "Liverpool", "1487770": "Liverpool"}
 # Throwback kits, national-team pairs and other cards the season data gets wrong, checked by eye (28 Dec 2026).
 for clubs_, certs in [
@@ -109,7 +112,7 @@ for clubs_, certs in [
     (["Coventry City"], "1740129"), (["Southampton"], "1753504 1714213 1682173 1659180 1653822 1653814 1652315 1523983 1486615"),
     (["Liverpool"], "1801151 1548842"), (["Marseille"], "1550291 1464897"), (["Tottenham Hotspur"], "1706873 1424668"),
     (["Sevilla"], "1524222"), (["Borussia Dortmund"], "1459204"), (["Liverpool", "Manchester City", "Real Madrid"], "1661617"),
-    ([], "1733831 1731897 1731896 1726266 1701150 1676315 1664907 1658044 1651104 1585319 1554579 1460565")]:
+    ([], "1416228 1733831 1731897 1731896 1726266 1701150 1676315 1664907 1658044 1651104 1585319 1554579 1460565")]:
     for c in certs.split():
         CERT_CLUB[c] = clubs_
 
@@ -121,12 +124,12 @@ def club_of(name, st):
     for c in CLUBS:
         if base == c.lower():
             return c
-    if comp in ("World Cup", "Euros", "EFL", "Women's football", "MLS", "Scottish football") or not y or name in SKIP or "LOST ROOKIES" in st[0].upper():
+    if comp in ("World Cup", "Euros", "EFL", "Women's football", "MLS", "Scottish football") or not y or name in SKIP or re.search(r"LOST ROOKIES|SELECAO", st[0], re.I):   # Selecao mixes legends with current players
         return ""
     ss = [y] if "-" in y else [f"{int(y)-1}-{y[2:]}", f"{y}-{(int(y)+1) % 100:02d}"]
     w = set(words(name))
     for s in ss:
-        rows = SEASONS.get(s, [])
+        rows = [x for x in SEASONS.get(s, []) if (name, x[2]) not in NOT_AT]
         hit = [x for x in rows if len(w) > 1 and w <= set(x[0]) | set(x[1])] or [x for x in rows if w == set(x[1])]
         if len({x[2] for x in hit}) > 1:
             hit = [x for x in hit if w == set(x[1])]
