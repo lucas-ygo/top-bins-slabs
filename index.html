@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://collectible-images.ams3.cdn.digitaloceanspaces.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2813b">
+<link rel="stylesheet" href="style.css?v=2912a">
 </head>
 <body>
 <header class="top">
@@ -28,6 +28,7 @@
       <button data-v="players"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>Players</button>
       <button data-v="sets"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3.5"/></svg>More</button>
     </nav>
+    <button type="button" id="acct" aria-label="Sign in with Google" title="Sign in with Google"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg></button>
     <div class="look"><button type="button" id="lookbtn" aria-label="Change the look" title="Change the look" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2s-1-1.500-1-2.500 1-1.500 2-1.500h2a4 4 0 0 0 4-4c0-4.400-4-8-9-8z"/><path d="M7.500 11h.01M10 7.500h.01M14.500 7.500h.01"/></svg></button>
       <div id="looks" role="group" aria-label="Look" hidden><button type="button" data-look="sticker">Sticker album</button><button type="button" data-look="programme">Matchday programme</button><button type="button" data-look="floodlights">Floodlights</button><button type="button" data-look="clean">Clean white</button></div></div>
   </div>
@@ -75,14 +76,16 @@
   <p>Know a football cert we are missing? <button type="button" class="lnk" data-submit>Submit it</button>.</p>
   <p><b>Tip:</b> on a phone, open your browser menu and choose “Add to Home screen” to get Top Bins Slabs as an icon.</p>
   <p>Make image fetches newer cards’ photos through wsrv.nl, a free image service.</p>
-  <p>Saved slabs stay in your own browser. This site has no sign-in and no tracking.</p></div></section>
+  <h3>Signing in and your data</h3><p>You do not need an account. Saved slabs, owned slabs and your look are kept in your own browser. If you choose to sign in with Google, a copy is also stored with Google Firebase so it follows you between devices. It is tied to your Google account and only you can read it. To remove it, tap the account button and choose “Delete my synced data”. This site has no adverts, tracking or visitor counter.</p></div></section>
 
 <footer><div class="wrap"><p>Top Bins Slabs is an unofficial fan archive. Not run or endorsed by ACE Grading.</p><p>ACE affiliate code <button type="button" class="afcode">LUCAS5</button> for 5% off your submission. I earn a commission if you use it.</p><p><a href="credits.html">Player photo credits</a></p><p id="stamp"></p></div></footer>
 <button id="top" type="button" aria-label="Back to top" hidden>↑</button>
 <dialog id="lb" aria-label="Slab details"></dialog>
 <dialog id="submit" aria-labelledby="subh"><form id="certform" autocomplete="off" novalidate><h3 id="subh">Submit a cert</h3><p>Know an ACE football card we’re missing? Send its cert number and our scanner will check it.</p><input id="certin" inputmode="numeric" maxlength="7" placeholder="e.g. 1819322" aria-label="ACE cert number"><p id="certmsg" role="status"></p><div class="acts"><button type="submit" class="main">Send</button><button type="button" data-unsubmit>Close</button></div></form></dialog>
+<dialog id="acctd" aria-label="Your account"></dialog>
 <dialog id="zoom" aria-label="Zoomed photo"></dialog>
-<script src="share.js?v=2813b"></script>
-<script src="app.js?v=2813b"></script>
+<script src="share.js?v=2912a"></script>
+<script src="app.js?v=2912a"></script>
+<script src="account.js?v=2912a"></script>
 </body>
 </html>

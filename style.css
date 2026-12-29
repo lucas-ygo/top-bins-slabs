@@ -288,3 +288,13 @@ img.badge{object-fit:contain;background:#fff;padding:3px;border:0;border-radius:
 .epbar{position:sticky;top:0;z-index:5;margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--deep)}
 /* a ball on each sticker, its spot set per card in app.js (--bx, --by) */
 :root[data-theme=sticker] :is(#grid,#sgrid) .slab::before{content:"";position:absolute;z-index:1;left:var(--bx,0);top:var(--by,-10px);width:18px;height:18px;background:url(ball.svg) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(23,36,74,.4));pointer-events:none}
+/* account button, account panel and the Owned label */
+#acct{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:auto;padding:0;border:1.5px solid currentColor;border-radius:50%;background:none;overflow:hidden}
+#acct+.look{margin-left:0}
+#acct svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#acct img{width:100%;height:100%;object-fit:cover}
+#acctd{width:min(420px,calc(100vw - 24px));height:fit-content;margin:auto;border:1px solid var(--line);border-radius:14px;background:var(--grass)}
+.acctbox{padding:18px}.acctbox h3{margin:0 0 10px}.acctbox p{margin:0 0 10px}.acctbox p:empty{display:none}.acctbox .lnk{margin-top:16px;min-height:44px}
+.own{position:absolute;top:8px;left:8px;padding:3px 7px;border-radius:6px;background:var(--chalk);color:var(--grass);font:700 12px/1.25 var(--body)}
+.cols4 .own{display:none}
+@media(min-width:861px){#acct{margin-left:0}}

@@ -2,7 +2,8 @@
 
 A static fan archive of football cards graded by ACE Grading. Not run or endorsed by ACE.
 
-- `index.html`, `style.css`, `app.js`: the site. No build step, no tracking, no sign-in.
+- `index.html`, `style.css`, `app.js`: the site. No build step, no tracking.
+- `account.js`: optional Google sign-in (Firebase) that syncs saved slabs, owned slabs and the look. Needs the rule in `firestore.rules.txt`.
 - `data.json`: made by `build.py` from the scanner's CSV export.
 - `get_details.py`: reads subgrades and versions from ACE cert pages into `details.jsonl`. ACE limits how fast pages can be read, so run it slowly.
 - `clubs.py`, `clubs.json`: likely club by player and season, from public Fantasy Premier League data.
