@@ -17,7 +17,7 @@ function scanBar(sc){const b=$("#scanbar");if(!b||!sc.next||!D.length)return;
   const done=Math.max(0,Math.min(1,(hi-sc.next)/(hi-lo))),pc=done>=1?"100":(done*100).toFixed(done<.995?0:1);
   b.hidden=false;b.title="Share of cert numbers checked between the first and newest football certs we know";
   b.innerHTML=`<div class="track" role="progressbar" aria-label="Certs checked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><span style="width:${(done*100).toFixed(1)}%"></span></div><p><span>First #${lo}</span><b>${pc}% of certs checked</b><span>Newest #${hi}</span></p>`}
-let HEADS={},BADGES={},FACES={},SALE=new Map,SALEAT=0;
+let HEADS={},BADGES={},FACES={},SALE=new Map,SALEAT=0,LAST={};
 const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 /* round player picture cut from one of our slab photos (faces.py); initials where we have no checked face */
 const face=name=>HEADS[name]?`<img class="face" src="heads/${HEADS[name][0]}.webp" alt="" loading="lazy" width="48" height="48">`
@@ -58,6 +58,9 @@ const when=t=>new Date(t*1000).toLocaleString("en-GB",{day:"numeric",month:"shor
 const EPN="mkcid=1&mkrid=710-53481-19255-0&siteid=3&campid=5339294813&toolid=80005&mkevt=1";
 const ebayURL=l=>`https://www.ebay.co.uk/itm/${encodeURIComponent(l.id)}${l.u?"":"?"+EPN}`;   /* no partner tag once a listing is no longer confirmed live */
 const EPNOTE="As an eBay Partner, I may be compensated if you make a purchase.";
+/* for a slab with no live listing: the lowest price it was last seen listed at. No link, so no eBay tag. */
+function lastListed(it){const h=LAST[it.c],ask=h&&h[1].filter(x=>!isBundle(it,x[1])).map(x=>x[0]);if(!ask||!ask.length)return "";
+  return `Last seen listed at ${gbp(Math.min(...ask))} on ${new Date(h[0]*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}<small class="epn">An asking price, not a sale.</small>`}
 const seenNote=l=>l.u?" (seen earlier, may have sold)":"";
 const saleText=l=>(l.n?"Bundle of cards: ":"")+(l.a?`${gbp(l.p)} current bid${l.b?`, or ${gbp(l.b)} Buy It Now`:""}${l.e?`, ends ${when(l.e)}`:""}`:`${gbp(l.p)} Buy It Now`);
 /* Sticker album's ball: a spot along the top half of the card's edge, random-looking but the same every visit.
@@ -158,7 +161,7 @@ function detail(i){
   <div class="lb"><div class="pic">${pic(it).replace('loading="lazy"',"")}</div><div>
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
-  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||"Not listed that we know of"}</dd></dl>
+  <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||lastListed(it)||"Not listed that we know of"}</dd></dl>
   <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button></div>
   <p class="note">Grading your own card? ACE code <button type="button" class="afcode">LUCAS5</button> gives 5% off (affiliate code, I earn a commission).</p>
   ${same.length>1?`<p class="note">Slabs we found with this name and card number: ${Object.keys(by).sort((a,b)=>gnum(b)-gnum(a)).map(g=>`${by[g]} × ${g==="A"?"Authentic":"ACE "+g}`).join(", ")}. This can mix different parallels, and it is not ACE’s population count.</p>`:""}</div></div>`;
@@ -366,7 +369,8 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   fetch("listings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("badges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
   fetch("heads.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
-  fetch("scan.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b,h,sc])=>{HEADS=h;BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
+  fetch("scan.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),
+  fetch("lastlisted.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,f,s,b,h,sc,ll])=>{LAST=ll;HEADS=h;BADGES=b;FACES=f;SALEAT=s.t||0;for(const l of s.a||[])if(l.c&&l.p&&!(l.a&&l.e&&l.e*1000<Date.now()))SALE.set(l.c,[...SALE.get(l.c)||[],l]);
   SETS=j.sets;P=j.players;let n=0;
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),rf:rareFlags(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of SALE.get(it.c)||[])l.n=isBundle(it,l.t||"");
