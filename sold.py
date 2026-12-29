@@ -5,7 +5,7 @@ A sale is kept only if the cert number on its first photo is a football slab and
 title, the same checks as for_sale.py. Sales add up over time, because eBay removes old sold pages.
 
   python3 sold.py raw.json [--known-only]
-raw.json: [{"id", "t" (title), "p" (GBP), "d" (YYYY-MM-DD sold), "ty" ("auction", "offer" or "fixed"), "img"}]"""
+raw.json: [{"id", "t" (title), "p" (GBP), "d" (YYYY-MM-DD sold), "ty" ("auction", "offer" or "fixed"), "img", "paid" (1 = accepted Best Offer price read off the item page)}]"""
 import fcntl, json, pathlib, subprocess, sys, time
 
 import daily_update as D
@@ -17,7 +17,7 @@ def matched(rows, certs, have):
     for r in rows:
         c = next((c for c in certs.get(r["id"], []) if c in have and F.agrees(have[c], r["t"])), 0)
         if c and r.get("p", 0) > 0 and r.get("d"):
-            out.append({"id": r["id"], "t": " ".join(r["t"].split())[:140], "p": round(r["p"], 2), "c": c, "d": r["d"], "ty": r.get("ty", "fixed")})
+            out.append({"id": r["id"], "t": " ".join(r["t"].split())[:140], "p": round(r["p"], 2), "c": c, "d": r["d"], "ty": "paid" if r.get("paid") else r.get("ty", "fixed")})
     return out
 
 
