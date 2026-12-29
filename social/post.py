@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""One Instagram post a day for Top Bins Slabs.
+"""Instagram posts for Top Bins Slabs.
 
-  post.py make     pick a slab from data.json, write out/post.jpg, out/post.json
+  post.py make     the intro post first, then a slab from data.json; write out/post.jpg, out/post.json
   post.py check    test IG_TOKEN without posting
   post.py publish  IMAGE_URL   publish out/post.json with that public image
 
@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "social" / "out"
 ACE = "https://collectible-images.ams3.cdn.digitaloceanspaces.com/public/collectible"
 SITE = "lucas-ygo.github.io/top-bins-slabs"
+CODE_LINE = "Grading your own cards? Affiliate code LUCAS5 gives 5% off at ACE. I earn a commission."
+TAGS = "#footballcards #acegrading #gradedcards #footballcardcollector #thehobby"
 ACCOUNT = "topbinsslabs"          # the only account this may ever post to
 
 def history():
@@ -54,52 +56,81 @@ def font(size, weight=900, width=75, italic=False):
     f.set_variation_by_axes([weight, width])
     return f
 
-def draw_post(slab, player, set_name, grade, version, is_new):
-    """1080x1350 in the site's sticker album colours."""
-    from PIL import Image, ImageDraw, ImageFilter
-    W, H = 1080, 1350
-    cream, navy, blue, yellow, red = "#f6f1e1", "#17244a", "#1746a2", "#ffcc1a", "#d8232a"
-    im = Image.new("RGB", (W, H), cream)
+CREAM, NAVY, BLUE, YELLOW, RED = "#f6f1e1", "#17244a", "#1746a2", "#ffcc1a", "#d8232a"
+W, H = 1080, 1350      # the site's sticker album colours
+DISCLOSE = "Affiliate code: I earn a commission"
+
+def canvas():
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(im)
     for y in range(0, H, 18):
         for x in range(0, W, 18): d.ellipse((x, y, x + 3, y + 3), fill="#e4dfd0")
-
-    def fit(text, size, maxw, **kw):
-        f = font(size, **kw)
-        while d.textlength(text, font=f) > maxw and size > 20:
-            size -= 2; f = font(size, **kw)
-        return f
-    def centre(y, text, size, fill, maxw=W - 80, **kw):
-        d.text((W / 2, y), text, font=fit(text, size, maxw, **kw), fill=fill, anchor="mm")
-
-    d.rectangle((0, 0, W, 138), fill=blue)
-    d.rectangle((0, 138, W, 150), fill=yellow)
-    d.rectangle((0, 150, W, 158), fill=red)
+    d.rectangle((0, 0, W, 138), fill=BLUE)
+    d.rectangle((0, 138, W, 150), fill=YELLOW)
+    d.rectangle((0, 150, W, 158), fill=RED)
     title = font(84, italic=True)
-    d.text((W / 2 + 5, 75), "TOP BINS SLABS", font=title, fill=red, anchor="mm")
-    d.text((W / 2, 70), "TOP BINS SLABS", font=title, fill=yellow, anchor="mm")
+    d.text((W / 2 + 5, 75), "TOP BINS SLABS", font=title, fill=RED, anchor="mm")
+    d.text((W / 2, 70), "TOP BINS SLABS", font=title, fill=YELLOW, anchor="mm")
+    return im, d
 
-    centre(204, "NEW IN THE GALLERY" if is_new else "FROM THE GALLERY", 46, red)
+def centre(d, y, text, size, fill, maxw=W - 80, **kw):
+    f = font(size, **kw)
+    while d.textlength(text, font=f) > maxw and size > 20:
+        size -= 2; f = font(size, **kw)
+    d.text((W / 2, y), text, font=f, fill=fill, anchor="mm")
 
-    sh = 800
-    sw = round(slab.width * sh / slab.height)
-    slab = slab.resize((sw, sh), Image.LANCZOS)
-    x0, y0 = (W - sw) // 2, 250
+def footer(d):
+    """The affiliate code, its disclosure and the site, on every picture."""
+    d.rounded_rectangle((150, 1172, W - 150, 1250), 16, fill=RED)
+    centre(d, 1198, "CODE LUCAS5: 5% OFF ACE GRADING", 40, YELLOW, maxw=740, weight=900, width=80)
+    centre(d, 1231, DISCLOSE, 24, "#ffffff", weight=500, width=100)
+    d.rectangle((0, 1262, W, H), fill=NAVY)
+    centre(d, 1293, SITE, 36, YELLOW, weight=800, width=85)
+    centre(d, 1329, "Unofficial fan archive. Not run or endorsed by ACE Grading.", 22, "#ffffff", weight=500, width=100)
+
+def place(im, slab, height, cx, top, angle=0):
+    from PIL import Image, ImageFilter
+    slab = slab.resize((round(slab.width * height / slab.height), height), Image.LANCZOS)
+    if angle: slab = slab.rotate(angle, Image.BICUBIC, expand=True)
+    x0, y0 = cx - slab.width // 2, top
     edge = slab.getchannel("A")       # the slab's own outline, so the shadow and corners follow it
     shadow = Image.new("L", (W, H), 0)
     shadow.paste(edge.point(lambda a: a * 110 // 255), (x0 + 12, y0 + 16))
-    im.paste(Image.new("RGB", (W, H), navy), (0, 0), shadow.filter(ImageFilter.GaussianBlur(14)))
+    im.paste(Image.new("RGB", (W, H), NAVY), (0, 0), shadow.filter(ImageFilter.GaussianBlur(14)))
     im.paste(slab, (x0, y0), slab)
 
-    centre(1095, player.upper(), 76, navy)
+def draw_post(slab, player, set_name, grade, version, is_new):
+    im, d = canvas()
+    centre(d, 196, "NEW IN THE GALLERY" if is_new else "FROM THE GALLERY", 44, RED)
+    place(im, slab, 750, W // 2, 232)
+    centre(d, 1031, player.upper(), 68, NAVY)
     label = "AUTHENTIC" if grade == "A" else f"ACE {grade}"
-    centre(1152, " · ".join(p for p in (label, set_name) if p), 34, navy, weight=700, width=85)
-    if version: centre(1193, version, 30, "#5d6480", weight=500, width=90)
-
-    d.rectangle((0, 1232, W, H), fill=navy)
-    centre(1274, SITE, 40, yellow, weight=800, width=85)
-    centre(1320, "Unofficial fan archive. Not run or endorsed by ACE Grading.", 24, "#ffffff", weight=500, width=100)
+    centre(d, 1096, " · ".join(p for p in (label, set_name) if p), 34, NAVY, weight=700, width=85)
+    if version: centre(d, 1138, version, 30, "#5d6480", weight=500, width=90)
+    footer(d)
     return im
+
+def draw_intro(slabs, count):
+    """The first post: what this page is."""
+    im, d = canvas()
+    centre(d, 222, "THE FOOTBALL SLAB GALLERY", 66, NAVY)
+    centre(d, 292, f"{count:,}+ football cards graded by ACE", 44, RED, weight=800, width=85)
+    for slab, cx, top, angle in zip(slabs, (245, 835, 540), (395, 395, 345), (8, -8, 0)):
+        place(im, slab, 640 if angle else 690, cx, top, angle)
+    centre(d, 1090, "Search by player, club, set or cert", 46, NAVY, weight=800, width=85)
+    centre(d, 1138, "New slabs posted here every day", 32, "#5d6480", weight=500, width=95)
+    footer(d)
+    return im
+
+def intro_caption(count):
+    return "\n".join([
+        "Welcome to Top Bins Slabs.", "",
+        f"An unofficial fan gallery of {count:,}+ football cards graded by ACE, with photos. "
+        "Search by player, club, set or cert number (link in bio).", "",
+        "New slabs posted here every day. Which player should we show next?", "",
+        CODE_LINE, "Unofficial fan archive, not run or endorsed by ACE Grading.", "",
+        TAGS])
 
 def caption(player, set_name, number, grade, version, is_new):
     label = "Authentic" if grade == "A" else f"ACE {grade}"
@@ -107,15 +138,32 @@ def caption(player, set_name, number, grade, version, is_new):
              set_name + (f" #{number}" if number else "")]
     if version: lines.append(version)
     lines += ["", "Search the gallery on Top Bins Slabs (link in bio).", "",
-              "Grading your own cards? Affiliate code LUCAS5 gives 5% off at ACE. I earn a commission.",
+              CODE_LINE,
               "Unofficial fan archive, not run or endorsed by ACE Grading.", "",
-              "#footballcards #acegrading #gradedcards #footballcardcollector #thehobby"]
+              TAGS]
     return "\n".join(lines)
+
+def save(picture, post):
+    picture.save(OUT / "post.jpg", quality=92)
+    (OUT / "post.json").write_text(json.dumps(post, ensure_ascii=False, indent=1))
+    print(post["caption"])
+
+def make_intro(data):
+    slabs, players = [], set()
+    for it in pick(data, [], 0)[0]:     # three of the rarest, one per player
+        if it[1] in players: continue
+        try: slabs.append(photo(it[0])); players.add(it[1])
+        except OSError as e: print(f"cert {it[0]}: no photo ({e})")
+        if len(slabs) == 3: break
+    count = len(data["items"]) // 1000 * 1000
+    save(draw_intro(slabs, count), {"cert": 0, "player": "intro", "caption": intro_caption(count)})
 
 def make():
     data = json.loads((ROOT / "data.json").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
-    ranked, is_new = pick(data, history(), time.time())
+    posted = history()
+    if not posted: return make_intro(data)
+    ranked, is_new = pick(data, posted, time.time())
     for it in ranked[:20]:            # a few have no photo on ACE; try the next one
         try: slab = photo(it[0]); break
         except OSError as e: print(f"cert {it[0]}: no photo ({e})")
@@ -123,10 +171,8 @@ def make():
     cert, player, si, number, _, grade = it[:6]
     set_name = data["sets"][si][0]
     version = (it[10][1] if it[10] and len(it[10]) > 1 else "") or ""
-    draw_post(slab, player, set_name, grade, version, is_new).save(OUT / "post.jpg", quality=92)
-    post = {"cert": cert, "player": player, "caption": caption(player, set_name, number, grade, version, is_new)}
-    (OUT / "post.json").write_text(json.dumps(post, ensure_ascii=False, indent=1))
-    print(post["caption"])
+    save(draw_post(slab, player, set_name, grade, version, is_new),
+         {"cert": cert, "player": player, "caption": caption(player, set_name, number, grade, version, is_new)})
 
 def host(token):
     """Meta hands out two kinds of token; each has its own address."""

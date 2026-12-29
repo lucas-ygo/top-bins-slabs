@@ -1,7 +1,8 @@
-# Daily Instagram post
+# Instagram posts
 
-`post.py` picks one slab (a rare recent find, never the same cert twice) and draws a 1080x1350 post.
-`.github/workflows/instagram.yml` runs it every day at 17:37 UTC.
+The first post is an intro. After that `post.py` picks one slab (a rare recent find, never the same cert twice) and draws a 1080x1350 post.
+`.github/workflows/instagram.yml` runs it at 08:17, 12:37 and 17:37 UTC.
+Every picture and caption carries affiliate code LUCAS5 with its disclosure.
 
 It only previews until both of these exist in the repository's Actions settings:
 

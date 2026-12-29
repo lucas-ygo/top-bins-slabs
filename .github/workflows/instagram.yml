@@ -1,11 +1,14 @@
-# One Instagram post a day. Posts nothing unless the IG_TOKEN secret exists AND the
+# Three Instagram posts a day, starting with an intro post. Posts nothing unless the IG_TOKEN secret exists AND the
 # IG_LIVE repository variable is "1". Without both, it only makes a preview to download.
 # The picture and the list of what has been posted live on the social-posts branch,
 # so this never commits to main.
 name: instagram
 on:
   schedule:
-    - cron: "37 17 * * *"   # UTC: early evening in the UK. GitHub can start it late.
+    # UTC (UK time in winter): morning, lunchtime, early evening. GitHub can start these late.
+    - cron: "17 8 * * *"
+    - cron: "37 12 * * *"
+    - cron: "37 17 * * *"
   workflow_dispatch: {}
 permissions:
   contents: write
