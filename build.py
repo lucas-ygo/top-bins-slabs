@@ -4,7 +4,7 @@
 Usage: python3 build.py ace_football_certs.csv [thumbs_folder]
 Columns read: cert, card_name, set, year, card_number, language, grade, sport_guess
 """
-import collections, csv, datetime, json, os, re, sys
+import collections, csv, datetime, json, os, re, sys, unicodedata
 
 from clubs import words
 
@@ -501,6 +501,21 @@ for r in csv.DictReader(open(SRC, encoding="utf-8")):
     r = DET.get(c)
     items[-1].append(r and [r.get("sg", []), " · ".join(x for x in (r.get("v"), r.get("x")) if x), r.get("pop"), r.get("hi"), r.get("lb", "")])
     items[-1].append(ADDED.get(c, NOW))
+# One entry per player: ACE's labels spell some names two ways (with and without accents or hyphens).
+# The spelling on most slabs is kept, and the card keeps its own wording.
+def same_name(n):
+    n = "".join(ch for ch in unicodedata.normalize("NFD", n) if not unicodedata.combining(ch))
+    return re.sub(r"[^\w]+", " ", n.upper().replace("'", "")).strip() or n
+
+
+names = list(players)
+uses = collections.Counter(p for i in items for p in i[6])
+kept = {}
+for n in sorted(range(len(names)), key=lambda n: (-uses[n], names[n].isascii(), n)):
+    kept.setdefault(same_name(names[n]), n)
+players = {names[n]: k for k, n in enumerate(sorted(kept.values()))}
+for i in items:
+    i[6] = list(dict.fromkeys(players[names[kept[same_name(names[p])]]] for p in i[6]))
 items.sort(key=lambda x: -x[0])
 order = {s: i for i, s in enumerate(sets)}
 for i in items:
