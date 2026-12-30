@@ -14601,3 +14601,33 @@
 {"c": 1355686, "sg": ["10", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 6, "lb": "Ace", "x": "Autograph"}
 {"c": 1355685, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange /25", "x": "Autograph"}
 {"c": 1355684, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "1996 Merlin Premier League"}
+{"c": 1355555, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Pink /15", "x": "Pristine Autograph"}
+{"c": 1355554, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Red Wave /5", "x": "Chrome Autograph"}
+{"c": 1355553, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Orange /25", "x": "Chrome Autograph"}
+{"c": 1355521, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /99", "x": "Legend Autograph"}
+{"c": 1355520, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Black /10", "x": "Viewfinder Autograph"}
+{"c": 1355519, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Spring"}
+{"c": 1355518, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple /250"}
+{"c": 1355517, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue Holo /150"}
+{"c": 1355516, "sg": ["10", "10", "10", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Green Raindrops /99"}
+{"c": 1355515, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green /35"}
+{"c": 1355514, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "/75", "x": "One to Watch"}
+{"c": 1355513, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Aqua Mini Diamond /499"}
+{"c": 1355512, "sg": ["10", "10", "9", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Pink Mini Diamond /399"}
+{"c": 1355511, "sg": ["10", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue Mini Diamond /150"}
+{"c": 1355425, "sg": ["6", "10", "8", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /5", "x": "Pen Pals"}
+{"c": 1355404, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "v": "Extra Silver", "x": "Made In Italy - Legend"}
+{"c": 1355403, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Standard", "x": "Printed in Italy"}
+{"c": 1355402, "sg": ["10", "10", "10", "8"], "pop": 1, "hi": 0, "tot": 1, "lb": "Standard", "x": "Coca-Cola"}
+{"c": 1355401, "sg": ["10", "10", "10", "8"], "pop": 1, "hi": 1, "tot": 3, "lb": "Standard", "x": "Blue Fronts, Blue Backs, Made in Italy"}
+{"c": 1355400, "sg": ["10", "10", "10", "10"], "pop": 3, "hi": 0, "tot": 5, "lb": "Standard", "x": "Printed in Italy"}
+{"c": 1355327, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Blue /75"}
+{"c": 1355326, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Green /75", "x": "Gold Autograph"}
+{"c": 1355325, "sg": ["7", "10", "10", "9"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Choice", "x": "International Ink"}
+{"c": 1355324, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Ace", "v": "Purple /75", "x": "Chrome Autograph"}
+{"c": 1355323, "sg": ["5", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Purple Lava /75", "x": "Chrome Legends Autograph"}
+{"c": 1355322, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Green Lava /99"}
+{"c": 1355321, "sg": ["8", "10", "10", "10"], "pop": 2, "hi": 1, "tot": 3, "lb": "Ace", "x": "Penmanship"}
+{"c": 1355320, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 3, "lb": "Ace", "v": "Blue /99", "x": "Finest Autograph"}
+{"c": 1355276, "sg": ["8", "10", "7", "10"], "pop": 2, "hi": 8, "tot": 10, "lb": "Ace", "x": "Black Lazer Autograph"}
+{"c": 1355275, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Superfractor 1/1", "x": "Pearlescent"}
