@@ -387,7 +387,8 @@ def due(now=None):
     every 15 minutes (GitHub drops and delays runs), so this is what keeps it to three posts a day."""
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "skip").unlink(missing_ok=True)
-    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch": return print("Run by hand: posting")
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and os.environ.get("IF_DUE") != "true":
+        return print("Run by hand: posting")
     now = now or time.time()
     n = milestone_due(json.loads((ROOT / "data.json").read_text()), history())
     if (n and 7 <= datetime.datetime.fromtimestamp(now, ZoneInfo("Europe/London")).hour < 23      # not overnight

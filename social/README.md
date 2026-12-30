@@ -3,7 +3,8 @@
 The first post is an intro. After that `post.py` picks one slab (a rare recent find, never the same cert twice) and draws a 1080x1350 post.
 `.github/workflows/instagram.yml` posts at 12:00, 16:30 and 21:00 UK time. GitHub's timer is late and drops runs, so it
 looks every 15 minutes and on every push to main, and `post.py due` only lets a post through if that time has none yet
-(checked against `posted.json` and the account itself). Running it by hand always posts.
+(checked against `posted.json` and the account itself). Running it by hand always posts, unless
+`if_due` is ticked: a backup timer outside GitHub does that shortly after each posting time, so it can never double post.
 Every picture and caption carries affiliate code LUCAS5 with its disclosure.
 
 It only previews until both of these exist in the repository's Actions settings:
