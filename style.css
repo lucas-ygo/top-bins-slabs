@@ -346,3 +346,22 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 .totrow .sub-btn[hidden]{display:none}.totrow .tot{flex:1 1 100%}.totrow{justify-content:flex-start}
 @media(min-width:861px){.totrow .tot{flex:1 1 auto}}
 #ioshow{width:min(92vw,360px);height:auto;margin:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--deep);color:var(--chalk)}
+
+/* rainbows, binders, cabinet */
+.more-nav{flex-wrap:wrap}.more-nav button{flex:1 1 28%;max-width:none}
+.bow{height:10px;border-radius:5px;margin-bottom:12px;background:linear-gradient(90deg,#999,#2a7fff,#2bb24c,#a44dd6,#d62a2a,#ffb000,#111)}
+.rbrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.rbrow>button{flex:0 0 46%;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:2px;scroll-snap-align:start;padding:0;border:0;background:none;color:var(--chalk);text-align:center;font-size:13px;min-width:0}
+.rbrow .pic,.shelf .pic,.pocket .pic{display:block;width:100%;padding:2px;aspect-ratio:auto}.rbrow img,.shelf img,.pocket img{width:100%;height:auto}
+.bmine{margin-bottom:10px}.bmine [aria-pressed=true]{background:var(--card);color:var(--ink)}
+.binder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border:2px solid var(--chalk);border-radius:10px;background:var(--panel);max-width:520px;touch-action:pan-y}
+.pocket{display:flex;flex-direction:column;justify-content:center;align-items:center;aspect-ratio:287/500;min-width:0;padding:0;border:2px dashed var(--line);border-radius:6px;background:none;color:var(--soft);overflow:hidden;font-size:13px}
+.pocket.got{border:0;color:var(--chalk)}.pocket b{overflow-wrap:anywhere;text-align:center}
+.bturn{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;max-width:520px}.bturn button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--chalk);font-weight:600}.bturn button:disabled{opacity:.4}
+.cab{background:linear-gradient(#3a2413,#5a3a1f);border-radius:12px;padding:14px 10px 2px;color:#ffe9b0;max-width:520px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;border-bottom:10px solid #c79a4b;padding-bottom:4px;margin-bottom:22px;box-shadow:0 14px 14px -10px #000a}
+.shelf>button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0;border:0;background:none;color:#ffe9b0;font-size:12px;text-align:center}.shelf b{max-width:100%;overflow-wrap:anywhere}
+.bmine button:disabled{opacity:.4}.binder>p{grid-column:1/-1}
+.tl{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:4px solid var(--card)}
+.tl li{position:relative;margin-bottom:22px;min-width:0}.tl li::before{content:"";position:absolute;left:-28px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--chalk)}
+.tl h3{margin:0 0 4px;font-size:20px}.tl h3 small{margin-left:8px;font:400 13px var(--body);color:var(--soft)}.tl .clubs{margin:0 0 8px;font-size:14px}.tl .clubs .badge{width:24px;height:24px;vertical-align:middle;margin-right:4px}
