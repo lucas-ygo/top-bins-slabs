@@ -127,15 +127,20 @@ const sgSum=it=>it.x&&it.x[0].length===4?it.x[0].reduce((a,v)=>a+ +v,0):0;
 /* shareable club pages: #club-<slug>, with club/<slug>/ (written by clubpages.py) for link previews */
 const slug=s=>fold(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 let onClub="";
+/* careers.json: the clubs each player has played for (careers_build.py) */
+let CAREERS={};
+fetch("careers.json").then(r=>r.json()).then(j=>{CAREERS=j;squads.clear();if(D.length&&F.t)apply()}).catch(()=>{});
 /* past and present: everyone who has a card of their own for this club. F.ta names the club it is on for, so picking another switches it off */
 const squads=new Map;
-function squad(c){let a=squads.get(c);if(!a){a=new Set;for(const it of D)if(it.p.length===1&&it.cl.includes(c))a.add(it.p[0]);squads.set(c,a)}return a}
+function squad(c){let a=squads.get(c);if(!a){a=new Set;P.forEach((n,i)=>{if(CAREERS[n]&&CAREERS[n].includes(c))a.add(i)});
+  /* where the career is not known, go by the clubs on the player's own cards */
+  for(const it of D)if(it.p.length===1&&it.cl.includes(c)&&!CAREERS[P[it.p[0]]])a.add(it.p[0]);squads.set(c,a)}return a}
 function clubHead(){const h=$("#clubhead"),all=F.t?D.filter(i=>i.cl.includes(F.t)):[];
   /* once the person moves off the club a link opened, drop it from the address */
   if(onClub&&onClub!==slug(F.t)){onClub="";if(location.hash.startsWith("#club-"))history.replaceState(history.state,"",location.pathname)}
   h.hidden=!all.length;if(!all.length)return;
   const sq=squad(F.t),wide=D.filter(i=>i.cl.includes(F.t)||i.p.some(p=>sq.has(p))),on=F.ta===F.t,now=on?wide:all;
-  h.innerHTML=`<div><h2>${esc(F.t)}</h2><p>${fmt(now.length)} slabs, ${fmt(now.filter(i=>i.g==="10").length)} at ACE 10</p></div><button type="button" data-shareclub>Share page</button>${wide.length>all.length?`<div class="ta" role="group" aria-label="Which cards"><button type="button" data-ta="" aria-pressed="${!on}">Club cards (${fmt(all.length)})</button><button type="button" data-ta="1" aria-pressed="${on}">Past &amp; present players (${fmt(wide.length)})</button></div>${on?`<p class="tanote">Every card of anyone with a ${esc(F.t)} card here, at any club or country.</p>`:""}`:""}`}
+  h.innerHTML=`<div><h2>${esc(F.t)}</h2><p>${fmt(now.length)} slabs, ${fmt(now.filter(i=>i.g==="10").length)} at ACE 10</p></div><button type="button" data-shareclub>Share page</button>${wide.length>all.length?`<div class="ta" role="group" aria-label="Which cards"><button type="button" data-ta="" aria-pressed="${!on}">Club cards (${fmt(all.length)})</button><button type="button" data-ta="1" aria-pressed="${on}">Past &amp; present players (${fmt(wide.length)})</button></div>${on?`<p class="tanote">Every card of anyone who has played for ${esc(F.t)}, at any club or country. Career data from Wikipedia and Wikidata, so a few players may be missed.</p>`:""}`:""}`}
 async function shareClub(btn){const n=F.t,s=slug(n),base=location.origin+location.pathname.replace(/index\.html$/,""),
   url=D.filter(i=>i.cl.includes(n)).length>=10?base+"club/"+s+"/":base+"#club-"+s;
   try{if(navigator.share)await navigator.share({title:n+" slabs, Top Bins Slabs",url});else{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}}

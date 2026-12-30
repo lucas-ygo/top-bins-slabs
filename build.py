@@ -381,6 +381,14 @@ for club_, certs in [
     for c in certs.split():
         CERT_CLUB[c] = [club_]
 
+# Cards whose club did not match the player's career (30 Dec 2026), checked on the photo. National-team kits get none.
+CERT_CLUB.update({"1666710": ["PSV Eindhoven"], "1745699": ["Atletico Madrid"], "1732939": ["Inter Milan"],
+                  "1695765": ["Leicester City"], "1688676": ["Bayer Leverkusen"], "1621531": [], "1564878": [], "1434521": []})
+for c in "1548027 1440382 1436899 1398332".split():
+    CERT_CLUB[c] = ["Sunderland"]
+# ACE's label says only "Ronaldo" on this one, and it is Cristiano
+NAME_FIX = {"1407472": "CRISTIANO RONALDO"}
+
 def club_of(name, st):
     """Likely club on the card: the player's club in the set's season. National-team sets are never matched."""
     comp, y = st[3], st[1]
@@ -484,6 +492,7 @@ for r in csv.DictReader(open(SRC, encoding="utf-8")):
     if s not in sets:
         # The scanner's file has no competition or club column: both are read from the words in the set name.
         sets[s] = [title(s), season(r["year"].strip()), maker(s), tag(COMP, s), "" if re.search(r"WORLD CUP|EURO 20", s) else tag(CLUB, s)]
+    raw = NAME_FIX.get(c, raw)
     ks = []
     for p in re.split(r"\s*[/&]\s*", raw):
         p = ALIAS.get(p, p)
