@@ -376,13 +376,24 @@ def last_on_instagram():
     media = api(f"{account(token)}/media", token, {"fields": "timestamp", "limit": 1})["data"]
     return datetime.datetime.strptime(media[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z").timestamp() if media else 0
 
+def announced(n):
+    """Is the post for the nth slab already on the account?"""
+    token = os.environ["IG_TOKEN"].strip()
+    media = api(f"{account(token)}/media", token, {"fields": "caption", "limit": 25})["data"]
+    return any(m.get("caption", "").startswith(f"{n:,} football slabs found") for m in media)
+
 def due(now=None):
     """Writes out/skip unless a posting time is open and nothing has gone up for it yet. The timer runs
     every 15 minutes (GitHub drops and delays runs), so this is what keeps it to three posts a day."""
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "skip").unlink(missing_ok=True)
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch": return print("Run by hand: posting")
-    t = slot(now or time.time())
+    now = now or time.time()
+    n = milestone_due(json.loads((ROOT / "data.json").read_text()), history())
+    if (n and 7 <= datetime.datetime.fromtimestamp(now, ZoneInfo("Europe/London")).hour < 23      # not overnight
+            and not (os.environ.get("IG_TOKEN") and announced(n))):
+        return print(f"{n:,} slabs passed: posting it now")      # a milestone does not wait for a posting time
+    t = slot(now)
     done = lambda at: at >= t - 3600      # a post up to an hour early, by hand, counts for this time
     if t and not done(max((p.get("at", 0) for p in history()), default=0)):
         if not os.environ.get("IG_TOKEN") or not done(last_on_instagram()): return print("A post is due")
@@ -397,7 +408,9 @@ def make():
     n = milestone_due(data, posted)
     if n:
         try: return make_milestone(data, n)
-        except OSError as e: print(f"Milestone {n} photo not available ({e}); normal post instead")
+        except OSError as e:
+            if not slot(time.time()): sys.exit(f"Milestone {n} photo not available ({e})")
+            print(f"Milestone {n} photo not available ({e}); normal post instead")
     ranked, new = pick(data, posted, time.time())
     for it in ranked[:60]:            # skip sideways cards, and the few with no photo on ACE
         try: slab = photo(it[0])
