@@ -143,7 +143,7 @@ const PICKS=[["Perfect 10s",()=>F.sg.add("all10"),()=>F.sg.has("all10")],["Gem M
   ["New since your last visit",()=>F.nw=true,()=>F.nw,()=>F.nw||D.some(forYou)]];
 const nFilters=()=>F.g.size+F.sg.size+F.r.size+F.lb.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+F.own+F.sale+F.sold+F.nw+!!F.q.trim();
 const pickOn=i=>nFilters()===1&&PICKS[i][2]();
-function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+(owned.size||F.own?`<button type="button" data-owned aria-pressed="${F.own}">✓ Owned (${owned.size})</button>`:"")+(nFilters()||$("#sort").value!=="add"?'<button type="button" data-viewlink>Copy link to this view</button>':"")+PICKS.map((k,i)=>k[3]&&!k[3]()?"":`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
+function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+(owned.size||F.own?`<button type="button" data-owned aria-pressed="${F.own}">✓ Owned (${owned.size})</button><button type="button" data-cab>🏆 My cabinet</button>`:"")+(nFilters()||$("#sort").value!=="add"?'<button type="button" data-viewlink>Copy link to this view</button>':"")+(F.p>=0?`<button type="button" data-tl="${esc(slug(P[F.p]))}">📅 Career timeline</button>`:"")+PICKS.map((k,i)=>k[3]&&!k[3]()?"":`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
 /* up to nine of what is on screen, named after the filters in use */
 function gridImage(){const items=view.filter(i=>i.ph).slice(0,60),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
   if(items.length)shareImage.grid(items,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:["add","new"].includes($("#sort").value)?"Latest slabs":"Football slabs"))}
@@ -231,7 +231,7 @@ function detail(i,off){
   <div class="g${it.g==="10"?" ten":""}">${it.g}<small>${esc(gname(it.g))}</small></div><h2 class="who">${it.p.length===1?face(P[it.p[0]]):""}${esc(it.n)}</h2>${it.x&&it.x[1]?`<p class="ver">${esc(it.x[1])}</p>`:""}${EGGS[it.c]?`<p class="egg">🥚 ${EGGS[it.c]}</p>`:""}${it.c===189812?'<p class="egg">The earliest ACE football cert we have found. There may be earlier ones.</p>':""}
   ${subs(it)}<dl><dt>Set</dt><dd><button class="lnk" data-set="${it.s}">${esc(S[0])}</button></dd>${it.no?`<dt>Card no.</dt><dd>${esc(it.no)}</dd>`:""}${S[1]?`<dt>Season</dt><dd>${esc(S[1])}</dd>`:""}${it.cl.length?`<dt>${it.src===1?"Set club":"Likely club"}</dt><dd>${it.cl.map(c=>`<button class="lnk" data-club="${esc(c)}">${esc(c)}</button>`).join(", ")}</dd>`:""}<dt>Language</dt><dd>${esc(it.l)}</dd><dt>Cert</dt><dd>${it.c}</dd>${lbOf(it)!=="?"?`<dt>Label</dt><dd>${esc(lbName(lbOf(it)))}</dd>`:""}${it.x&&it.x[2]?`<dt>ACE pop</dt><dd>${it.x[2]} at this grade, ${it.x[3]} higher (Dec 2026)</dd>`:""}
   <dt>${it.p.length>1?"Players":"More from"}</dt><dd>${it.p.map(p=>`<button class="lnk" data-p="${p}">${esc(P[p])}</button>`).join(", ")}</dd><dt>Price</dt><dd>${(SALE.get(it.c)||[]).map(l=>`<a href="${esc(ebayURL(l))}" target="_blank" rel="sponsored noopener noreferrer">${saleText(l)} on eBay${seenNote(l)}</a>`).join("<br>")+(SALE.has(it.c)?`<small class="epn">${EPNOTE}</small>`:"")||lastListed(it)||"Not listed that we know of"}</dd>${soldRows(it)}${histRows(it)}</dl>
-  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button><button data-cmp="${it.c}" aria-pressed="${cmp.includes(it.c)}">${cmp.includes(it.c)?"✓ Comparing":"+ Compare"}</button></div>
+  <div class="acts"><a class="main" href="https://acegrading.com/cert/${it.c}" target="_blank" rel="noopener noreferrer">ACE cert page</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}" target="_blank" rel="noopener noreferrer">For sale on eBay UK</a><a href="https://www.ebay.co.uk/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener noreferrer">Sold on eBay UK</a><button data-fav="${it.c}">${favs.has(it.c)?"♥ Saved":"♡ Save"}</button><button data-own="${it.c}" aria-pressed="${owned.has(it.c)}">${owned.has(it.c)?"✓ Owned":"I own this"}</button><button data-share="${it.c}">Share link</button><button data-img>Make image</button>${(()=>{const n=it.no?new Set((cards().get(cardKey(it))||[]).map(version)).size:0;return n>1?`<button data-rb="${it.c}">🌈 Rainbow (${n})</button>`:""})()}${it.no&&setMap().get(slug(S[0]))?.nos.size>=9?`<button data-bd="${esc(slug(S[0]))}">Set binder</button>`:""}${it.p.map(p=>`<button data-tl="${esc(slug(P[p]))}">📅 ${it.p.length>1?esc(P[p]):"Career"} timeline</button>`).join("")}<button data-cmp="${it.c}" aria-pressed="${cmp.includes(it.c)}">${cmp.includes(it.c)?"✓ Comparing":"+ Compare"}</button></div>
   <label class="mynote">Private note<textarea data-note="${it.c}" rows="2" maxlength="500" placeholder="Only you see this. Kept on this device.">${esc(notes[it.c]||"")}</textarea></label>
   ${thumbs("Other slabs of this card","Same set, card number and player. Parallels can differ.",same.filter(x=>x!==it).sort((a,b)=>gnum(b.g)-gnum(a.g)).slice(0,12))}${thumbs("Likely same submission","A guess from neighbouring cert numbers, not a fact.",sameSubmission(it))}
   <p class="note">Grading your own card? ACE code <button type="button" class="afcode">LUCAS5</button> gives 5% off (affiliate code, I earn a commission).</p>
@@ -269,6 +269,11 @@ function openZoom(it,side){
   z.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>to(b.dataset.z>0?s*1.5:s/1.5,z.clientWidth/2,z.clientHeight/2));
   z.showModal();history.pushState({lb:1,z:1},"")}
 $("#zoom").addEventListener("close",()=>{if(history.state&&history.state.z)history.back()});
+{let x=null,y=0;const v=$("#v-binders");
+v.addEventListener("touchstart",e=>{x=e.touches.length===1&&e.target.closest(".binder")?e.touches[0].clientX:null;if(x!==null)y=e.touches[0].clientY},{passive:true});
+v.addEventListener("touchend",e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy)){page+=dx<0?1:-1;binder(binderAt)}},{passive:true})}
+$("#lb").addEventListener("close",()=>{const h=location.hash.slice(1);if(D.length&&!$("#v-binders").hidden&&binderAt&&h.startsWith("binder-"))binder(binderAt);if(D.length&&!$("#v-cabinet").hidden&&h==="cabinet")cabinet()});
 /* swipe left or right anywhere on the slab page to move between slabs */
 {let x=null,y=0;const d=$("#lb");
 d.addEventListener("touchstart",e=>{x=e.touches.length===1&&!e.target.closest(".strip,textarea,input,select")&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null;if(x!==null)y=e.touches[0].clientY},{passive:true});
@@ -377,7 +382,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".afcode");
   b.style.minWidth=b.offsetWidth+"px";b.classList.add("done");b.textContent="Copied";setTimeout(()=>{b.textContent="LUCAS5";b.classList.remove("done")},1600)});
 function go(v,push){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="v-"+v);
-  document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(v==="stats"||v==="about"?"sets":v==="sales"?"sale":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.v===(["stats","about","rainbows","binders","cabinet"].includes(v)?"sets":v==="sales"?"sale":v==="player"?"players":v)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(push&&location.hash.slice(1)!==v)location.hash=v;scrollTo(0,0);
   if(v==="sale"&&saleStale&&D.length)saleTab();if(v==="sales"&&soldStale&&D.length)soldTab()}
 /* a refresh keeps the searches, filters and sorting (for this tab only) */
@@ -394,8 +399,99 @@ function restoreView(){let v;try{v=JSON.parse(sessionStorage.getItem("topBinsVie
   F.q=$("#q").value}
 addEventListener("pagehide",keepView);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")keepView()});
+/* ---- Rainbows, binders and the cabinet (under More) ---- */
+const version=it=>it.x&&it.x[1]||"Base";
+const cardKey=it=>it.no?it.s+"|"+it.no.toUpperCase()+"|"+it.p.join():"";
+let CARDS=null;
+const cards=()=>{if(!CARDS){CARDS=new Map;for(const it of D){const k=cardKey(it);if(!k)continue;const a=CARDS.get(k);a?a.push(it):CARDS.set(k,[it])}}return CARDS};
+const versions=list=>{const m=new Map;for(const it of list){const v=version(it),a=m.get(v);a?a.push(it):m.set(v,[it])}
+  for(const a of m.values())a.sort((a,b)=>gnum(b.g)-gnum(a.g)||b.c-a.c);
+  /* unnumbered first, then the print run getting smaller, down to the 1/1s */
+  return[...m].sort((a,b)=>b[1][0].pr-a[1][0].pr||a[0].localeCompare(b[0]))};
+const gradeText=g=>g==="A"?"Authentic":"ACE "+g;
+const searchList=(box,rows,row,hint)=>{let lim=60;const inp=box.querySelector("input"),out=box.querySelector(".list");
+  const draw=()=>{const w=fold(inp.value).split(/\s+/).filter(Boolean),r=rows.filter(x=>w.every(t=>x.h.includes(t)));
+    out.innerHTML=r.slice(0,lim).map(row).join("")+(r.length>lim?`<button type="button" class="more">Show more (${fmt(r.length-lim)} left)</button>`:"")||`<p>${hint}</p>`};
+  inp.oninput=()=>{lim=60;draw()};out.onclick=e=>{if(e.target.closest(".more")){lim+=120;draw()}};draw()};
+function rainbowList(){
+  const rows=[...cards().values()].map(a=>({a,n:new Set(a.map(version)).size})).filter(x=>x.n>1).sort((a,b)=>b.n-a.n||b.a.length-a.a.length);
+  for(const x of rows){const it=x.a[0];x.h=fold(`${it.n} ${it.set[0]} ${it.no}`)}
+  const box=$("#rbox");box.innerHTML=`<h2>Rainbows</h2><p class="sub">Every version of one card that we have found. There may be versions nobody has graded, or that we haven’t found yet.</p><input type="search" placeholder="Player, set or card number" aria-label="Find a card" autocomplete="off"><div class="list"></div>`;
+  searchList(box,rows,x=>{const it=x.a[0];return `<button type="button" data-rb="${it.c}"><b>${esc(it.n)}</b><small>${esc(it.set[0])} · ${esc(it.no)}</small><i>${x.n}</i></button>`},"No card matches.")}
+function rainbow(it){
+  const list=cards().get(cardKey(it))||[it],vs=versions(list);
+  $("#rbox").innerHTML=`<p><button type="button" class="lnk" data-v="rainbows">‹ All rainbows</button></p><h2>${esc(it.n)}</h2><p class="sub">${esc(it.set[0])}, card ${esc(it.no||"not numbered")}. <b>${vs.length} version${vs.length>1?"s":""} found</b> in ${list.length} slab${list.length>1?"s":""}. Swipe along.</p><div class="bow"></div><div class="rbrow">${vs.map(([v,a])=>`<button type="button" data-open="${a[0].c}"><span class="pic">${pic(a[0])}</span><b>${esc(v)}</b><span>${gradeText(a[0].g)}${a.length>1?` · ${a.length} slabs`:""}${a.some(x=>owned.has(x.c))?" · ✓ yours":""}</span></button>`).join("")}</div><p><button type="button" class="sub-btn" data-link="rainbow-${it.c}">Share this rainbow</button></p>`;
+  watchBg($("#rbox"))}
+let SETMAP=null;
+const setMap=()=>{if(!SETMAP){SETMAP=new Map;for(const it of D){if(!it.no)continue;const k=slug(it.set[0]);let s=SETMAP.get(k);
+  if(!s)SETMAP.set(k,s={k,name:it.set[0],nos:new Map});const n=it.no.toUpperCase(),a=s.nos.get(n);a?a.push(it):s.nos.set(n,[it])}}return SETMAP};
+function binderList(){
+  const rows=[...setMap().values()].filter(s=>s.nos.size>=9).sort((a,b)=>b.nos.size-a.nos.size).map(s=>({...s,h:fold(s.name)}));
+  const box=$("#bbox");box.innerHTML=`<h2>Binders</h2><p class="sub">A set laid out in pockets by card number, so you can see the gaps.</p><input type="search" placeholder="Find a set" aria-label="Find a set" autocomplete="off"><div class="list"></div>`;
+  searchList(box,rows,s=>`<button type="button" data-bd="${esc(s.k)}"><b>${esc(s.name)}</b><small>${[...s.nos.values()].filter(a=>a.some(x=>owned.has(x.c))).length||"None"} of yours</small><i>${fmt(s.nos.size)}</i></button>`,"No set matches.")}
+/* numbered sets get a pocket for every number up to the highest found; lettered codes can only be listed */
+function pockets(s){
+  const keys=[...s.nos.keys()].sort((a,b)=>a.localeCompare(b,"en",{numeric:true})),nums=keys.filter(k=>/^\d{1,4}$/.test(k));
+  const max=Math.max(0,...nums.map(Number));
+  if(nums.length<20&&nums.length<keys.length/2||!nums.length||max>1200||nums.length<max*.05)return{slots:keys,gaps:false};
+  const byNum=new Map(nums.map(k=>[+k,k]));
+  return{slots:[...Array.from({length:max},(_,i)=>byNum.get(i+1)||String(i+1)),...keys.filter(k=>!/^\d{1,4}$/.test(k))],gaps:true}}
+let binderAt="",page=0,mineOnly=false;
+function binder(k){
+  const s=setMap().get(k);if(!s){binderList();return}
+  if(binderAt!==k){binderAt=k;page=0;mineOnly=false}
+  const{slots:all,gaps}=pockets(s),has=n=>(s.nos.get(n)||[]).some(x=>owned.has(x.c)),mine=all.filter(has).length,slots=mineOnly?all.filter(has):all,pages=Math.max(1,Math.ceil(slots.length/9));page=Math.max(0,Math.min(page,pages-1));
+  const best=n=>{let a=s.nos.get(n)||[];if(mineOnly)a=a.filter(x=>owned.has(x.c));
+    return[...a].sort((a,b)=>owned.has(b.c)-owned.has(a.c)||gnum(b.g)-gnum(a.g)||b.c-a.c)};
+  $("#bbox").innerHTML=`<p><button type="button" class="lnk" data-v="binders">‹ All binders</button></p><h2>${esc(s.name)}</h2><p class="sub">${gaps?`<b>${fmt(s.nos.size)} card numbers found</b> graded. Empty pockets are numbers we haven’t found, and the set may go higher.${all.some(n=>!/^\d{1,4}$/.test(n))?" Lettered cards come after the numbers.":""}`:`<b>${fmt(s.nos.size)} cards found</b> graded. We can’t tell which numbers are missing from this set, so there are no empty pockets.`}</p>
+  <div class="bmine"><button type="button" class="sub-btn" data-mine aria-pressed="${mineOnly}"${mine||mineOnly?"":" disabled"}>Only mine (${mine})</button></div>
+  <div class="binder">${slots.slice(page*9,page*9+9).map(n=>{const a=best(n),it=a[0];return it?`<button type="button" class="pocket got" data-open="${it.c}" aria-label="${esc(it.n)}, card ${esc(n)}"><span class="pic">${pic(it)}</span><small>${esc(n)}${a.length>1?` ×${a.length}`:""}${owned.has(it.c)?" ✓":""}</small></button>`:`<div class="pocket"><b>#${esc(n)}</b></div>`}).join("")||"<p>None yet.</p>"}</div>
+  <div class="bturn"><button type="button" data-pg="-1"${page?"":" disabled"}>‹ Back</button><b>Page ${page+1} of ${pages}</b><button type="button" data-pg="1"${page<pages-1?"":" disabled"}>Next ›</button></div>
+  <p><button type="button" class="sub-btn" data-link="binder-${esc(k)}">Share this binder</button></p>`;
+  watchBg($("#bbox"))}
+function cabinet(ids){
+  const shared=!!ids,by=new Map(D.map(x=>[x.c,x]));
+  const items=(ids||[...owned]).map(c=>by.get(+c)).filter(Boolean).sort((a,b)=>a.pr-b.pr||gnum(b.g)-gnum(a.g)||b.c-a.c).slice(0,30);
+  const shelves=[];for(let i=0;i<items.length;i+=3)shelves.push(items.slice(i,i+3));
+  $("#cbox").innerHTML=`<h2>${shared?"A shared cabinet":"Trophy cabinet"}</h2><p class="sub">${shared?"Slabs picked by whoever sent you this link. Ownership isn’t checked.":items.length?`Your rarest and highest graded slabs${owned.size>30?", the top 30":""}.`:"Open a slab and tap “I own this” to put it on your shelves."}</p>
+  ${items.length?`<div class="cab">${shelves.map(row=>`<div class="shelf">${row.map(it=>`<button type="button" data-open="${it.c}"><span class="pic">${pic(it)}</span><b>${esc(it.n)}</b><span>${it.pr<1e9?(it.pr===1?"1 of 1 · ":"/"+it.pr+" · "):""}${gradeText(it.g)}</span></button>`).join("")}</div>`).join("")}</div>`:""}
+  <p>${shared?'<button type="button" class="sub-btn" data-v="cabinet">See my cabinet</button>':items.length?`<button type="button" class="sub-btn" data-link="cabinet-${items.map(x=>x.c).join("-")}">Share my cabinet</button>`:'<button type="button" class="sub-btn" data-v="gallery">Go to the gallery</button>'}</p>`;
+  watchBg($("#cbox"))}
+/* one player's slabs season by season */
+function timeline(slugged){
+  const i=P.findIndex(n=>slug(n)===slugged);if(i<0){go("players");return}
+  const mine=D.filter(it=>it.p.includes(i)),by=new Map;
+  for(const it of mine){const k=it.set[1]||"";const a=by.get(k);a?a.push(it):by.set(k,[it])}
+  const seasons=[...by].sort((a,b)=>!a[0]-!b[0]||parseInt(a[0])-parseInt(b[0])||a[0].localeCompare(b[0]));
+  $("#tbox").innerHTML=`<p><button type="button" class="lnk" data-v="players">‹ All players</button></p><h2 class="who">${face(P[i])}${esc(P[i])}</h2><p class="sub">${fmt(mine.length)} slab${mine.length>1?"s":""} found, season by season. A season is the one on the set, so throwback cards show the year they were made. Clubs are worked out, so a few may be wrong.</p>
+  <ol class="tl">${seasons.map(([s,a])=>{const best=[...a].sort((x,y)=>x.pr-y.pr||gnum(y.g)-gnum(x.g)||y.c-x.c);
+    /* clubs from single-player cards only: a shared card carries the other player's club too */
+    const n=new Map;for(const it of a)if(it.p.length===1)for(const c of it.cl)n.set(c,(n.get(c)||0)+1);
+    return `<li><h3>${esc(s||"No season given")}<small>${fmt(a.length)} slab${a.length>1?"s":""}</small></h3>${n.size?`<p class="clubs">${[...n].sort((x,y)=>y[1]-x[1]).map(([c])=>`${BADGES[c]?`<img class="badge" src="badges/${BADGES[c]}.png" alt="" width="24" height="24" loading="lazy">`:""}${esc(c)}`).join(" · ")}</p>`:""}
+    <div class="strip">${best.slice(0,8).map(x=>`<button type="button" data-open="${x.c}"><span class="pic">${pic(x)}</span><b>${x.g==="A"?"Auth":x.g}</b><small>${esc(x.x&&x.x[1]||x.set[0])}</small></button>`).join("")}</div>${a.length>8?`<button type="button" class="lnk" data-season="${i}|${esc(s)}">See all ${fmt(a.length)}</button>`:""}</li>`}).join("")}</ol>
+  <p><button type="button" class="sub-btn" data-link="player-${slugged}">Share this timeline</button></p>`;
+  watchBg($("#tbox"))}
+async function shareLink(hash,btn){const url=location.origin+location.pathname+"#"+hash;
+  try{if(navigator.share)await navigator.share({title:"Top Bins Slabs",url});else{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}}
+  catch(e){if(e.name!=="AbortError")prompt("Copy this link",url)}}
+/* go to one of these pages, closing the slab first if it is open */
+function visit(hash){if($("#lb").open){if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close()}
+  if(location.hash.slice(1)===hash)route();else location.hash=hash}
+function collectRoute(h){
+  let m;
+  if(h==="rainbows"){go("rainbows");rainbowList()}
+  else if(m=/^rainbow-(\d+)$/.exec(h)){go("rainbows");const it=D.find(x=>x.c===+m[1]);it?rainbow(it):rainbowList()}
+  else if(h==="binders"){go("binders");binderList()}
+  else if(h.startsWith("binder-")){go("binders");binder(h.slice(7))}
+  else if(h==="cabinet"){go("cabinet");cabinet()}
+  else if(m=/^cabinet-([\d-]+)$/.exec(h)){go("cabinet");cabinet(m[1].split("-"))}
+  else if(h.startsWith("player-")){go("player");timeline(h.slice(7))}
+  else return false;
+  return true}
+
 const VIEWS=["gallery","sale","sales","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
+  if(collectRoute(h))return;
   if(m){history.replaceState(null,"",location.pathname);go("gallery");let i=view.findIndex(x=>x.c===+m[1]);if(i<0){reset();apply();i=view.findIndex(x=>x.c===+m[1])}if(i>=0)detail(i)}else if(h.startsWith("view=")){history.replaceState(null,"",location.pathname);go("gallery");openView(h.slice(5))}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
 function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols+(list?" rows":"");$("#listbtn").setAttribute("aria-pressed",list);fitNames(document);$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
@@ -496,6 +592,15 @@ document.addEventListener("click",e=>{
   else if("grid" in d)gridImage();
   else if("img" in d){if(curIt)shareImage.slab(curIt)}
   else if(d.peek)peek(+d.peek);
+  else if(d.open)detail(-1,D.find(x=>x.c===+d.open));
+  else if(d.rb)visit("rainbow-"+d.rb);
+  else if(d.bd)visit("binder-"+d.bd);
+  else if(d.tl)visit("player-"+d.tl);
+  else if(d.season){const[p,s]=d.season.split("|");pick(()=>{F.p=+p;F.y=s||"none"})}
+  else if(d.pg){page+=+d.pg;binder(binderAt)}
+  else if("mine" in d){mineOnly=!mineOnly;page=0;binder(binderAt)}
+  else if(d.link)shareLink(d.link,t);
+  else if("cab" in d)visit("cabinet");
   else if(d.cmp)compare(+d.cmp);
   else if("cmpgo" in d)showCompare();
   else if("cmpclear" in d){cmp=[];paintCmp();$("#cmp").close()}
