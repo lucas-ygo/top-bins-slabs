@@ -15162,3 +15162,7 @@
 {"c": 1087977, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Jade Dragon Scale /48", "x": "Field Level"}
 {"c": 424467, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Electric Etch Purple /75", "x": "Volcanic Material"}
 {"c": 1253021, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Orange Fluorescent /125", "x": "Mezzanine"}
+{"c": 1344102, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50", "x": "Finest Autograph"}
+{"c": 1344099, "sg": ["9", "10", "9", "9"], "pop": 1, "hi": 1, "tot": 2, "lb": "Ace", "v": "Gold /10", "x": "Illustrious Materials"}
+{"c": 1344091, "sg": ["9", "10", "8", "10"], "pop": 2, "hi": 0, "tot": 2, "lb": "Ace", "v": "Red /10", "x": "Eclipse"}
+{"c": 1344090, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 2, "lb": "Standard", "v": "Gold /5", "x": "Eclipse"}
