@@ -439,14 +439,16 @@ function pockets(s){
 let binderAt="",page=0,mineOnly=false;
 function binder(k){
   const s=setMap().get(k);if(!s){binderList();return}
-  if(binderAt!==k){binderAt=k;page=0;mineOnly=false}
-  const{slots:all,gaps}=pockets(s),has=n=>(s.nos.get(n)||[]).some(x=>owned.has(x.c)),mine=all.filter(has).length,slots=mineOnly?all.filter(has):all,pages=Math.max(1,Math.ceil(slots.length/9));page=Math.max(0,Math.min(page,pages-1));
+  const fresh=binderAt!==k;if(fresh){binderAt=k;page=0;mineOnly=false}
+  const{slots:all,gaps}=pockets(s),has=n=>(s.nos.get(n)||[]).some(x=>owned.has(x.c)),mine=all.filter(has).length,slots=mineOnly?all.filter(has):all,pages=Math.max(1,Math.ceil(slots.length/9));
+  const onPage=i=>slots.slice(i*9,i*9+9).filter(n=>s.nos.has(n)).length;
+  if(fresh)while(page<pages-1&&!onPage(page))page++;page=Math.max(0,Math.min(page,pages-1));
   const best=n=>{let a=s.nos.get(n)||[];if(mineOnly)a=a.filter(x=>owned.has(x.c));
     return[...a].sort((a,b)=>owned.has(b.c)-owned.has(a.c)||gnum(b.g)-gnum(a.g)||b.c-a.c)};
   $("#bbox").innerHTML=`<p><button type="button" class="lnk" data-v="binders">‹ All binders</button></p><h2>${esc(s.name)}</h2><p class="sub">${gaps?`<b>${fmt(s.nos.size)} card numbers found</b> graded. Empty pockets are numbers we haven’t found, and the set may go higher.${all.some(n=>!/^\d{1,4}$/.test(n))?" Lettered cards come after the numbers.":""}`:`<b>${fmt(s.nos.size)} cards found</b> graded. We can’t tell which numbers are missing from this set, so there are no empty pockets.`}</p>
   <div class="bmine"><button type="button" class="sub-btn" data-mine aria-pressed="${mineOnly}"${mine||mineOnly?"":" disabled"}>Only mine (${mine})</button></div>
   <div class="binder">${slots.slice(page*9,page*9+9).map(n=>{const a=best(n),it=a[0];return it?`<button type="button" class="pocket got" data-open="${it.c}" aria-label="${esc(it.n)}, card ${esc(n)}"><span class="pic">${pic(it)}</span><small>${esc(n)}${a.length>1?` ×${a.length}`:""}${owned.has(it.c)?" ✓":""}</small></button>`:`<div class="pocket"><b>#${esc(n)}</b></div>`}).join("")||"<p>None yet.</p>"}</div>
-  <div class="bturn"><button type="button" data-pg="-1"${page?"":" disabled"}>‹ Back</button><b>Page ${page+1} of ${pages}</b><button type="button" data-pg="1"${page<pages-1?"":" disabled"}>Next ›</button></div>
+  <div class="bturn"><button type="button" data-pg="-1"${page?"":" disabled"} aria-label="Previous page">‹</button><select data-bpage aria-label="Go to page">${Array.from({length:pages},(_,i)=>`<option value="${i}"${i===page?" selected":""}>${i+1} of ${pages}, ${onPage(i)?onPage(i)+" found":"empty"}</option>`).join("")}</select><button type="button" data-pg="1"${page<pages-1?"":" disabled"} aria-label="Next page">›</button></div>
   <p><button type="button" class="sub-btn" data-link="binder-${esc(k)}">Share this binder</button></p>`;
   watchBg($("#bbox"))}
 function cabinet(ids){
@@ -625,7 +627,7 @@ document.addEventListener("click",e=>{
   else if(d.size){cols=Math.min(4,Math.max(1,cols-d.size));try{localStorage.setItem("topBinsCols",cols)}catch(x){}setCols()}
   else if(t.id==="lookbtn")openLooks($("#looks").hidden);
   else if(d.look){setLook(d.look);openLooks(false);try{localStorage.setItem("topBinsTheme",d.look)}catch(x){}changed()}});
-document.addEventListener("change",e=>{if(e.target.id==="fy"){F.y=e.target.value;apply()}if(e.target.id==="ft"){F.t=e.target.value;apply()}if(e.target.id==="sort")apply()});
+document.addEventListener("change",e=>{if("bpage" in e.target.dataset){page=+e.target.value;binder(binderAt)}if(e.target.id==="fy"){F.y=e.target.value;apply()}if(e.target.id==="ft"){F.t=e.target.value;apply()}if(e.target.id==="sort")apply()});
 let tm;$("#q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=e.target.value;apply()},160)});
 document.addEventListener("keydown",e=>{if($("#lb").open&&!$("#zoom").open&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const b=$(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`);if(b&&!b.disabled)b.click()}});
 addEventListener("hashchange",()=>D.length&&route());
