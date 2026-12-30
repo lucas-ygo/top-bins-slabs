@@ -6,7 +6,7 @@ window.__L = {}; window.__S = []; window.__done = 0;
 (async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const parse = h => [...new DOMParser().parseFromString(h, "text/html").querySelectorAll("li.s-card, li.s-item")].map(e => {
-    const a = e.querySelector('a[href*="/itm/"]'), m = a && a.getAttribute("href").match(/\/itm\/(\d{11,13})/);
+    const link = e.querySelector('a[href*="/itm/"]'), m = link && link.getAttribute("href").match(/\/itm\/(\d{11,13})/);
     if (!m) return null;
     const t = (e.querySelector(".s-card__title, .s-item__title") || {}).textContent || "";
     const pr = ((e.querySelector(".s-card__price, .s-item__price") || {}).textContent || "").trim();
