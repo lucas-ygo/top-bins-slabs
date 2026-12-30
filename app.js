@@ -27,7 +27,7 @@ const face=name=>HEADS[name]?`<img class="face" src="heads/${HEADS[name][0]}.web
   :`<span class="face" aria-hidden="true">${esc(name.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>!i||i===a.length-1).join(""))}</span>`;
 let D=[],SETS=[],P=[],view=[],shown=0,cur=-1,favs=new Set(),owned=new Set(),cols=3;
 try{favs=new Set(JSON.parse(localStorage.getItem("topBinsSaved")||"[]"));owned=new Set(JSON.parse(localStorage.getItem("topBinsOwned")||"[]"));cols=Math.min(4,Math.max(1,+localStorage.getItem("topBinsCols")||3))}catch(e){}
-const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",s:-1,p:-1,fav:false,own:false,q:"",sg:new Set(),r:new Set(),lb:new Set(),sale:false,sold:false,nw:false};
+const F={w:[],g:new Set(),y:"",m:new Set(),k:new Set(),t:"",ta:"",s:-1,p:-1,fav:false,own:false,q:"",sg:new Set(),r:new Set(),lb:new Set(),sale:false,sold:false,nw:false};
 /* rare-card filters, read from the version text on ACE's cert page, e.g. "Gold /50 · Pristine Autograph" */
 const RARE=[["auto","Autograph",t=>/\bauto|signature/i.test(t)],["relic","Relic or patch",t=>/relic|memorabilia|patch|jersey|swatch/i.test(t)],
   ["num","Numbered",t=>/\/\d+/.test(t)],["low","/25 or rarer",t=>{const m=/(\d*)\/(\d+)/.exec(t);return !!m&&+m[2]<=25}],
@@ -118,7 +118,7 @@ const tile=it=>`<div class="slab"${ball(it.c)}><button class="open" data-c="${it
 
 function pass(it,skip){
   return (skip==="g"||!F.g.size||F.g.has(it.g))&&(skip==="y"||!F.y||it.set[1]===F.y||(F.y==="none"&&!it.set[1]))&&(skip==="m"||!F.m.size||F.m.has(it.set[2]))
-    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&(!F.own||owned.has(it.c))&&(skip==="lb"||!F.lb.size||F.lb.has(lbOf(it)))&&(!F.nw||forYou(it))&&(skip==="mk"||(!F.sale||SALE.has(it.c))&&(!F.sold||SOLD.has(it.c)))&&[...F.sg].every(k=>it.sf.has(k))&&[...F.r].every(k=>it.rf.has(k))&&F.w.every(w=>it.h.includes(w))}
+    &&(skip==="k"||!F.k.size||F.k.has(it.set[3]))&&(skip==="t"||!F.t||it.cl.includes(F.t)||F.ta===F.t&&it.p.some(p=>squad(F.t).has(p)))&&(F.s<0||it.s===F.s)&&(F.p<0||it.p.includes(F.p))&&(!F.fav||favs.has(it.c))&&(!F.own||owned.has(it.c))&&(skip==="lb"||!F.lb.size||F.lb.has(lbOf(it)))&&(!F.nw||forYou(it))&&(skip==="mk"||(!F.sale||SALE.has(it.c))&&(!F.sold||SOLD.has(it.c)))&&[...F.sg].every(k=>it.sf.has(k))&&[...F.r].every(k=>it.rf.has(k))&&F.w.every(w=>it.h.includes(w))}
 /* subgrade and rare-card filters. Both only know slabs whose cert details are in data.json. */
 const SGF=[["all10","All four 10s",s=>s.every(v=>+v===10)],["all9","All 9 or higher",s=>s.every(v=>+v>=9)],
   ...["Surface","Centering","Edges","Corners"].map((n,k)=>["p"+k,n+" 10",s=>+s[k]===10])];
@@ -127,11 +127,15 @@ const sgSum=it=>it.x&&it.x[0].length===4?it.x[0].reduce((a,v)=>a+ +v,0):0;
 /* shareable club pages: #club-<slug>, with club/<slug>/ (written by clubpages.py) for link previews */
 const slug=s=>fold(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 let onClub="";
+/* past and present: everyone who has a card of their own for this club. F.ta names the club it is on for, so picking another switches it off */
+const squads=new Map;
+function squad(c){let a=squads.get(c);if(!a){a=new Set;for(const it of D)if(it.p.length===1&&it.cl.includes(c))a.add(it.p[0]);squads.set(c,a)}return a}
 function clubHead(){const h=$("#clubhead"),all=F.t?D.filter(i=>i.cl.includes(F.t)):[];
   /* once the person moves off the club a link opened, drop it from the address */
   if(onClub&&onClub!==slug(F.t)){onClub="";if(location.hash.startsWith("#club-"))history.replaceState(history.state,"",location.pathname)}
   h.hidden=!all.length;if(!all.length)return;
-  h.innerHTML=`<div><h2>${esc(F.t)}</h2><p>${fmt(all.length)} slabs, ${fmt(all.filter(i=>i.g==="10").length)} at ACE 10</p></div><button type="button" data-shareclub>Share page</button>`}
+  const sq=squad(F.t),wide=D.filter(i=>i.cl.includes(F.t)||i.p.some(p=>sq.has(p))),on=F.ta===F.t,now=on?wide:all;
+  h.innerHTML=`<div><h2>${esc(F.t)}</h2><p>${fmt(now.length)} slabs, ${fmt(now.filter(i=>i.g==="10").length)} at ACE 10</p></div><button type="button" data-shareclub>Share page</button>${wide.length>all.length?`<div class="ta" role="group" aria-label="Which cards"><button type="button" data-ta="" aria-pressed="${!on}">Club cards (${fmt(all.length)})</button><button type="button" data-ta="1" aria-pressed="${on}">Past &amp; present players (${fmt(wide.length)})</button></div>${on?`<p class="tanote">Every card of anyone with a ${esc(F.t)} card here, at any club or country.</p>`:""}`:""}`}
 async function shareClub(btn){const n=F.t,s=slug(n),base=location.origin+location.pathname.replace(/index\.html$/,""),
   url=D.filter(i=>i.cl.includes(n)).length>=10?base+"club/"+s+"/":base+"#club-"+s;
   try{if(navigator.share)await navigator.share({title:n+" slabs, Top Bins Slabs",url});else{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}}
@@ -169,7 +173,7 @@ function apply(){
   F.sg.forEach(k=>a.push(["sg:"+k,SGF.find(f=>f[0]===k)[1]]));
   F.r.forEach(k=>a.push(["r:"+k,RARE.find(f=>f[0]===k)[1]]));
   F.g.forEach(g=>a.push(["g:"+g,"ACE "+g]));F.lb.forEach(k=>a.push(["lb:"+k,"Label: "+lbName(k)]));F.k.forEach(k=>a.push(["k:"+k,k||"Other"]));F.m.forEach(k=>a.push(["m:"+k,k]));
-  if(F.nw)a.push(["nw","New since your last visit"]);if(F.sale)a.push(["sale","For sale"]);if(F.sold)a.push(["sold","Sold before"]);if(F.own)a.push(["own","Owned"]);if(F.t)a.push(["t",F.t]);if(F.y)a.push(["y",F.y==="none"?"No season":F.y]);
+  if(F.nw)a.push(["nw","New since your last visit"]);if(F.sale)a.push(["sale","For sale"]);if(F.sold)a.push(["sold","Sold before"]);if(F.own)a.push(["own","Owned"]);if(F.t)a.push(["t",F.ta===F.t?F.t+" players":F.t]);if(F.y)a.push(["y",F.y==="none"?"No season":F.y]);
   $("#act").innerHTML=a.map(([k,l])=>`<button type="button" data-off="${esc(k)}">${esc(l)} ✕</button>`).join("")+(a.length>1?'<button type="button" data-clear>Clear all</button>':"");
   $("#fbtn").textContent="Filters"+(a.length?" ("+a.length+")":"");
   $("#fav").setAttribute("aria-pressed",F.fav);$("#fav").textContent=favs.size?"♥ "+favs.size:"♡";
@@ -199,7 +203,7 @@ function filters(){
   <section><h3>Season</h3>${drop("fy","y",i=>i.set[1],"Any season",(a,b)=>b.localeCompare(a))}</section>
   <section><h3>Club or country</h3>${drop("ft","t",i=>i.cl,"Any club",(a,b)=>a.localeCompare(b))}</section>
   <button type="button" class="fdone">Show ${fmt(view.length)} slabs</button>`;$("#filters").scrollTop=top}
-function reset(){F.g.clear();F.sg.clear();F.r.clear();F.m.clear();F.k.clear();F.lb.clear();F.y=F.t="";F.s=F.p=-1;F.fav=F.own=F.sale=F.sold=F.nw=false;F.q=$("#q").value=""}
+function reset(){F.g.clear();F.sg.clear();F.r.clear();F.m.clear();F.k.clear();F.lb.clear();F.y=F.t=F.ta="";F.s=F.p=-1;F.fav=F.own=F.sale=F.sold=F.nw=false;F.q=$("#q").value=""}
 
 /* the label on the slab, as ACE records it */
 const LB={Ace:"ACE label","?":"Not known"},lbName=k=>LB[k]||k,lbOf=it=>it.x&&it.x[4]||"?";
@@ -388,12 +392,12 @@ function go(v,push){
 /* a refresh keeps the searches, filters and sorting (for this tab only) */
 const BOXES=["#q","#sort","#saleq","#ssort","#soldq","#soldsort","#soldg","#soldty","#soldwin"];
 function keepView(){if(!D.length)return;   /* players and sets are saved by name: their numbers move when the data is rebuilt */
-  const f={lb:[...F.lb],g:[...F.g],m:[...F.m],k:[...F.k],sg:[...F.sg],r:[...F.r],y:F.y,t:F.t,fav:F.fav,own:F.own,sale:F.sale,sold:F.sold,set:F.s>=0?SETS[F.s][0]:"",player:F.p>=0?P[F.p]:""};
+  const f={lb:[...F.lb],g:[...F.g],m:[...F.m],k:[...F.k],sg:[...F.sg],r:[...F.r],y:F.y,t:F.t,ta:F.ta,fav:F.fav,own:F.own,sale:F.sale,sold:F.sold,set:F.s>=0?SETS[F.s][0]:"",player:F.p>=0?P[F.p]:""};
   try{sessionStorage.setItem("topBinsView",JSON.stringify({f,s:{...S,r:[...S.r]},box:BOXES.map(b=>$(b).value)}))}catch(e){}}
 function restoreView(){let v;try{v=JSON.parse(sessionStorage.getItem("topBinsView"))}catch(e){}if(!v)return;
   const{f,s,box}=v;
   for(const k of["g","m","k","sg","r","lb"])F[k]=new Set(f[k]);
-  F.y=f.y;F.t=f.t;F.fav=f.fav;F.own=f.own;F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);
+  F.y=f.y;F.t=f.t;F.ta=f.ta||"";F.fav=f.fav;F.own=f.own;F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);
   Object.assign(S,s,{r:new Set(s.r)});
   BOXES.forEach((b,i)=>{const el=$(b),old=el.value;if(b==="#soldg"&&box[i])el.add(new Option(box[i],box[i]));el.value=box[i];if(el.tagName==="SELECT"&&!el.value)el.value=old});
   F.q=$("#q").value}
@@ -494,7 +498,7 @@ function collectRoute(h){
 const VIEWS=["gallery","sale","sales","clubs","players","sets","stats","about"];
 function route(){const h=location.hash.slice(1),m=/^cert-(\d+)$/.exec(h);
   if(collectRoute(h))return;
-  if(m){history.replaceState(null,"",location.pathname);go("gallery");let i=view.findIndex(x=>x.c===+m[1]);if(i<0){reset();apply();i=view.findIndex(x=>x.c===+m[1])}if(i>=0)detail(i)}else if(h.startsWith("view=")){history.replaceState(null,"",location.pathname);go("gallery");openView(h.slice(5))}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";reset();F.t=c;apply();onClub=h.slice(5)}}
+  if(m){history.replaceState(null,"",location.pathname);go("gallery");let i=view.findIndex(x=>x.c===+m[1]);if(i<0){reset();apply();i=view.findIndex(x=>x.c===+m[1])}if(i>=0)detail(i)}else if(h.startsWith("view=")){history.replaceState(null,"",location.pathname);go("gallery");openView(h.slice(5))}else if(h.startsWith("club-")){const c=D.flatMap(x=>x.cl).find(c=>slug(c)===h.slice(5));go("gallery");if(c){onClub="";const ta=F.ta;reset();F.t=c;if(ta===c)F.ta=c;apply();onClub=h.slice(5)}}
   else go(VIEWS.includes(h)?h:"gallery")}
 function setCols(){document.documentElement.style.setProperty("--cols",cols);$("#grid").className="cols"+cols+(list?" rows":"");$("#listbtn").setAttribute("aria-pressed",list);fitNames(document);$('[data-size="1"]').disabled=cols===1;$('[data-size="-1"]').disabled=cols===4}
 const pick=fn=>{reset();fn();if(history.state&&history.state.lb)history.replaceState(null,"");$("#lb").close();go("gallery",1);apply()};
@@ -513,14 +517,14 @@ document.addEventListener("input",e=>{const c=e.target.dataset&&e.target.dataset
   if(e.target.value.trim())notes[c]=e.target.value;else delete notes[c];try{localStorage.setItem("topBinsNotes",JSON.stringify(notes))}catch(x){}});
 /* a link that reopens the gallery with the same search, filters and order */
 async function copyView(btn){const f={};for(const k of["g","m","k","sg","r","lb"])if(F[k].size)f[k]=[...F[k]];
-  for(const k of["y","t","fav","own","sale","sold"])if(F[k]&&k!=="fav"&&k!=="own")f[k]=F[k];
+  for(const k of["y","t","ta","fav","own","sale","sold"])if(F[k]&&k!=="fav"&&k!=="own")f[k]=F[k];
   if(F.s>=0)f.set=SETS[F.s][0];if(F.p>=0)f.player=P[F.p];if(F.q.trim())f.q=F.q.trim();if($("#sort").value!=="add")f.sort=$("#sort").value;
   const url=location.origin+location.pathname+"#view="+encodeURIComponent(JSON.stringify(f));
   try{await navigator.clipboard.writeText(url);btn.textContent="Link copied"}catch(e){prompt("Copy this link",url)}}
 function openView(text){let f;try{f=JSON.parse(decodeURIComponent(text))}catch(e){return}if(!f)return;reset();
   const list=k=>Array.isArray(f[k])?f[k].map(String):[],str=k=>typeof f[k]==="string"?f[k]:"";
   F.g=new Set(list("g"));F.lb=new Set(list("lb"));F.m=new Set(list("m"));F.k=new Set(list("k"));F.sg=new Set(list("sg").filter(k=>SGF.some(x=>x[0]===k)));F.r=new Set(list("r").filter(k=>RARE.some(x=>x[0]===k)));
-  F.y=str("y");F.t=str("t");F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);F.q=$("#q").value=str("q");
+  F.y=str("y");F.t=str("t");F.ta=str("ta");F.sale=!!f.sale;F.sold=!!f.sold;F.s=SETS.findIndex(x=>x[0]===f.set);F.p=P.indexOf(f.player);F.q=$("#q").value=str("q");
   const el=$("#sort"),old=el.value;el.value=str("sort")||"add";if(!el.value)el.value=old;apply()}
 
 /* what account.js syncs when someone is signed in */
@@ -611,6 +615,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="listbtn"){list=!list;try{localStorage.setItem("topBinsList",list?"1":"0")}catch(x){}setCols()}
   else if(d.pick){const on=pickOn(+d.pick);reset();if(!on)PICKS[+d.pick][1]();apply()}
   else if("shareclub" in d)shareClub(t);
+  else if("ta" in d){F.ta=d.ta?F.t:"";apply()}
   else if(t.id==="rand"){if(view.length)detail(Math.floor(Math.random()*view.length))}
   else if(t.id==="top")scrollTo({top:0,behavior:"smooth"});
   else if("x" in d)$("#lb").close();
