@@ -17,6 +17,9 @@ on:
         description: "Only make the picture to download; post nothing"
         type: boolean
         default: false
+      custom:
+        description: "Folder in social/custom to post once, instead of the next slab"
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -40,13 +43,22 @@ jobs:
       - name: Is a post due?
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          CUSTOM: ${{ inputs.custom }}
         run: |
-          python social/post.py due
+          if [ -z "$CUSTOM" ]; then python social/post.py due; fi
           if [ -f social/out/skip ]; then echo "SKIP=true" >> "$GITHUB_ENV"; fi
       - if: env.SKIP != 'true'
         run: pip install --quiet Pillow==12.0.0 uniface==4.7.0 onnxruntime==1.32.0   # uniface finds faces
-      - if: env.SKIP != 'true'
-        run: python social/post.py make
+      - name: Make the post
+        if: env.SKIP != 'true'
+        env:
+          CUSTOM: ${{ inputs.custom }}
+        run: |
+          if [ -n "$CUSTOM" ]; then
+            cp "social/custom/$CUSTOM"/slide*.jpg "social/custom/$CUSTOM/post.json" social/out/
+          else
+            python social/post.py make
+          fi
       - uses: actions/upload-artifact@v4
         if: env.SKIP != 'true'
         with:
