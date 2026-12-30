@@ -25,7 +25,8 @@ with a small lift for new finds. No player twice in five days. Sources for the l
 
 ## Milestones
 
-At 15,000 slabs, and every 5,000 after, the next post shows that slab with the ones found around it.
+At 15,000 slabs, and every 5,000 after, an extra post shows that slab with the ones found around it. It goes as soon as the
+site passes the number (between 07:00 and 23:00 UK), without waiting for a posting time.
 
 ## Tags
 
