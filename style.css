@@ -373,3 +373,5 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 #clubhead .ta button{flex:1 1 130px;padding:6px 10px;border:2px solid var(--line);background:none;color:var(--chalk);font-size:14px}
 #clubhead .ta button[aria-pressed="true"]{border-color:var(--card);background:var(--card);color:var(--ink)}
 #clubhead .tanote{width:100%;font-size:13px}
+/* the big photo keeps sideways swipes for itself; the small ones in a row must let the row scroll */
+.lb .strip .pic{touch-action:auto}
