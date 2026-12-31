@@ -3,7 +3,7 @@
 
 Runs for days, unattended (launchd, com.topbins.history). Uses no Claude. No images are stored: the site links to
 ACE's photo (linked.txt). No eBay. The API limit (120 a minute, per account whichever token) is shared with the Yu-Gi-Oh! scanner: this takes only
-what the scanner is not using (both together aim for 108 a minute), slows down and waits on any 429 (its own or the scanner's), and stops for good if ACE refuses the
+what the scanner is not using (both together aim for 115 a minute), slows down and waits on any 429 (its own or the scanner's), and stops for good if ACE refuses the
 token. Progress is kept in ../history/, so a crash or restart carries on where it left off.
 
 Certs sent in on the site jump the queue: the topic they are posted to is read once a minute, the cert is checked
@@ -17,8 +17,8 @@ import fcntl, json, os, re, sys, time, urllib.error, urllib.request
 import daily_update as D
 
 HI, LO = 1_411_800, 189_000
-TOP_RATE, LOW_RATE = 108, 6                   # calls a minute
-BUDGET = 108                                   # this scan and the scanner together; the rest of the 120 is headroom
+TOP_RATE, LOW_RATE = 115, 6                   # calls a minute
+BUDGET = 115                                   # this scan and the scanner together; the rest of the 120 is headroom
 PUBLISH_EVERY, BAR_EVERY = 600, 3600          # finds go up every 10 minutes; with none, the progress bar hourly
 H = D.REPO.parent / "history"
 STATE, FOUND = H / "scan_state.json", H / "found.jsonl"
@@ -66,7 +66,7 @@ class Pacer:
         long, short = rate(20), rate(4)
         others = 1.6 if long is None else max(long, short or 0)      # not known yet: assume it is busy
         mine = max(LOW_RATE, min(ceiling, BUDGET - others * 60))
-        reserve = others * max(0, 60 - (now - self.began)) + 10
+        reserve = others * max(0, 60 - (now - self.began)) + 8
         return max(60 / mine, 3 if left < reserve else 0)
 
 
