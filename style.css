@@ -375,3 +375,7 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 #clubhead .tanote{width:100%;font-size:13px}
 /* the big photo keeps sideways swipes for itself; the small ones in a row must let the row scroll */
 .lb .strip .pic{touch-action:auto}
+/* version and cert number: only where there is room */
+.slab .xt{display:none}#grid.cols1 .xt,#grid.cols2 .xt,#grid.rows .xt{display:block}
+#updated{margin:2px 0 0}
+#filters select{width:100%;max-width:100%}
