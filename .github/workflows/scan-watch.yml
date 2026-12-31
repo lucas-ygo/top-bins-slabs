@@ -1,0 +1,35 @@
+# Watches the older-cert scan from GitHub, so it works with the Mac off. A failed run emails the repo owner.
+name: Older-cert scan watch
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1000
+      - name: Is the scan moving, and fast enough?
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys, time
+          def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
+          new, now = json.load(open("scan.json")), time.time()
+          if new["next"] < 189000:
+              sys.exit(print("finished"))
+          age = (now - new["t"]) / 3600
+          if age > 3:
+              sys.exit(f"STOPPED: no progress for {age:.1f} hours. Check the Mac is on, awake and online.")
+          old_commit = git("log", "-1", "--format=%H", f"--before={int(new['t'] - 6 * 3600)}", "--", "scan.json")
+          if old_commit:
+              old = json.loads(git("show", f"{old_commit}:scan.json"))
+              rate = (old["next"] - new["next"]) / (new["t"] - old["t"]) * 60
+              print(f"{rate:.0f} certs a minute since {(now - old['t']) / 3600:.1f} hours ago")
+              if old["t"] > 1798740000 and rate < 30:    # before that is the old, slower pacing
+                  sys.exit(f"SLOW: {rate:.0f} certs a minute over the last six hours or more (expected about 65).")
+          print(f"ok: last progress {age:.1f} hours ago, at cert {new['next']}")
+          PY
