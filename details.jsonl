@@ -15724,3 +15724,8 @@
 {"c": 1328094, "sg": ["6", "10", "8", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Tie-Dye /25", "x": "Select Signatures"}
 {"c": 1328093, "sg": ["10", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Magenta /150", "x": "Legacy"}
 {"c": 1328092, "sg": ["9", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Magenta /150", "x": "Legacy"}
+{"c": 1327313, "sg": ["10", "10", "9", "10"], "pop": 3, "hi": 0, "tot": 3, "lb": "Standard", "x": "Black Edge Edition"}
+{"c": 1327309, "sg": ["8", "10", "9", "10"], "pop": 3, "hi": 2, "tot": 5, "lb": "Standard", "x": "The Graduates"}
+{"c": 1327308, "sg": ["8", "10", "10", "10"], "pop": 1, "hi": 2, "tot": 5, "lb": "Standard", "x": "Cup Champion"}
+{"c": 1327307, "sg": ["7", "10", "10", "9"], "pop": 2, "hi": 3, "tot": 5, "lb": "Ace", "x": "Cup Champion"}
+{"c": 1327275, "sg": ["7", "10", "10", "10"], "pop": 1, "hi": 0, "tot": 1, "lb": "Ace", "v": "Gold /50"}
