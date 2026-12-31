@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Top Bins Slabs: ACE-graded football cards (unofficial)</title>
-<meta name="claude:search" content="Top Bins Slabs, a photo gallery of football cards graded by ACE Grading. Search by player, set or cert number, filter by grade, season, competition and club, and browse players, sets and stats. Retro sticker album look, with three other themes. Unofficial fan archive.">
+<meta name="claude:search" content="Top Bins Slabs, a photo gallery of football cards graded by ACE Grading. Search by player, set or cert number, filter by grade, season, competition and club, and browse players, sets and stats. Retro sticker album look, with teletext and tabloid back page themes. Unofficial fan archive.">
 <meta name="description" content="Browse football cards graded by ACE: search by player, set or cert, and filter by grade, season and competition. Unofficial fan archive. ACE affiliate code LUCAS5: 5% off grading.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1746a2">
-<script>try{const k=localStorage.getItem("topBinsTheme");if(k==="programme"||k==="floodlights"||k==="clean")document.documentElement.dataset.theme=k}catch(e){}</script>
+<script>try{const k=localStorage.getItem("topBinsTheme");if(k==="teletext"||k==="backpage")document.documentElement.dataset.theme=k}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="icon-sticker.svg?v=2">
 <meta property="og:type" content="website"><meta property="og:title" content="Top Bins Slabs"><meta property="og:description" content="Thousands of football cards graded by ACE, with photos. Unofficial fan archive. ACE affiliate code LUCAS5: 5% off grading.">
 <link rel="manifest" href="manifest.webmanifest?v=2">
@@ -15,8 +15,8 @@
 <link rel="preload" href="data.json" as="fetch" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://collectible-images.ams3.cdn.digitaloceanspaces.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2913zi">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Anton&family=Libre+Franklin:wght@400;600;800&family=Archivo:wdth,wght@75,900;100,400;100,600;100,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3112th">
 </head>
 <body>
 <header class="top">
@@ -31,12 +31,13 @@
     </nav>
     <button type="button" id="acct" aria-label="Sign in with Google" title="Sign in with Google"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg></button>
     <div class="look"><button type="button" id="lookbtn" aria-label="Change the look" title="Change the look" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2s-1-1.500-1-2.500 1-1.500 2-1.500h2a4 4 0 0 0 4-4c0-4.400-4-8-9-8z"/><path d="M7.500 11h.01M10 7.500h.01M14.500 7.500h.01"/></svg></button>
-      <div id="looks" role="group" aria-label="Look" hidden><button type="button" data-look="sticker">Sticker album</button><button type="button" data-look="programme">Matchday programme</button><button type="button" data-look="floodlights">Floodlights</button><button type="button" data-look="clean">Clean white</button></div></div>
+      <div id="looks" role="group" aria-label="Look" hidden><button type="button" data-look="sticker">Sticker album</button><button type="button" data-look="teletext">Teletext</button><button type="button" data-look="backpage">Back page</button></div></div>
   </div>
 </header>
 <div class="afbar"><div class="wrap"><img class="navy" src="ace-navy.png" alt="ACE Grading" width="59" height="24"><img class="gold" src="ace-gold.png" alt="ACE Grading" width="59" height="24"><div><p><button type="button" class="afcode" aria-label="Affiliate code LUCAS5, tap to copy" title="Tap to copy">LUCAS5</button> <span><b>5% off</b> grading</span></p><small>Affiliate code: I earn a commission</small></div></div></div>
 
 <section id="v-gallery" class="view">
+  <div id="flair"></div>
   <div class="wrap"><div class="totrow"><p id="tot" class="tot">Loading slabs…</p><p id="updated" class="hint"></p><button type="button" class="sub-btn" data-submit>+ Submit a cert</button><button type="button" class="sub-btn" id="install" hidden>Get the app</button></div><div id="scanbar" hidden></div><div id="tools"><button id="rand" type="button" aria-label="Random slab" title="Random slab"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c5 0 7-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button></div></div>
   <div class="bar"><div class="wrap">
     <input id="q" type="search" placeholder="Search" enterkeyhint="search" aria-label="Search" autocomplete="off">
@@ -93,8 +94,8 @@
 <div id="cmpbar" hidden></div>
 <dialog id="ioshow" aria-label="Add to your home screen"><h3>Get the app</h3><p>In your browser, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p><form method="dialog"><button class="sub-btn">Close</button></form></dialog>
 <dialog id="zoom" aria-label="Zoomed photo"></dialog>
-<script src="share.js?v=2913zi"></script>
-<script src="app.js?v=2913zi"></script>
-<script src="account.js?v=2913zi"></script>
+<script src="share.js?v=3112th"></script>
+<script src="app.js?v=3112th"></script>
+<script src="account.js?v=3112th"></script>
 </body>
 </html>

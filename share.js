@@ -40,10 +40,9 @@ async function start(w,h,top,wide){
   const k=look(),band=top+100;x.fillStyle=T.bg;x.fillRect(0,0,w,h);
   if(k==="sticker"){x.fillStyle="rgba(23,36,74,.09)";for(let py=band+30;py<h;py+=26)for(let px=12;px<w;px+=26){x.beginPath();x.arc(px,py,2.2,0,7);x.fill()}
     x.fillStyle="#1746a2";x.fillRect(0,0,w,band);x.fillStyle="#ffcc1a";x.fillRect(0,band,w,9);x.fillStyle="#d8232a";x.fillRect(0,band+9,w,7)}
-  else if(k==="programme"){x.fillStyle="#b3202e";x.fillRect(0,0,w,band);x.fillStyle="#fffaf0";x.fillRect(0,band+4,w,4);x.fillStyle="#b3202e";x.fillRect(0,band+12,w,3)}
-  else if(k==="floodlights"){const g=x.createRadialGradient(w*.85,-h*.2,0,w*.85,-h*.2,h*.8);g.addColorStop(0,"#2b3a63");g.addColorStop(1,T.bg);x.fillStyle=g;x.fillRect(0,0,w,h)}
+  else if(k==="backpage"){x.fillStyle="#c8102e";x.fillRect(0,0,w,band);x.fillStyle="#111";x.fillRect(0,band+4,w,4);x.fillRect(0,band+12,w,3)}
   else{x.fillStyle=T.card;x.fillRect(0,0,w,12)}
-  const dark=k==="sticker"||k==="programme",head=dark?"#fff":T.chalk;T.head=head;
+  const dark=k==="sticker"||k==="backpage",head=dark?"#fff":T.chalk;T.head=head;
   const logo=await load(document.querySelector(".brand img").src);
   if(logo){if(k==="sticker")box(44,top-4,92,92,16,"#fff");x.drawImage(logo,48,top,84,84)}
   if(k==="sticker"){const s="TOP BINS SLABS",o={align:"left",max:W-200};x.save();x.transform(1,0,-.16,1,.16*(top+47),0);

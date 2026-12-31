@@ -590,9 +590,11 @@ window.topBins={
     document.querySelectorAll("#grid .open").forEach(b=>paintOwned(+b.dataset.c));
     document.querySelectorAll("#lb [data-own]").forEach(b=>{const on=owned.has(+b.dataset.own);b.textContent=on?"✓ Owned":"I own this";b.setAttribute("aria-pressed",on)});
     $("#fav").textContent=favs.size?"♥ "+favs.size:"♡";paintPicks()}};
-const BARS={sticker:"#1746a2",programme:"#b3202e",floodlights:"#090b10",clean:"#ffffff"};
+const BARS={sticker:"#1746a2",teletext:"#0000d8",backpage:"#c8102e"};
 const openLooks=on=>{$("#looks").hidden=!on;$("#lookbtn").setAttribute("aria-expanded",on)};
-function setLook(k){document.documentElement.dataset.theme=k;const src=k==="programme"?"icon.svg":`icon-${k}.svg${k==="sticker"?"?v=2":""}`;
+/* the strip above the gallery that teletext and back page add */
+function flair(k){const now=new Date;$("#flair").innerHTML=k==="teletext"?`<span>P302 <i>TOP BINS</i></span><span>${now.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",","")} <b>${now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</b></span>`:k==="backpage"?'<span class="kick">Transfer deadline of the slabs</span><h2>Ten out of ten!</h2><p>The latest football slabs land in the gallery. Full pictures inside.</p>':""}
+function setLook(k){if(!BARS[k])k="sticker";document.documentElement.dataset.theme=k;flair(k);const src=k==="sticker"?"icon-sticker.svg?v=2":"icon.svg";
   $(".brand img").src=src;$('link[rel="icon"]').href=src;$('meta[name="theme-color"]').content=BARS[k];
   document.querySelectorAll("[data-look]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.look===k))}
 setLook(document.documentElement.dataset.theme);
