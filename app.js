@@ -155,7 +155,7 @@ const PICKS=[["Perfect 10s",()=>F.sg.add("all10"),()=>F.sg.has("all10")],["Gem M
   ["New since your last visit",()=>F.nw=true,()=>F.nw,()=>F.nw||D.some(forYou)]];
 const nFilters=()=>F.l.size+F.pp.size+F.nt+F.g.size+F.sg.size+F.r.size+F.lb.size+F.m.size+F.k.size+!!F.y+!!F.t+(F.s>=0)+(F.p>=0)+F.fav+F.own+F.sale+F.sold+F.nw+!!F.q.trim();
 const pickOn=i=>nFilters()===1&&PICKS[i][2]();
-function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button>`+(SALE.size||F.sale?`<button type="button" data-mk="sale" aria-pressed="${F.sale}">For sale</button>`:"")+(owned.size||F.own?`<button type="button" data-owned aria-pressed="${F.own}">✓ Owned (${owned.size})</button><button type="button" data-cab>🏆 My cabinet</button>`:"")+(nFilters()||$("#sort").value!=="add"?'<button type="button" data-viewlink>Copy link to this view</button>':"")+(F.p>=0?`<button type="button" data-tl="${esc(slug(P[F.p]))}">📅 Career timeline</button>`:"")+PICKS.map((k,i)=>k[3]&&!k[3]()?"":`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
+function paintPicks(){$("#picks").innerHTML=`<button type="button" class="mkimg" data-grid${view.length?"":" disabled"}>Make image</button><button type="button" class="prand" data-rand${view.length?"":" disabled"}>Random</button>`+(SALE.size||F.sale?`<button type="button" data-mk="sale" aria-pressed="${F.sale}">For sale</button>`:"")+(owned.size||F.own?`<button type="button" data-owned aria-pressed="${F.own}">✓ Owned (${owned.size})</button><button type="button" data-cab>🏆 My cabinet</button>`:"")+(nFilters()||$("#sort").value!=="add"?'<button type="button" data-viewlink>Copy link to this view</button>':"")+(F.p>=0?`<button type="button" data-tl="${esc(slug(P[F.p]))}">📅 Career timeline</button>`:"")+PICKS.map((k,i)=>k[3]&&!k[3]()?"":`<button type="button" data-pick="${i}" aria-pressed="${pickOn(i)}">${k[0]}</button>`).join("")}
 /* up to nine of what is on screen, named after the filters in use */
 function gridImage(){const items=view.filter(i=>i.ph).slice(0,60),labels=[...document.querySelectorAll("#act [data-off]")].map(b=>b.textContent.replace(" ✕",""));
   if(items.length)shareImage.grid(items,labels.join(" · ")||(F.q.trim()?`“${F.q.trim()}”`:["add","new"].includes($("#sort").value)?"Latest slabs":"Football slabs"))}
@@ -635,7 +635,7 @@ document.addEventListener("click",e=>{
   else if(d.pick){const on=pickOn(+d.pick);reset();if(!on)PICKS[+d.pick][1]();apply()}
   else if("shareclub" in d)shareClub(t);
   else if("ta" in d){F.ta=d.ta?F.t:"";apply()}
-  else if(t.id==="rand"){if(view.length)detail(Math.floor(Math.random()*view.length))}
+  else if(t.id==="rand"||"rand" in d){if(view.length)detail(Math.floor(Math.random()*view.length))}
   else if(t.id==="top")scrollTo({top:0,behavior:"smooth"});
   else if("x" in d)$("#lb").close();
   else if(d.set)pick(()=>F.s=+d.set);
@@ -671,7 +671,7 @@ Promise.all([fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}),
   D=j.items.map(([c,nm,s,no,l,g,p,ph,cl,src,x,ad])=>({x,ad:ad||0,sf:sgFlags(x),pf:popFlags(x),rf:rareFlags(x),pr:printRun(x),c,cl,src,n:nm,s,set:SETS[s],no,l,g,p,ph,si:ph?n++:-1,h:fold([nm,p.map(x=>P[x]).join(" "),SETS[s][0],no,c,cl.join(" "),x?x[1]:""].join(" "))}));
   for(const it of D)for(const l of[...SALE.get(it.c)||[],...SOLD.get(it.c)||[]])l.n=isBundle(it,l.t||"");
   $("#stamp").textContent="Data from the scan of "+j.built+".";
-  $("#updated").textContent="Updated "+j.built;
+  $("#updated").textContent="Updated "+j.built.replace(/ \d{4}$/,"");
   const live=[...SALE.values()].reduce((a,l)=>a+l.length,0);if(live)document.querySelectorAll('.market [data-v="sale"]').forEach(b=>b.textContent=`For sale (${fmt(live)})`);
   NEWEST=D.reduce((m,x)=>Math.max(m,x.ad),0);setCols();lists();scanBar(sc);restoreView();saleTab();soldTab();$('nav [data-v="sale"]').hidden=!SALE.size&&!SOLD.size;document.querySelectorAll('.market [data-v="sales"]').forEach(b=>b.hidden=!SOLD.size);apply();route();
   new IntersectionObserver(es=>es[0].isIntersecting&&more(),{rootMargin:"1200px"}).observe($("#end"));

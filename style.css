@@ -379,3 +379,16 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 .slab .xt{display:none}#grid.cols1 .xt,#grid.cols2 .xt,#grid.rows .xt{display:block}
 #updated{margin:2px 0 0}
 #filters select{width:100%;max-width:100%}
+/* a tidier top on phones: counts, then date and buttons on one line, then one row of tools */
+.totrow #updated{margin:0;flex:1 1 auto}
+@media(max-width:860px){
+.brand small{font-size:12px;margin-top:2px}
+.totrow{margin-top:6px;gap:4px 8px}.totrow .tot{font-size:13px}.totrow .tot b{font-size:19px}
+.totrow .sub-btn{min-height:34px;padding:0 11px;font-size:14px}
+#tools{margin:6px 0}#tools,#tools[id]{flex-wrap:nowrap}#tools #sort{flex:1 1 0;min-width:0;width:0;padding:0 4px 0 8px;text-overflow:ellipsis}
+#tools #size{gap:5px}#tools #size button,#tools #rand{flex:none;width:40px;padding:0}#tools{gap:5px}
+/* the quick picks scroll sideways: run them to the screen edge and fade, so a cut-off button reads as "more this way" */
+#picks{margin-right:-16px;padding-right:40px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+}
+/* phones: the shuffle button moves into the quick picks, leaving the sort box room to be read */
+.prand{display:none}@media(max-width:860px){#tools #rand{display:none}#picks .prand{display:inline-block}}
