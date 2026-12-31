@@ -2,8 +2,8 @@
 """Football history scan: ask ACE's API about every cert from 1,411,800 down to 189,000 and add the football slabs.
 
 Runs for days, unattended (launchd, com.topbins.history). Uses no Claude. No images are stored: the site links to
-ACE's photo (linked.txt). No eBay. The API limit (120 a minute) is shared with the Yu-Gi-Oh! scanner: this asks at
-most 60 a minute, only from spare allowance, slows down and waits on any 429 (its own or the scanner's), and stops for good if ACE refuses the
+ACE's photo (linked.txt). No eBay. The API limit (120 a minute, per account whichever token) is shared with the Yu-Gi-Oh! scanner: this takes only
+what the scanner is not using (both together aim for 108 a minute), slows down and waits on any 429 (its own or the scanner's), and stops for good if ACE refuses the
 token. Progress is kept in ../history/, so a crash or restart carries on where it left off.
 
 Certs sent in on the site jump the queue: the topic they are posted to is read once a minute, the cert is checked
@@ -17,25 +17,18 @@ import fcntl, json, os, re, sys, time, urllib.error, urllib.request
 import daily_update as D
 
 HI, LO = 1_411_800, 189_000
-TOP_RATE, LOW_RATE = 60, 15                    # calls a minute
-SPARE = 45                                     # leave this much of each minute's allowance for the scanner
+TOP_RATE, LOW_RATE = 108, 6                   # calls a minute
+BUDGET = 108                                   # this scan and the scanner together; the rest of the 120 is headroom
 PUBLISH_EVERY, BAR_EVERY = 600, 3600          # finds go up every 10 minutes; with none, the progress bar hourly
 H = D.REPO.parent / "history"
 STATE, FOUND = H / "scan_state.json", H / "found.jsonl"
 ALL = H / "all"       # ACE's whole answer for every cert asked, football or not, so none ever needs asking again
 
 
-def token():
-    t = (D.SCANNER / "ace_api_token.txt").read_text().strip().splitlines()[0].strip()
-    if t.lower().startswith("bearer "):
-        t = t[7:]
-    return t.strip().strip("\"' ")
-
-
 def fetch(c):
     """(certificate or None, calls left this minute). Raises HTTPError for anything but 404."""
     q = urllib.request.Request(f"https://acegrading.com/api/v1/certification/{c}", headers={
-        "Authorization": "Bearer " + token(), "Accept": "application/json", "User-Agent": "ace-ygo-gallery-scanner/1.0"})
+        "Authorization": "Bearer " + D.token(), "Accept": "application/json", "User-Agent": "ace-ygo-gallery-scanner/1.0"})
     try:
         with urllib.request.urlopen(q, timeout=30, context=D.CTX) as res:
             left = int(res.headers.get("x-ratelimit-remaining") or 120)
@@ -46,6 +39,35 @@ def fetch(c):
         raise
     d = d.get("data", d)
     return (d if str(d.get("certification_number")) == str(c) else None), left
+
+
+class Pacer:
+    """Takes only what the scanner leaves. ACE's "calls left this minute" falls by one for each of ours; anything
+    more is the scanner's. Its recent rate comes off the budget, and near the end of the
+    allowance this waits, keeping back what the scanner is likely to use before the minute turns over."""
+
+    def __init__(self):
+        self.seen, self.prev, self.began = [], None, 0       # seen: (seconds, calls by others)
+
+    def after(self, now, left, ceiling):
+        """Seconds from the start of the call just made to the start of the next one."""
+        if self.prev:
+            then, was = self.prev
+            if left > was:                                   # a new minute's allowance: nothing to compare with
+                self.began = now
+            elif now - then < 30:
+                self.seen.append((now, now - then, max(0, was - left - 1)))
+        self.prev = (now, left)
+        self.seen = [x for x in self.seen if now - x[0] <= 20]
+        def rate(secs):                                      # the scanner's calls a second, lately
+            xs = [x for x in self.seen if now - x[0] <= secs]
+            span = sum(x[1] for x in xs)
+            return sum(x[2] for x in xs) / span if span > 2 else None
+        long, short = rate(20), rate(4)
+        others = 1.6 if long is None else max(long, short or 0)      # not known yet: assume it is busy
+        mine = max(LOW_RATE, min(ceiling, BUDGET - others * 60))
+        reserve = others * max(0, 60 - (now - self.began)) + 10
+        return max(60 / mine, 3 if left < reserve else 0)
 
 
 def scanner_429s():
@@ -151,7 +173,7 @@ def main():
         skip |= {c for c, r in D.scanner_rows().items() if int(c) <= HI and D.NEVER.search(D.norm(r["Set"]))}
     except OSError as e:
         D.log(f"scanner file not readable: {e}")
-    rate, errors, c = 40, 0, st["next"]
+    rate, errors, c, pacer = TOP_RATE, 0, st["next"], Pacer()
     last_pub = last_full = last_log = last_check = last_trouble = time.time()
     seen429, asked_at_log = scanner_429s(), st["asked"]
     D.log(f"scanning from {c:,} down to {LO:,}")
@@ -176,7 +198,7 @@ def main():
                 seen429, rate, last_trouble = latest, max(LOW_RATE, rate - 20), now
                 D.log(f"the Yu-Gi-Oh scanner was told to slow down: waiting 7 min, then {rate}/min")
                 time.sleep(420)
-        if rate < TOP_RATE and now - last_trouble > 1800:
+        if rate < TOP_RATE and now - last_trouble > 600:
             rate, last_trouble = min(TOP_RATE, rate + 10), now
         if now - last_log > 600:
             D.log(f"at {c:,}: {round((st['asked'] - asked_at_log) / (now - last_log) * 60)}/min, "
@@ -242,9 +264,7 @@ def main():
                 urgent = True
         if st["asked"] % 50 == 0:
             save()
-        if left < SPARE:
-            time.sleep(20)                       # the scanner is busy: let it go first
-        time.sleep(max(0, 60 / rate - (time.time() - start)))
+        time.sleep(max(0, pacer.after(time.time(), left, rate) - (time.time() - start)))
 
 
 if __name__ == "__main__":

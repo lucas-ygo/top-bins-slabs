@@ -29,13 +29,19 @@ def norm(s):
     return " ".join(s.upper().split())
 
 
+def token():
+    """The football scripts' own ACE token if there is one (beside the repo, never in it), else the scanner's."""
+    f = REPO.parent / "ace_api_token.txt"
+    t = (f if f.exists() else SCANNER / "ace_api_token.txt").read_text().strip().splitlines()[0].strip()
+    if t.lower().startswith("bearer "):
+        t = t[7:]
+    return t.strip().strip("\"' ")
+
+
 def api(cert):
     """The certificate from ACE, or None if there is no such cert / it could not be read."""
-    tok = (SCANNER / "ace_api_token.txt").read_text().strip().splitlines()[0].strip()
-    if tok.lower().startswith("bearer "):
-        tok = tok[7:]
     q = urllib.request.Request(f"https://acegrading.com/api/v1/certification/{cert}", headers={
-        "Authorization": "Bearer " + tok.strip().strip("\"' "), "Accept": "application/json",
+        "Authorization": "Bearer " + token(), "Accept": "application/json",
         "User-Agent": "ace-ygo-gallery-scanner/1.0"})
     for attempt in range(3):
         time.sleep(GAP)
