@@ -40,7 +40,7 @@ const FAV=["Lucas Radebe","Ezgjan Alioski","Liam Cooper","Stuart Dallas","Junior
 const $=id=>document.getElementById(id);let want=new Set(),limit=60,on={};
 try{want=new Set(JSON.parse(localStorage.getItem('leedsWant')||'[]'))}catch(e){}
 const key=c=>[c.set,c.pl,c.ins,c.num].join('|');
-const GOT0=['2022-23 Donruss Elite|Rodrigo Moreno|Base card|98','2022-23 Score|Pascal Struijk|Base card|98','2022-23 Select|Brenden Aaronson|Equalizers Premier League|16'];
+const GOT0=['2022-23 Donruss Elite|Rodrigo Moreno|Base card|98','2025-26 Topps Merlin|Dominic Calvert-Lewin|Mystic Afternoons|MA-11','2022-23 Score|Pascal Struijk|Base card|98','2022-23 Select|Brenden Aaronson|Equalizers Premier League|16'];
 let gotSet={};try{gotSet=JSON.parse(localStorage.getItem('leedsGot')||'{}')}catch(e){}
 const got=k=>k in gotSet?gotSet[k]:GOT0.includes(k);
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
