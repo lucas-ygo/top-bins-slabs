@@ -36,7 +36,10 @@ def publish(found):
         for attempt in range(4):
             D.sync()
             sales = {x["id"]: x for x in read("sales.json")["a"]}
-            sales.update({x["id"]: x for x in found})
+            for x in found:
+                # a later run that skipped the item page only has the listed price: keep the accepted one
+                if not (sales.get(x["id"], {}).get("ty") == "paid" and x["ty"] != "paid"):
+                    sales[x["id"]] = x
             # what a buyer told us they paid (id "buyer-<cert>") beats eBay's sold page for the same sale: after an
             # accepted offer the page can still show the listed price
             for x in found:
