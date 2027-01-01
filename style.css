@@ -418,3 +418,5 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 :root[data-theme=backpage] #grid.rows .slab{border-right:0}
 #flair:empty{display:none}
 :root[data-theme=teletext] .subnav button{height:auto;min-height:40px;line-height:1;padding:4px 6px}
+#mine{display:block;width:max-content;margin:8px auto;padding:8px 18px;border-radius:20px;background:#ffcd00;color:#111;font-weight:700;text-decoration:none}
+#mine[hidden]{display:none}

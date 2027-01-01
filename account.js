@@ -41,11 +41,18 @@ function listen(){const uid=user.uid;first=true;
       ls("topBinsSynced",uid);return}
     if(d)window.topBins.set(there)},fail)}
 
+/* a private page link, shown on this device only for one sign-in (matched by a scrambled copy of the address) */
+const MINE="37bcdbb786aa59d7210e6f0320ebb46c803b698fe697ebec18d16ce56d812229",link=document.querySelector("#mine");
+link.hidden=ls("topBinsMine")!=="1";
+async function mine(u){const b=u&&u.email?await crypto.subtle.digest("SHA-256",new TextEncoder().encode(u.email.toLowerCase())):null;
+  const ok=!!b&&[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===MINE;
+  ls("topBinsMine",ok?"1":null);link.hidden=!ok}
+
 async function load(){if(fb)return fb;
   const [a,au,fs]=await Promise.all(["app","auth","firestore"].map(n=>import(SDK+"firebase-"+n+".js")));
   const app=a.initializeApp(CFG);fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
   au.onAuthStateChanged(fb.auth,u=>{user=u;window.topBins.tag="";
-    if(u)crypto.subtle.digest("SHA-256",new TextEncoder().encode(u.uid)).then(h=>{window.topBins.tag=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)});error="";unsub&&unsub();unsub=null;clearTimeout(tmr);paint();
+    if(u)crypto.subtle.digest("SHA-256",new TextEncoder().encode(u.uid)).then(h=>{window.topBins.tag=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)});error="";unsub&&unsub();unsub=null;clearTimeout(tmr);paint();mine(u);
     if(u){ls("topBinsAccount","1");listen()}else ls("topBinsAccount",null)});
   return fb}
 
