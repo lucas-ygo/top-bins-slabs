@@ -9,10 +9,11 @@ service cloud.firestore {
     match /topbins/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-                   && request.resource.data.keys().hasOnly(['fav', 'own', 'look', 'updated', 'sub'])
+                   && request.resource.data.keys().hasOnly(['fav', 'own', 'look', 'updated', 'sub', 'pic'])
                    && request.resource.data.fav.size() <= 5000
                    && request.resource.data.own.size() <= 5000
-                   && request.resource.data.get('sub', []).size() <= 200;
+                   && request.resource.data.get('sub', []).size() <= 200
+                   && request.resource.data.get('pic', '').size() < 60000;
     }
     match /{document=**} {
       allow read, write: if false;
