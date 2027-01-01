@@ -50,14 +50,38 @@ function listen(){const uid=user.uid;first=true;
     if(d){window.topBins.set(there);setPic(d.pic)}},fail)}
 
 function setPic(p){p=okPic(p);if(p===(ls("topBinsPic")||""))return;ls("topBinsPic",p||null);paint();if(dlg.open)open()}
-/* cut the middle square out of the chosen photo and shrink it (this also drops the location data phones add) */
-async function shrink(file){const url=URL.createObjectURL(file),im=new Image();
-  try{im.src=url;await im.decode();
-    const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement("canvas");c.width=c.height=192;
-    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,192,192);
-    g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,192,192);
-    return c.toDataURL("image/jpeg",.82)}
-  finally{URL.revokeObjectURL(url)}}
+/* Choosing which part of a photo to use: drag it about and zoom, then the square in view is shrunk and saved
+   (redrawing it also drops the location data phones add). */
+const VIEW=520,OUT=192;
+let crop=null;
+function endCrop(){if(crop){URL.revokeObjectURL(crop.url);crop=null}}
+async function startCrop(file){const url=URL.createObjectURL(file),im=new Image();
+  try{im.src=url;await im.decode()}catch(e){URL.revokeObjectURL(url);throw e}
+  endCrop();if(!user||!dlg.open){URL.revokeObjectURL(url);return}
+  dlg.innerHTML=`<div class="acctbox"><h3>Position your picture</h3><p>Drag to move it. Pinch or use the slider to zoom.</p>
+    <div class="cropbox"><canvas width="${VIEW}" height="${VIEW}" tabindex="0" aria-label="Your photo. Drag, or use the arrow keys, to move it."></canvas></div>
+    <label class="zoomer">Zoom<input type="range" min="1" max="5" step="0.01" value="1"></label>
+    <div class="acts"><button type="button" data-a="use">Save picture</button><button type="button" data-a="back">Cancel</button></div></div>`;
+  const cv=dlg.querySelector("canvas"),range=dlg.querySelector("[type=range]"),w=im.naturalWidth,h=im.naturalHeight;
+  /* k: zoom. x,y: how far the photo's middle is from the middle of the square, in canvas pixels */
+  const c=crop={url,im,k:1,x:0,y:0,cv};
+  const draw=()=>{const s=VIEW/Math.min(w,h)*c.k,mx=(w*s-VIEW)/2,my=(h*s-VIEW)/2;
+    c.x=Math.max(-mx,Math.min(mx,c.x));c.y=Math.max(-my,Math.min(my,c.y));
+    const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,VIEW,VIEW);g.drawImage(im,(VIEW-w*s)/2+c.x,(VIEW-h*s)/2+c.y,w*s,h*s)};
+  /* zoom to k keeping the point px,py (from the middle of the square) still */
+  const zoom=(k,px=0,py=0)=>{k=Math.max(1,Math.min(5,k));c.x=px-(px-c.x)*k/c.k;c.y=py-(py-c.y)*k/c.k;c.k=k;range.value=k;draw()};
+  const pts=new Map,at=e=>{const r=cv.getBoundingClientRect(),f=VIEW/r.width;return{x:(e.clientX-r.left)*f-VIEW/2,y:(e.clientY-r.top)*f-VIEW/2}};
+  const mid=()=>{const[a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,at(e))};
+  cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const was=pts.size===2?mid():null,n=at(e);pts.set(e.pointerId,n);
+    if(was){const now=mid();c.x+=now.x-was.x;c.y+=now.y-was.y;zoom(c.k*now.d/was.d,now.x,now.y)}else if(pts.size===1){c.x+=n.x-p.x;c.y+=n.y-p.y;draw()}};
+  cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+  cv.onwheel=e=>{e.preventDefault();const p=at(e);zoom(c.k*(e.deltaY<0?1.1:1/1.1),p.x,p.y)};
+  cv.onkeydown=e=>{const m={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(!m)return;e.preventDefault();c.x+=m[0];c.y+=m[1];draw()};
+  range.oninput=()=>zoom(+range.value);
+  draw()}
+function cropped(){const c=document.createElement("canvas");c.width=c.height=OUT;
+  c.getContext("2d").drawImage(crop.cv,0,0,OUT,OUT);return c.toDataURL("image/jpeg",.85)}
 function choose(p){ls("topBinsPic",p||null);error="";edits++;ls("topBinsUnsent","1");push();paint();open()}
 
 /* a private page link, shown on this device only for one sign-in (matched by a scrambled copy of the address) */
@@ -77,7 +101,8 @@ async function load(){if(fb)return fb;
 
 window.topBins.changed=()=>{edits++;ls("topBinsUnsent","1");push()};
 
-function open(){const v=window.topBins.get();
+/* a change arriving from another device must not wipe the positioning screen */
+function open(){if(crop)return;const v=window.topBins.get();
   dlg.innerHTML=`<div class="acctbox"><h3>Your account</h3><p>Signed in as <b>${esc(user.email||"you")}</b>.</p>
     <div class="me">${picture()?img(picture()):ICON}<div class="acts"><label>${okPic(ls("topBinsPic"))?"Change picture":"Upload a picture"}<input type="file" accept="image/*" data-pic></label>${okPic(ls("topBinsPic"))?`<button type="button" data-a="nopic">${user.photoURL?"Use Google picture":"Remove picture"}</button>`:""}</div></div>
     <p>${v.fav.length} saved and ${v.own.length} owned. These and your look follow you to any device where you sign in.</p>
@@ -90,6 +115,8 @@ function open(){const v=window.topBins.get();
 dlg.addEventListener("click",async e=>{const b=e.target.closest("[data-a]"),a=b?b.dataset.a:e.target===dlg?"close":"";if(!a)return;
   if(a==="close"){dlg.close();return}
   if(a==="nopic"){choose("");return}
+  if(a==="back"){endCrop();open();return}
+  if(a==="use"){const p=cropped();endCrop();choose(p);return}
   if(a==="wipe"){if(!confirm("Delete your saved slabs, owned slabs and picture from your account and sign out? This device keeps its copy."))return;
     unsub&&unsub();unsub=null;clearTimeout(tmr);
     try{await fb.fs.deleteDoc(ref())}catch(x){alert("Couldn't delete it. Please try again.");listen();return}
@@ -97,7 +124,9 @@ dlg.addEventListener("click",async e=>{const b=e.target.closest("[data-a]"),a=b?
   dlg.close();try{await fb.au.signOut(fb.auth)}catch(x){}});
 
 dlg.addEventListener("change",async e=>{if(!e.target.matches("[data-pic]"))return;const f=e.target.files[0];if(!f)return;
-  try{const p=await shrink(f);if(user)choose(p)}catch(x){alert("Couldn't read that picture. Try a JPG or PNG photo.")}});
+  try{await startCrop(f)}catch(x){alert("Couldn't read that picture. Try a JPG or PNG photo.")}});
+
+dlg.addEventListener("close",endCrop);
 
 btn.addEventListener("click",async()=>{if(busy)return;busy=true;
   try{const f=await load();await f.auth.authStateReady();
