@@ -148,7 +148,7 @@ dialog{width:100vw;height:100dvh;border-radius:0;margin:0}.lb{grid-template-colu
 .brand h1{white-space:nowrap}
 @media(max-width:480px){
 .top .wrap{gap:10px}.brand{gap:10px}.brand img{width:48px;height:48px}
-.brand h1,:root[data-theme] .brand h1{font-size:6.5vw}
+.brand h1,:root[data-theme] .brand h1{font-size:6.5vw}}
 .face{display:inline-grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--panel);border:1.5px solid var(--line);color:var(--soft);font:600 15px/1 var(--body);text-transform:uppercase}
 .list button.who{grid-template-columns:auto minmax(0,1fr) auto}.list .who .face{grid-row:1/3;grid-column:1}.list .who b,.list .who small{grid-column:2}.list .who i{grid-column:3}
 .row .face{width:30px;height:30px;font-size:11px;margin-right:6px;vertical-align:middle}
@@ -349,7 +349,7 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 #picks{margin-right:-16px;padding-right:40px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
 }
 /* phones: the shuffle button moves into the quick picks, leaving the sort box room to be read */
-.prand{display:none}@media(max-width:860px){#tools #rand{display:none}#picks .prand{display:inline-block}}
+#tools #rand{display:none}
 /* "Teletext": black screen and blocky text, like old score pages. No broadcaster name or logo. */
 :root[data-theme=teletext]{--grass:#000;--grass2:#000;--deep:#000;--panel:#000;--line:#00e5ff;--chalk:#fff;--soft:#00e5ff;--card:#ffff00;--ink:#000;--cond:VT323,monospace;--cw:400;--body:VT323,monospace}
 :root[data-theme=teletext] body{background:#000;font-size:20px;line-height:1.15;text-transform:uppercase}
