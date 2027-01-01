@@ -432,3 +432,6 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 :root[data-theme=teletext] .subnav button{height:auto;min-height:40px;line-height:1;padding:4px 6px}
 #mine{display:block;width:max-content;margin:8px auto;padding:8px 18px;border-radius:20px;background:#ffcd00;color:#111;font-weight:700;text-decoration:none}
 #mine[hidden]{display:none}
+.me{display:flex;align-items:center;gap:12px;margin:0 0 12px}.me>img,.me>svg{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover}
+.me>svg{padding:14px;border:1.5px solid var(--line);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.me label{cursor:pointer;position:relative}.me input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.me label:focus-within{outline:2px solid var(--card);outline-offset:2px}
