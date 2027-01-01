@@ -412,16 +412,17 @@ dl{grid-template-columns:minmax(104px,max-content) minmax(0,1fr)}
 :root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open::after{content:"EXCLUSIVE!";grid-column:2;justify-self:center;margin-top:6px;font:400 18px Anton,sans-serif;background:#111;color:#fff;padding:2px 10px}
 :root[data-theme=backpage] #grid:not(.rows) .slab:first-child .hb{top:auto;bottom:0}:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .cb{top:auto;bottom:0;left:min(52%,280px)}
 @media(min-width:861px){
-:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open{grid-template-rows:1fr repeat(4,auto) 1fr;column-gap:24px}
+:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open{grid-template-columns:140px minmax(0,1fr);grid-template-rows:1fr repeat(4,auto) 1fr;column-gap:16px}
+:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .cb{left:140px}
 :root[data-theme=backpage] #grid:not(.rows) .slab:first-child .pic{grid-row:1/-1}
 :root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open>.g{grid-row:2}
 :root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open>.nm{grid-row:3}
 :root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open>.st{grid-row:4}
 :root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open::after{grid-row:5}
-:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .nm{font-size:52px;line-height:1.05}
-:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .g{font-size:64px}
-:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .st{font-size:17px}
-:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open::after{font-size:24px;margin-top:12px;padding:4px 16px}}
+:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .nm{font-size:28px;line-height:1.1}
+:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .g{font-size:32px}
+:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .st{font-size:14px}
+:root[data-theme=backpage] #grid:not(.rows) .slab:first-child .open::after{font-size:15px;margin-top:6px;padding:2px 10px}}
 :root[data-theme=backpage] nav{background:#111!important;color:#fff}:root[data-theme=backpage] nav button[aria-current]{color:#ffe600}
 
 :root[data-theme=backpage] .brand h1{font-size:min(60px,11.5vw)!important}
